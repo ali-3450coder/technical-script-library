@@ -23,6 +23,18 @@ jobs:
         run: |
           ./scripts/linux/maintenance/system_health_snapshot.sh --dry-run
           ./scripts/linux/maintenance/system_health_snapshot.sh --json | python3 -m json.tool
+      - name: Run Linux port list
+        run: |
+          python3 -m http.server 8792 --bind 127.0.0.1 >/dev/null 2>&1 &
+          sleep 2
+          s=./scripts/linux/network/open_ports.sh
+          $s --json | python3 -m json.tool
+          $s --port 8792 --close --dry-run | grep 'would stop python3'
+          $s --port 8792 --close --yes
+          sleep 1
+          $s --port 8792 | grep 'No listening'
+      - name: Check links between pages
+        run: python3 .github/check_links.py
       - name: Check PowerShell syntax
         shell: pwsh
         run: |

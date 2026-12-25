@@ -1,0 +1,52 @@
+---
+tags: [rehber]
+---
+
+# Dosya ve klasör
+
+Dosyaları bulma, karşılaştırma, taşıma ve arşivleme.
+
+## Bakma ve bulma
+
+Bu komutlar yalnızca bilgi verir.
+
+| Ne yapmak istiyorsun? | CMD | PowerShell | Bash |
+| :--- | :--- | :--- | :--- |
+| Bulunduğum klasör | `cd` | `Get-Location` | `pwd` |
+| İçeriği listele | `dir` | `Get-ChildItem` | `ls -la` |
+| Ada göre dosya bul | `dir /s /b *.log` | `Get-ChildItem -Recurse -Filter *.log` | `find . -name "*.log"` |
+| Son 7 günde değişenler | Yok | `Get-ChildItem -Recurse -File \| Where-Object LastWriteTime -gt (Get-Date).AddDays(-7)` | `find . -type f -mtime -7` |
+| En büyük 10 dosya | Yok | `Get-ChildItem -Recurse -File \| Sort-Object Length -Descending \| Select-Object -First 10 FullName, Length` | `find . -type f -printf "%s %p\n" \| sort -rn \| head -10` |
+| İki dosyanın farkı | `fc a.txt b.txt` | `Compare-Object (Get-Content a.txt) (Get-Content b.txt)` | `diff a.txt b.txt` |
+| SHA-256 özeti | `certutil -hashfile a.zip SHA256` | `Get-FileHash a.zip` | `sha256sum a.zip` |
+
+## Değiştirme
+
+> [!WARNING]
+> Bu komutlar dosyaları veya sistemi değiştirir.
+
+| Ne yapmak istiyorsun? | CMD | PowerShell | Bash |
+| :--- | :--- | :--- | :--- |
+| Klasör oluştur | `mkdir yeni` | `New-Item -ItemType Directory yeni` | `mkdir -p yeni` |
+| Klasörü kopyala | `robocopy kaynak hedef /e` | `Copy-Item kaynak hedef -Recurse` | `cp -r kaynak hedef` |
+| Taşı, adını değiştir | `move a.txt b.txt` | `Move-Item a.txt b.txt` | `mv -i a.txt b.txt` |
+| Zip oluştur | `tar -a -cf a.zip klasor` | `Compress-Archive klasor a.zip` | `tar -czf a.tar.gz klasor` |
+| Arşivi aç | `tar -xf a.zip` | `Expand-Archive a.zip hedef` | `tar -xzf a.tar.gz` |
+| Sorarak sil | `del /p *.tmp` | `Remove-Item *.tmp -Confirm` | `rm -i *.tmp` |
+
+`robocopy kaynak hedef /e /l` ve `Remove-Item *.tmp -WhatIf` hiçbir şeyi değiştirmeden ne olacağını gösterir. Bash'te silmeden önce aynı kalıbı `ls` ile listele.
+
+## Bu konunun dersleri
+
+- [02. Klasörlerde yön bulma](../dersler/1-temel/02-yon-bulma.md)
+- [03. Dosya oluşturma, kopyalama, silme](../dersler/1-temel/03-dosya-islemleri.md)
+- [09. Koşullar ve döngüler](../dersler/1-temel/09-kosul-dongu.md)
+- [16. Dosya doğrulama ve betik güvenliği](../dersler/2-guvenlik/16-dosya-dogrulama.md)
+- [21. Yedekleme ve geri yükleme](../dersler/3-sistem/21-yedekleme.md)
+- [24. Git temelleri](../dersler/4-gelistirici/24-git-temelleri.md)
+- [25. GitHub ve pull request](../dersler/4-gelistirici/25-github-pr.md)
+- [29. WSL ile iki dünyayı birleştirme](../dersler/4-gelistirici/29-wsl.md)
+
+---
+
+**Diğer rehberler:** [Metin ve arama](metin-ve-arama.md) · [Süreç ve servis](surec-ve-servis.md) · [Ağ ve port](ag-ve-port.md) · [Sistem bilgisi](sistem-bilgisi.md) · [Harita](../HARITA.md)

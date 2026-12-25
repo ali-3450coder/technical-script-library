@@ -1,0 +1,81 @@
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/hero-en-light.svg">
+  <img src="./docs/assets/hero-en-dark.svg" alt="Technical Script Library: Learn the terminal from zero, use it every day" width="100%">
+</picture>
+
+<p align="center">
+  <a href="#where-to-start">Start here</a> &nbsp;&nbsp;&nbsp;
+  <a href="#learning-path">Learning path</a> &nbsp;&nbsp;&nbsp;
+  <a href="#quick-reference">Quick reference</a> &nbsp;&nbsp;&nbsp;
+  <a href="#scripts">Scripts</a> &nbsp;&nbsp;&nbsp;
+  <a href="./README.md">Türkçe</a>
+</p>
+
+**What can you do with a terminal?** This library teaches the answer and gives it to you. It covers CMD, PowerShell and Bash from zero with hands-on lessons, a quick reference for daily work, and ready-to-run scripts.
+
+The lessons and reference pages are written in Turkish. Commands, tables and scripts are usable in any language.
+
+## Where to start
+
+| You | Go to |
+| :--- | :--- |
+| Never opened a terminal | [First lesson](./dersler/1-temel/01-terminal-nedir.md) |
+| Forgot a command | [Quick reference](#quick-reference) |
+| Need a job done now | [Scripts](#scripts) |
+
+```bash
+git clone https://github.com/ali-3450coder/technical-script-library.git
+cd technical-script-library
+```
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/divider-light.svg">
+  <img src="./docs/assets/divider-dark.svg" alt="" width="100%">
+</picture>
+
+## Learning path
+
+30 topics in four levels. Each lesson shows the same job in all three terminals.
+
+| Level | Topics | Status |
+| :--- | :--- | :--- |
+| 1. Basics | Navigation, files, text, pipes, variables, first script, functions | 3 of 10 ready |
+| 2. Security | Users and permissions, processes, open ports, firewall, logs, file verification | 1 of 6 ready |
+| 3. System administration | Health, disks, packages, network diagnosis, backup, scheduling, SSH | In development |
+| 4. Developer workflow | Git, GitHub, profiles, regular expressions, JSON, WSL, testing and CI | In development |
+
+The full list is on the [map page](./HARITA.md).
+
+## Quick reference
+
+- [Files and folders](./rehber/dosya-ve-klasor.md)
+- [Text and search](./rehber/metin-ve-arama.md)
+- [Processes and services](./rehber/surec-ve-servis.md)
+- [Network and ports](./rehber/ag-ve-port.md)
+- [System information](./rehber/sistem-bilgisi.md)
+
+## Scripts
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/code-strip-light.svg">
+  <img src="./docs/assets/code-strip-dark.svg" alt="Source lines from the Bash and PowerShell scripts in this repository" width="100%">
+</picture>
+
+| Job | Windows | Linux |
+| :--- | :--- | :--- |
+| Find open ports, close with confirmation | [`Get-OpenPort.ps1`](./scripts/windows/network/Get-OpenPort.ps1) | [`open_ports.sh`](./scripts/linux/network/open_ports.sh) |
+| System health report | [`Get-SystemHealthSnapshot.ps1`](./scripts/windows/maintenance/Get-SystemHealthSnapshot.ps1) | [`system_health_snapshot.sh`](./scripts/linux/maintenance/system_health_snapshot.sh) |
+
+```powershell
+powershell -ep Bypass -File .\scripts\windows\network\Get-OpenPort.ps1 -Port 8080 -Close -DryRun
+```
+
+```bash
+./scripts/linux/network/open_ports.sh --port 8080 --close --dry-run
+```
+
+Every script that changes the system has a dry-run mode. Security content is for systems you own or are authorized to manage.
+
+## License
+
+[MIT](./LICENSE)

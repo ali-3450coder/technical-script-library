@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Ders   : dersler/3-sistem/17-sistem-sagligi.md
+# Rehber : rehber/sistem-bilgisi.md
+# Kart   : scripts/linux/maintenance/system_health_snapshot.md
 set -euo pipefail
 IFS=$'\n\t'
 

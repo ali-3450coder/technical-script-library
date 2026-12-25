@@ -1,3 +1,11 @@
+<#
+.SYNOPSIS
+  Reports the operating system and the free space on C:.
+.DESCRIPTION
+  Ders   : dersler/3-sistem/17-sistem-sagligi.md
+  Rehber : rehber/sistem-bilgisi.md
+  Kart   : scripts/windows/maintenance/Get-SystemHealthSnapshot.md
+#>
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
   [switch]$Json,
