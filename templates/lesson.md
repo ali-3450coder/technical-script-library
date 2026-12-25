@@ -2,9 +2,13 @@
 
 Bu dersin sonunda ne yapabileceğini tek cümleyle yaz.
 
+## Neden önemli?
+
+Günlük hayattan tek bir durum. İki üç cümle yeter.
+
 ## Konu
 
-Kavramı kısa ve günlük dille anlat.
+Kavramı kısa ve günlük dille anlat. Yeni terimi ilk geçtiği yerde açıkla.
 
 | İş | CMD | PowerShell | Bash |
 | :--- | :--- | :--- | :--- |
@@ -12,7 +16,13 @@ Kavramı kısa ve günlük dille anlat.
 
 ## Uygulama
 
-Zararsız bir deneme alanında, adım adım.
+Zararsız bir deneme alanında, adım adım. Her terminal için çalıştırılabilir ayrı blok. Her adımdan sonra ne görmen gerektiğini yaz.
+
+Yönetici yetkisi isteyen veya sistemi değiştiren bloğun ilk satırı bunu söyler: `# Yönetici gerekir` ya da `# Sistemi değiştirir`. CMD'de `rem` kullanılır. Böyle bir bloğun geri alma adımı da yazılır.
+
+## Hız kazandıran kullanım
+
+Konuyu bilen birinin bile işine yarayacak iki üç kısa komut.
 
 ## Sık karşılaşılan sorunlar
 
@@ -20,7 +30,23 @@ Zararsız bir deneme alanında, adım adım.
 
 ## Kendini dene
 
-1. Yanıtı derste doğrudan verilmeyen küçük bir görev.
+1. Yanıtı derste doğrudan verilmeyen küçük görevler.
+
+## Betik görevin
+
+Betiği okuyan yazar, ders hazır çözüm vermez.
+
+- **Görev:** Betiğin tek cümlelik işi.
+- **Dosya:** `scripts/<konu>/<ad>.ps1` ve `.sh`
+- **Gereksinimler:** Girdi, çıktı, hata durumu. Sistemi değiştiriyorsa prova modu ve onay.
+- **Bitti sayılması için:** Çalıştırıp görebileceğin üç dört ölçüt.
+
+<details>
+<summary>İpuçları</summary>
+
+Kullanılacak komut adları ve düşünme sırası. Tam çözüm değil.
+
+</details>
 
 ---
 
