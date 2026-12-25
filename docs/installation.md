@@ -29,4 +29,4 @@ Bağlantılar standart Markdown'dur, bu yüzden GitHub'da da çalışır. Grafik
 
 ---
 
-[Harita](../MAP.md) · [Kullanım](usage.md)
+[Harita](../MAP.md) · [Katkı](contributing.md)

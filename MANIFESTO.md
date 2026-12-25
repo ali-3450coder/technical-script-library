@@ -25,7 +25,7 @@ Terminal, bilgisayarı en hızlı ve en açık şekilde yönetme yoludur. Yine d
 
 1. **Başrol terminalin.** CMD, PowerShell ve Bash yan yana anlatılır. Başka diller yalnızca destek olur.
 2. **Önce anla, sonra çalıştır.** Açıklanmayan komut yayımlanmaz.
-3. **Önce dene, incele, sonra çalıştır.** Sistemi değiştiren her betiğin prova modu vardır.
+3. **Önce dene, incele, sonra çalıştır.** Sistemi değiştiren her betiğin prova modu vardır, hiçbiri sessizce silmez veya kapatmaz. Yönetici yetkisi isteyen betiği çalıştırmadan önce oku.
 4. **Savunma için.** Güvenlik içeriği, kendi sistemini veya yetkili olduğun sistemi tanımak ve korumak içindir.
 5. **Sır yok.** Parola, anahtar ve kişisel bilgi depoya girmez.
 6. **Dürüst durum.** Hazır olmayan içerik "geliştirilme sürecinde" diye işaretlenir.

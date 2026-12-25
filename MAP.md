@@ -92,7 +92,5 @@ Git, metin işleme ve otomasyonla günlük işleri hızlandırırsın.
 
 - [Manifesto](MANIFESTO.md)
 - [Kurulum ve Obsidian](docs/installation.md)
-- [Kullanım](docs/usage.md)
-- [Güvenlik](docs/security.md)
 - [Katkı](docs/contributing.md)
 - [Ders şablonu](templates/lesson.md) · [Betik şablonu](templates/script.md)

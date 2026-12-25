@@ -159,7 +159,7 @@ Yedekleme, ağ teşhisi, disk raporu ve güvenlik denetimi betikleri geliştiril
 - **Onay:** Süreç kapatan betik önce sorar, kritik sistem süreçlerini reddeder.
 - **Yetkili kullanım:** Güvenlik içeriği yalnızca kendi sistemin veya yetkili olduğun sistemler içindir.
 
-Ayrıntılar: [Güvenlik](./docs/security.md)
+Ayrıntılar: [Manifesto](./MANIFESTO.md#ilkeler)
 
 ## Klasör yapısı
 
@@ -169,7 +169,7 @@ technical-script-library/
 ├── reference/    hızlı komut rehberi
 ├── scripts/      hazır betikler, konuya göre
 ├── templates/    yeni ders ve betik şablonları
-├── docs/         kurulum, kullanım, katkı
+├── docs/         kurulum ve katkı
 ├── assets/       README görselleri
 ├── MAP.md        tüm sayfaların haritası
 └── MANIFESTO.md  projenin amacı ve ilkeleri
