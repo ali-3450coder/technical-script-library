@@ -1,0 +1,12 @@
+﻿name: Repo Lint
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check shell syntax
+        run: find scripts/linux -type f -name '*.sh' -exec bash -n {} +
