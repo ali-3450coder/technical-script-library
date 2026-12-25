@@ -1,49 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 20" width="1000" height="20" role="img" aria-label="divider">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 16" width="1000" height="16" role="img" aria-label="divider">
   <defs>
-    <linearGradient id="matrix-line" x1="0" y1="0" x2="1" y2="0">
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="0.1" stop-color="#00ff41" stop-opacity="0.3"/>
+      <stop offset="0.3" stop-color="#00ff41" stop-opacity="0.8"/>
+      <stop offset="0.5" stop-color="#39ff14" stop-opacity="1"/>
+      <stop offset="0.7" stop-color="#00ff41" stop-opacity="0.8"/>
+      <stop offset="0.9" stop-color="#00ff41" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#00ff41" stop-opacity="0"/>
-      <stop offset="0.2" stop-color="#00ff41" stop-opacity="0.5"/>
-      <stop offset="0.5" stop-color="#00ff41" stop-opacity="1"/>
-      <stop offset="0.8" stop-color="#00ff41" stop-opacity="0.5"/>
+      <stop offset="0.2" stop-color="#00ff41" stop-opacity="0.15"/>
+      <stop offset="0.5" stop-color="#39ff14" stop-opacity="0.3"/>
+      <stop offset="0.8" stop-color="#00ff41" stop-opacity="0.15"/>
       <stop offset="1" stop-color="#00ff41" stop-opacity="0"/>
     </linearGradient>
-    <filter id="glow">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
+    <filter id="phosphor">
+      <feGaussianBlur stdDeviation="1.2" result="blur"/>
       <feMerge>
         <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="phosphor-strong">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
         <feMergeNode in="blur"/>
         <feMergeNode in="SourceGraphic"/>
       </feMerge>
     </filter>
   </defs>
-
-  <!-- Ana Matrix çizgisi -->
-  <rect x="0" y="9" width="1000" height="1.5" fill="url(#matrix-line)" filter="url(#glow)"/>
   
-  <!-- Scanline efekti -->
-  <rect x="0" y="9" width="1000" height="0.5" fill="#00ff41" opacity="0.3">
-    <animate attributeName="opacity" dur="2s" repeatCount="indefinite" values="0.3;0.8;0.3"/>
-  </rect>
-
-  <!-- Animasyonlu noktalar (düşen karakterler) -->
-  <circle cx="100" cy="10" r="2" fill="#00ff41" filter="url(#glow)">
-    <animate attributeName="opacity" dur="2s" repeatCount="indefinite" values="0;1;0"/>
-  </circle>
-  <circle cx="300" cy="10" r="2" fill="#00ff41" filter="url(#glow)">
-    <animate attributeName="opacity" dur="2s" repeatCount="indefinite" values="0;1;0" begin="0.4s"/>
-  </circle>
-  <circle cx="500" cy="10" r="2" fill="#00ff41" filter="url(#glow)">
-    <animate attributeName="opacity" dur="2s" repeatCount="indefinite" values="0;1;0" begin="0.8s"/>
-  </circle>
-  <circle cx="700" cy="10" r="2" fill="#00ff41" filter="url(#glow)">
-    <animate attributeName="opacity" dur="2s" repeatCount="indefinite" values="0;1;0" begin="1.2s"/>
-  </circle>
-  <circle cx="900" cy="10" r="2" fill="#00ff41" filter="url(#glow)">
-    <animate attributeName="opacity" dur="2s" repeatCount="indefinite" values="0;1;0" begin="1.6s"/>
-  </circle>
-
-  <!-- Hareketli tarayıcı -->
-  <circle cx="0" cy="10" r="4" fill="#00ff41" opacity="0.8" filter="url(#glow)">
-    <animate attributeName="cx" dur="6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.4 0 0.6 0.4;0.4 0 0.6 0.4" values="80;920;80"/>
-  </circle>
+  <rect x="0" y="7.5" width="1000" height="0.6" fill="url(#line)" filter="url(#phosphor)"/>
+  <rect x="0" y="8" width="1000" height="1.5" fill="url(#glow)" filter="url(#phosphor-strong)"/>
+  
+  <g>
+    <circle cx="0" cy="8" r="2.5" fill="#00ff41" filter="url(#phosphor-strong)" opacity="0.9">
+      <animate attributeName="cx" dur="5s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.4 0 0.6 1;0.4 0 0.6 1" values="50;950;50"/>
+    </circle>
+    <circle cx="0" cy="8" r="5" fill="#39ff14" opacity="0.15" filter="url(#phosphor-strong)">
+      <animate attributeName="cx" dur="5s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.4 0 0.6 1;0.4 0 0.6 1" values="50;950;50"/>
+    </circle>
+  </g>
+  
+  <g>
+    <line x1="0" y1="8" x2="1000" y2="8" stroke="#00ff41" stroke-width="0.3" stroke-dasharray="2 8" opacity="0.2">
+      <animate attributeName="stroke-dashoffset" dur="3s" repeatCount="indefinite" values="0;10"/>
+    </line>
+  </g>
 </svg>
