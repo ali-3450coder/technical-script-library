@@ -4,7 +4,7 @@ guncelleme: 2026-12-25
 tags: [ders, production]
 ---
 
-# 33. Nesne ve metin akışıyla çalışma
+# 47. Nesne ve metin akışıyla çalışma
 
 Bu dersin sonunda PowerShell'de nesneyi bozmadan taşıyacak, Bash'te her adı güvenle okuyacak ve boru hattına takılabilen kendi komutunu yazacaksın.
 
@@ -194,7 +194,7 @@ printf 'bir\n\niki' | satir_say 2> /dev/null
 
 ---
 
-- **Önceki:** [Diziler ve karma tablolar](32-veri-yapilari.md)
-- **Sonraki:** [Profesyonel komut arayüzü](34-komut-arayuzu.md)
+- **Önceki:** [Diziler ve karma tablolar](46-veri-yapilari.md)
+- **Sonraki:** [Profesyonel komut arayüzü](48-komut-arayuzu.md)
 - **Hızlı rehber:** [Betik yazma](../../reference/scripting.md) · [Terimler](../../reference/terms.md)
 - **Tüm konular:** [Harita](../../MAP.md)

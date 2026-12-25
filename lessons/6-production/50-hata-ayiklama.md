@@ -4,7 +4,7 @@ guncelleme: 2026-12-25
 tags: [ders, production]
 ---
 
-# 36. Hata ayıklama ve günlük tutma
+# 50. Hata ayıklama ve günlük tutma
 
 Bu dersin sonunda bir hatanın yerini tahminle değil kanıtla bulacak, sen yokken olanları okunur bir günlükten izleyeceksin.
 
@@ -81,7 +81,7 @@ Hata: satır 13, kod 2, komut: ls yok.txt 2> /dev/null
 `$Error` listesinde en yeni hata `$Error[0]` olur. `ScriptStackTrace`, hataya hangi çağrılarla gelindiğini gösterir, hatanın yeri en üsttedir. **Kesme noktası**, betiğin durup sana değerleri gösterdiği yerdir:
 
 ```powershell
-$f = "$env:TEMP\ders36.ps1"
+$f = "$env:TEMP\ders50.ps1"
 @'
 function Get-Ortalama($Sayilar) {
   $toplam = 0
@@ -181,7 +181,7 @@ Bu yazım, saat farkı (`+03:00`) aynı kaldıkça metin olarak da doğru sıral
 
 - **İzde değişken boş görünüyor:** Hata o satırda değil, değerin atandığı yerdedir. Geriye doğru git.
 - **Elle çalışıyor, görevde çalışmıyor:** Ortam farklıdır. Betiğin başında klasörü, hesabı ve `PATH` değerini günlüğe yaz.
-- **İzleme açılınca hata kayboluyor:** Zamanlamaya bağlı bir yarış durumu olabilir. 35. dersteki kilide bak.
+- **İzleme açılınca hata kayboluyor:** Zamanlamaya bağlı bir yarış durumu olabilir. 49. dersteki kilide bak.
 
 ## Kendini dene
 
@@ -191,7 +191,7 @@ Bu yazım, saat farkı (`+03:00`) aynı kaldıkça metin olarak da doğru sıral
 ## Betik görevin
 
 - **Görev:** Bütün betiklerinde kullanacağın günlük fonksiyonunu yaz.
-- **Dosya:** `scripts/lib/gunluk.ps1` ve `scripts/lib/gunluk.sh`. 39. derste bunu ortak kütüphaneye taşıyacaksın.
+- **Dosya:** `scripts/lib/gunluk.ps1` ve `scripts/lib/gunluk.sh`. 53. derste bunu ortak kütüphaneye taşıyacaksın.
 - **Gereksinimler:** Düzey ve ileti alır. Satırı zaman damgasıyla dosyaya, istenirse ekrana yazar. En düşük düzey ve dosya yolu ayarlanabilir. Dosya sınırı aşınca eskisini tek yedek olarak saklar.
 - **Bitti sayılması için:**
   1. Ekran açıkken bile betiğin standart çıktısında yalnız veri vardır.
@@ -209,7 +209,7 @@ Bu yazım, saat farkı (`+03:00`) aynı kaldıkça metin olarak da doğru sıral
 
 ---
 
-- **Önceki:** [Sağlam betik: temizlik, kilit, yeniden deneme](35-saglam-betik.md)
-- **Sonraki:** [Performans ve paralel çalışma](37-paralel-performans.md)
+- **Önceki:** [Sağlam betik: temizlik, kilit, yeniden deneme](49-saglam-betik.md)
+- **Sonraki:** [Performans ve paralel çalışma](51-paralel-performans.md)
 - **Hızlı rehber:** [Betik yazma](../../reference/scripting.md) · [Terimler](../../reference/terms.md)
 - **Tüm konular:** [Harita](../../MAP.md)

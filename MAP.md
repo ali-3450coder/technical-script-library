@@ -55,29 +55,53 @@ Git, metin işleme ve otomasyonla günlük işleri hızlandırırsın.
 28. [JSON ve web servisleri](lessons/4-workflow/28-json-api.md)
 29. [WSL ile iki dünyayı birleştirme](lessons/4-workflow/29-wsl.md)
 30. [Betikleri test etme ve CI](lessons/4-workflow/30-test-ci.md)
+31. [Dallar, çakışma ve geçmişi düzenleme](lessons/4-workflow/31-git-dal-cakisma.md)
+32. [Git'te kaybolanı geri getirme](lessons/4-workflow/32-git-kurtarma.md)
+33. [PowerShell 7 ile 5.1 yan yana](lessons/4-workflow/33-powershell-7.md)
+34. [Zsh ile hızlı terminal](lessons/4-workflow/34-zsh.md)
+35. [Her yerde çalışan sh betiği](lessons/4-workflow/35-tasinabilir-sh.md)
 
-## 5. Üretici
+## 5. Donanım
+
+Bilgisayarının parçalarını tanır, ölçer, onarır ve gücünü işe koşarsın.
+
+36. [Donanım envanteri](lessons/5-hardware/36-donanim-envanteri.md)
+37. [Yavaşlığın nedenini bulma](lessons/5-hardware/37-performans-darbogaz.md)
+38. [Disk sağlığı, bölüm ve bağlama](lessons/5-hardware/38-disk-sagligi-bolum.md)
+39. [Güç, pil ve sıcaklık](lessons/5-hardware/39-guc-pil-sicaklik.md)
+40. [Aygıtlar ve sürücüler](lessons/5-hardware/40-aygit-surucu.md)
+41. [Sistem onarımı](lessons/5-hardware/41-sistem-onarimi.md)
+42. [Ekran kartını çalıştırma](lessons/5-hardware/42-gpu-medya.md)
+43. [Yerel yapay zekâ](lessons/5-hardware/43-yerel-yapay-zeka.md)
+44. [Kapsayıcılar ve kaynak sınırı](lessons/5-hardware/44-kapsayici-kaynak.md)
+
+## 6. Üretici
 
 Başkasının güvenle çalıştıracağı profesyonel betikler yazıp yayımlarsın.
 
-31. [Tırnak, kaçış ve genişletme](lessons/5-production/31-tirnak-genisletme.md)
-32. [Diziler ve karma tablolar](lessons/5-production/32-veri-yapilari.md)
-33. [Nesne ve metin akışıyla çalışma](lessons/5-production/33-nesne-akis.md)
-34. [Profesyonel komut arayüzü](lessons/5-production/34-komut-arayuzu.md)
-35. [Sağlam betik: temizlik, kilit, yeniden deneme](lessons/5-production/35-saglam-betik.md)
-36. [Hata ayıklama ve günlük tutma](lessons/5-production/36-hata-ayiklama.md)
-37. [Performans ve paralel çalışma](lessons/5-production/37-paralel-performans.md)
-38. [Güvenli betik yazma](lessons/5-production/38-guvenli-betik.md)
-39. [Modül ve ortak kütüphane](lessons/5-production/39-modul-kutuphane.md)
-40. [Bitirme projesi: betiğini yayımla](lessons/5-production/40-bitirme-projesi.md)
+45. [Tırnak, kaçış ve genişletme](lessons/6-production/45-tirnak-genisletme.md)
+46. [Diziler ve karma tablolar](lessons/6-production/46-veri-yapilari.md)
+47. [Nesne ve metin akışıyla çalışma](lessons/6-production/47-nesne-akis.md)
+48. [Profesyonel komut arayüzü](lessons/6-production/48-komut-arayuzu.md)
+49. [Sağlam betik: temizlik, kilit, yeniden deneme](lessons/6-production/49-saglam-betik.md)
+50. [Hata ayıklama ve günlük tutma](lessons/6-production/50-hata-ayiklama.md)
+51. [Performans ve paralel çalışma](lessons/6-production/51-paralel-performans.md)
+52. [Güvenli betik yazma](lessons/6-production/52-guvenli-betik.md)
+53. [Modül ve ortak kütüphane](lessons/6-production/53-modul-kutuphane.md)
+54. [Depo yönetimi ve güvenli CI](lessons/6-production/54-depo-yonetimi.md)
+55. [Bitirme projesi: betiğini yayımla](lessons/6-production/55-bitirme-projesi.md)
 
 ## Hızlı rehber
+
+**[İhtiyacını seç, çözümünü bul](reference/needs.md):** Belirtiden ilk komuta ve derse götürür.
 
 - [Dosya ve klasör](reference/files.md): Dosyaları bulma, karşılaştırma, taşıma ve arşivleme.
 - [Metin ve arama](reference/text.md): Dosya içinde arama, süzme, sayma ve değiştirme.
 - [Süreç ve servis](reference/processes.md): Çalışan programları, servisleri ve görevleri yönetme.
 - [Ağ ve port](reference/network.md): Bağlantı, DNS, port ve web isteği.
 - [Sistem bilgisi](reference/system.md): Makine, disk, kullanıcı, ortam ve yardım.
+- [Donanım](reference/hardware.md): Parça bilgisi, yük, disk sağlığı, pil, aygıt ve onarım.
+- [Git ve GitHub](reference/git.md): Kaydetme, dal, uzak depo, kurtarma ve sürüm.
 - [Betik yazma](reference/scripting.md): Değişken, döngü, girdi, hata ve çıktı yazımı.
 - [Terimler sözlüğü](reference/terms.md): Teknik terimlerin Türkçesi, İngilizcesi ve anlamı.
 
@@ -106,13 +130,13 @@ Bunlar ilgili dersin sonunda görev olarak duruyor. Yazıldıkça tabloya ekleni
 - Taşınabilir profil örnekleri ([Terminalini hızlandırma](lessons/4-workflow/26-terminal-ayarlari.md))
 - Toplu yeniden adlandırma ([İleri metin işleme](lessons/4-workflow/27-metin-isleme.md))
 - Servis durum denetimi ([JSON ve web servisleri](lessons/4-workflow/28-json-api.md))
-- Sorunlu dosya adı raporu ([Tırnak, kaçış ve genişletme](lessons/5-production/31-tirnak-genisletme.md))
-- Envanter karşılaştırma ([Diziler ve karma tablolar](lessons/5-production/32-veri-yapilari.md))
-- Günlük özeti ([Nesne ve metin akışıyla çalışma](lessons/5-production/33-nesne-akis.md))
-- Toplu adres denetimi ([Performans ve paralel çalışma](lessons/5-production/37-paralel-performans.md))
-- Riskli kalıp denetimi ([Güvenli betik yazma](lessons/5-production/38-guvenli-betik.md))
-- Ortak günlük ve onay kütüphanesi ([Modül ve ortak kütüphane](lessons/5-production/39-modul-kutuphane.md))
-- Bakım raporu ([Bitirme projesi](lessons/5-production/40-bitirme-projesi.md))
+- Sorunlu dosya adı raporu ([Tırnak, kaçış ve genişletme](lessons/6-production/45-tirnak-genisletme.md))
+- Envanter karşılaştırma ([Diziler ve karma tablolar](lessons/6-production/46-veri-yapilari.md))
+- Günlük özeti ([Nesne ve metin akışıyla çalışma](lessons/6-production/47-nesne-akis.md))
+- Toplu adres denetimi ([Performans ve paralel çalışma](lessons/6-production/51-paralel-performans.md))
+- Riskli kalıp denetimi ([Güvenli betik yazma](lessons/6-production/52-guvenli-betik.md))
+- Ortak günlük ve onay kütüphanesi ([Modül ve ortak kütüphane](lessons/6-production/53-modul-kutuphane.md))
+- Bakım raporu ([Bitirme projesi](lessons/6-production/55-bitirme-projesi.md))
 
 ## Proje
 

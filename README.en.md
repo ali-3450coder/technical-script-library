@@ -35,15 +35,16 @@ cd technical-script-library
 
 ## Learning path
 
-40 lessons in five levels, from opening a terminal to publishing your own tested script. Each lesson shows the same job in all three terminals. Many end with a script task that you write yourself.
+55 lessons in six levels, from opening a terminal to publishing your own tested script. Each lesson shows the same job in all three terminals. Many end with a script task that you write yourself.
 
 | Level | Topics |
 | :--- | :--- |
 | 1. Basics | Navigation, files, text, pipes, variables, first script, functions |
 | 2. Security | Users and permissions, processes, open ports, firewall, logs, file verification |
 | 3. System administration | Health, disks, packages, network diagnosis, backup, scheduling, SSH |
-| 4. Developer workflow | Git, GitHub, profiles, regular expressions, JSON, WSL, testing and CI |
-| 5. Production scripts | Quoting, data structures, object pipelines, command interfaces, robustness, debugging, parallel work, secure scripting, modules, final project |
+| 4. Developer workflow | Git from first commit to recovery, GitHub, profiles, regular expressions, JSON, WSL, testing and CI, PowerShell 7, Zsh, portable sh |
+| 5. Hardware | Inventory, bottlenecks, disk health, power, devices, system repair, GPU, local AI, containers |
+| 6. Production scripts | Quoting, data structures, object pipelines, command interfaces, robustness, debugging, parallel work, secure scripting, modules, repository management, final project |
 
 The full list is on the [map page](./MAP.md).
 
@@ -54,6 +55,9 @@ The full list is on the [map page](./MAP.md).
 - [Processes and services](./reference/processes.md)
 - [Network and ports](./reference/network.md)
 - [System information](./reference/system.md)
+- [Hardware](./reference/hardware.md)
+- [Git and GitHub](./reference/git.md)
+- [Find a fix by symptom](./reference/needs.md)
 - [Script syntax](./reference/scripting.md)
 - [Glossary (Turkish and English terms)](./reference/terms.md)
 

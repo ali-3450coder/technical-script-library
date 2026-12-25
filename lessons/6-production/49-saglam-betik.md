@@ -4,7 +4,7 @@ guncelleme: 2026-12-25
 tags: [ders, production]
 ---
 
-# 35. Sağlam betik: temizlik, kilit, yeniden deneme
+# 49. Sağlam betik: temizlik, kilit, yeniden deneme
 
 Bu dersin sonunda betiğin yarıda kesilince çöp bırakmayacak, iki kopyası birbirini bozmayacak ve geçici ağ sorununda hemen pes etmeyecek.
 
@@ -122,7 +122,7 @@ function Add-Sayac([string]$Hedef) {
     if ($kilit) { $kilit.Dispose() }
   }
 }
-$k = (New-Item -ItemType Directory "$env:TEMP\ders35").FullName
+$k = (New-Item -ItemType Directory "$env:TEMP\ders49").FullName
 Add-Sayac "$k\sayac.txt"; Add-Sayac "$k\sayac.txt"
 "Sayaç: $(Get-Content "$k\sayac.txt")"
 $tut = [IO.File]::Open("$k\sayac.txt.lock", 'Open', 'ReadWrite', 'None')
@@ -204,7 +204,7 @@ PowerShell'de aynı döngüyü `for`, `try` ve `Start-Sleep` ile kurarsın. Çok
 
 ---
 
-- **Önceki:** [Profesyonel komut arayüzü](34-komut-arayuzu.md)
-- **Sonraki:** [Hata ayıklama ve günlük tutma](36-hata-ayiklama.md)
+- **Önceki:** [Profesyonel komut arayüzü](48-komut-arayuzu.md)
+- **Sonraki:** [Hata ayıklama ve günlük tutma](50-hata-ayiklama.md)
 - **Hızlı rehber:** [Betik yazma](../../reference/scripting.md) · [Terimler](../../reference/terms.md)
 - **Tüm konular:** [Harita](../../MAP.md)

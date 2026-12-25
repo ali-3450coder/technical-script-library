@@ -4,7 +4,7 @@ guncelleme: 2026-12-25
 tags: [ders, production]
 ---
 
-# 32. Diziler ve karma tablolar
+# 46. Diziler ve karma tablolar
 
 Bu dersin sonunda bir listeyi öğelerini bölmeden taşıyacak, değerleri adıyla saklayacak ve bir komutun argümanlarını parça parça kuracaksın.
 
@@ -61,7 +61,7 @@ mapfile -t dogru < <(printf 'eski proje\nnotlar\n')
 echo "yanlış: ${#yanlis[@]}, doğru: ${#dogru[@]}"
 ```
 
-Sonuç `yanlış: 3, doğru: 2`. `< <(komut)` komutun çıktısını dosya gibi okutur, iki `<` arasındaki boşluk zorunludur. `komut | mapfile` neden çalışmaz, [sonraki derste](33-nesne-akis.md) göreceksin.
+Sonuç `yanlış: 3, doğru: 2`. `< <(komut)` komutun çıktısını dosya gibi okutur, iki `<` arasındaki boşluk zorunludur. `komut | mapfile` neden çalışmaz, [sonraki derste](47-nesne-akis.md) göreceksin.
 
 ### İlişkisel dizi
 
@@ -194,7 +194,7 @@ for k in "${!sayi[@]}"; do echo "$k ${sayi[$k]}"; done | sort
 
 ---
 
-- **Önceki:** [Tırnak, kaçış ve genişletme](31-tirnak-genisletme.md)
-- **Sonraki:** [Nesne ve metin akışıyla çalışma](33-nesne-akis.md)
+- **Önceki:** [Tırnak, kaçış ve genişletme](45-tirnak-genisletme.md)
+- **Sonraki:** [Nesne ve metin akışıyla çalışma](47-nesne-akis.md)
 - **Hızlı rehber:** [Betik yazma](../../reference/scripting.md) · [Terimler](../../reference/terms.md)
 - **Tüm konular:** [Harita](../../MAP.md)

@@ -228,6 +228,6 @@ jobs:
 ---
 
 - **Önceki:** [WSL ile iki dünyayı birleştirme](29-wsl.md)
-- **Sonraki:** [Tırnak, kaçış ve genişletme](../5-production/31-tirnak-genisletme.md)
+- **Sonraki:** [Dallar, çakışma ve geçmişi düzenleme](31-git-dal-cakisma.md)
 - **Hızlı rehber:** [Süreç ve servis](../../reference/processes.md)
 - **Tüm konular:** [Harita](../../MAP.md)
