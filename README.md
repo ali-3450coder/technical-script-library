@@ -1,247 +1,193 @@
-<!-- ============================================================
-     TECHNICAL SCRIPT LIBRARY — README
-     Tüm görsel varlıklar yereldir (docs/assets/*.svg) ve kendi içinde
-     animasyonludur; dış görsel servisine bağımlılık yoktur. Yalnız canlı
-     repo metrikleri shields.io'dan gelir.
-     Terminal görselindeki kayıtlar temsilî arayüz metnidir.
-     ============================================================ -->
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg">
+  <img src="./assets/hero-dark.svg" alt="Technical Script Library: Terminali sıfırdan öğren, her gün kullan" width="100%">
+</picture>
 
-<div align="center">
-
-<img
-  src="./docs/assets/brand-header.svg"
-  alt="Technical Script Library"
-  width="100%"
-/>
-
-<img src="./docs/assets/typing-line.svg" alt="System administration, automation, networking — PowerShell, Bash, Python, Batch" width="100%" />
-
-<img src="./docs/assets/status-rail.svg" alt="Status: active build · Mode: dry-run first · Impact: non-destructive · License: MIT" width="100%" />
-
-<p>
-  <img src="https://img.shields.io/github/last-commit/ali-3450coder/technical-script-library?style=flat-square&labelColor=040A0C&color=00E6AC&label=LAST%20COMMIT" height="20" alt="Last commit" />
-  <img src="https://img.shields.io/github/repo-size/ali-3450coder/technical-script-library?style=flat-square&labelColor=040A0C&color=00BCE8&label=SIZE" height="20" alt="Repository size" />
-  <img src="https://img.shields.io/github/languages/count/ali-3450coder/technical-script-library?style=flat-square&labelColor=040A0C&color=54DDB9&label=LANGUAGES" height="20" alt="Language count" />
-  <img src="https://img.shields.io/github/stars/ali-3450coder/technical-script-library?style=flat-square&labelColor=040A0C&color=EDF9F4&label=STARS" height="20" alt="Stars" />
+<p align="center">
+  <a href="#nereden-başlamalı">Başla</a> &nbsp;&nbsp;&nbsp;
+  <a href="#eğitim-yolu">Eğitim yolu</a> &nbsp;&nbsp;&nbsp;
+  <a href="#hızlı-rehber">Hızlı rehber</a> &nbsp;&nbsp;&nbsp;
+  <a href="#betikler">Betikler</a> &nbsp;&nbsp;&nbsp;
+  <a href="./MAP.md">Harita</a> &nbsp;&nbsp;&nbsp;
+  <a href="./README.en.md">English</a>
 </p>
 
-<img src="./docs/assets/hero-terminal.svg" alt="Boot sequence terminal" width="100%" />
+**Terminal ile neler yapılabilir?** Bu kütüphane soruyu hem öğretir hem cevaplar. CMD, PowerShell ve Bash'i sıfırdan uygulamalı anlatır, aradığın komutu saniyeler içinde bulduran bir başucu rehberi sunar ve günlük işler için hazır betikler içerir.
 
-<sub><i>Terminal görseli temsilîdir; gerçek çıktı için <a href="#-quick-start">Quick Start</a> bölümündeki komutları çalıştır.</i></sub>
+## Nereden başlamalı?
 
-<p>
-  <a href="#-system--introduction"><b>INTRO</b></a> ·
-  <a href="#-quick-start"><b>QUICK START</b></a> ·
-  <a href="#-script-registry"><b>REGISTRY</b></a> ·
-  <a href="#-repository-map"><b>MAP</b></a> ·
-  <a href="#-safety-contract"><b>SAFETY</b></a> ·
-  <a href="#-contributing"><b>CONTRIBUTE</b></a>
-</p>
+| Durumun | Git |
+| :--- | :--- |
+| Terminali ilk kez açıyorum | [İlk ders: Terminal nedir?](./lessons/1-basics/01-terminal-nedir.md) |
+| Komutu biliyordum, unuttum | [Hızlı rehber](#hızlı-rehber) |
+| Bir işi hemen yapmam gerek | [Hazır betikler](#betikler) |
+| Projenin neyi savunduğunu merak ediyorum | [Manifesto](./MANIFESTO.md) |
 
-<img src="./docs/assets/divider.svg" alt="" width="100%" />
-
-</div>
-
-## `> SYSTEM // INTRODUCTION`
-
-**Technical Script Library (TSL)**, farklı işletim sistemlerinde ve geliştirme ortamlarında kullanılan teknik komutları, yönetim betiklerini ve otomasyon araçlarını tek bir merkezde toplayan açık kaynaklı bir kütüphanedir.
-
-Amaç yalnızca çalışan script biriktirmek değil: her aracın **ne yaptığını**, **nasıl çalıştığını**, **hangi yetkilere ihtiyaç duyduğunu** ve **hangi riski taşıdığını** belgeleyen sürdürülebilir bir teknik kaynak kurmaktır.
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-**▞ Ne sunar**
-
-- Platforma göre ayrılmış, modüler script ağacı
-- Her script için parametre, çıktı ve risk açıklaması
-- `--dry-run` / `-WhatIf` ile önce prova, sonra uygulama
-- Yeni araçlar için hazır iskelet (`templates/`)
-- CI üzerinde otomatik sözdizimi denetimi
-
-</td>
-<td width="50%" valign="top">
-
-**▞ Kime göre**
-
-- Sistem yöneticileri ve destek ekipleri
-- DevOps / otomasyon ile ilgilenen geliştiriciler
-- Linux + Windows arasında geçiş yapanlar
-- Kendi script arşivini düzene sokmak isteyenler
-
-</td>
-</tr>
-</table>
-
-<img src="./docs/assets/runtime-matrix.svg" alt="Runtime matrix: PowerShell, Bash, Python, Git, Linux, Windows" width="100%" />
-
-<img src="./docs/assets/divider.svg" alt="" width="100%" />
-
-## `> QUICK START`
-
-```console
-$ git clone https://github.com/ali-3450coder/technical-script-library.git
-$ cd technical-script-library
-```
-
-<details open>
-<summary><b>⊞ WINDOWS // PowerShell 5.1+</b></summary>
-
-```powershell
-# 1) İnternetten indirilen dosyaların kilidini kaldır (gerekirse)
-Get-ChildItem -Recurse -Filter *.ps1 | Unblock-File
-
-# 2) Önce prova: sistemde hiçbir değişiklik yapılmaz
-powershell -NoProfile -ExecutionPolicy Bypass `
-  -File .\scripts\windows\maintenance\Get-SystemHealthSnapshot.ps1 -DryRun
-
-# 3) Gerçek çıktı (tablo veya JSON)
-.\scripts\windows\maintenance\Get-SystemHealthSnapshot.ps1
-.\scripts\windows\maintenance\Get-SystemHealthSnapshot.ps1 -Json
-```
-
-</details>
-
-<details>
-<summary><b>🐧 LINUX // bash 5+</b></summary>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/terminal-light.svg">
+  <img src="./assets/terminal-dark.svg" alt="Linux sağlık betiği önce prova modunda, sonra JSON çıktısıyla çalışıyor" width="100%">
+</picture>
 
 ```bash
-# 1) Çalıştırma izni
-chmod +x scripts/linux/maintenance/system_health_snapshot.sh
-
-# 2) Önce prova
-./scripts/linux/maintenance/system_health_snapshot.sh --dry-run
-
-# 3) Gerçek çıktı (metin veya JSON)
-./scripts/linux/maintenance/system_health_snapshot.sh
-./scripts/linux/maintenance/system_health_snapshot.sh --json
+git clone https://github.com/ali-3450coder/technical-script-library.git
+cd technical-script-library
 ```
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/divider-light.svg">
+  <img src="./assets/divider-dark.svg" alt="" width="100%">
+</picture>
+
+## Eğitim yolu
+
+Dört seviye, 30 konu. Her derste aynı iş üç terminalde yan yana gösterilir ve ders bir uygulamayla biter.
+
+<details open>
+<summary><b>1. Temel</b>: Terminali ilk kez açan biri kendi betiğini yazabilir hâle gelir.</summary>
+
+| Ders | Durum |
+| :--- | :--- |
+| [01. Terminal nedir, nasıl açılır?](./lessons/1-basics/01-terminal-nedir.md) | Hazır |
+| [02. Klasörlerde yön bulma](./lessons/1-basics/02-yon-bulma.md) | Hazır |
+| [03. Dosya oluşturma, kopyalama, silme](./lessons/1-basics/03-dosya-islemleri.md) | Hazır |
+| [04. Komut yapısı ve yardım alma](./lessons/1-basics/04-yardim-alma.md) | Geliştirilme sürecinde |
+| [05. Metin okuma ve arama](./lessons/1-basics/05-metin-okuma.md) | Geliştirilme sürecinde |
+| [06. Yönlendirme ve boru hattı](./lessons/1-basics/06-yonlendirme.md) | Geliştirilme sürecinde |
+| [07. Değişkenler ve ortam](./lessons/1-basics/07-degiskenler.md) | Geliştirilme sürecinde |
+| [08. İlk betiğin](./lessons/1-basics/08-ilk-betik.md) | Geliştirilme sürecinde |
+| [09. Koşullar ve döngüler](./lessons/1-basics/09-kosul-dongu.md) | Geliştirilme sürecinde |
+| [10. Fonksiyon, parametre ve hata yönetimi](./lessons/1-basics/10-fonksiyon-hata.md) | Geliştirilme sürecinde |
 
 </details>
 
 <details>
-<summary><b>⌁ Beklenen çıktı</b></summary>
+<summary><b>2. Güvenlik</b>: Bilgisayarında ne çalıştığını, kimin eriştiğini ve neyin açık olduğunu görürsün.</summary>
 
-```json
-{"timestamp":"2026-12-25T18:04:11Z","os":"Linux 6.8.0 x86_64 GNU/Linux","root_free":"184G"}
-```
-
-```text
-Timestamp : 2026-12-25T18:04:11Z
-OS        : Linux 6.8.0 x86_64 GNU/Linux
-Root Free : 184G
-```
+| Ders | Durum |
+| :--- | :--- |
+| [11. Kullanıcılar ve izinler](./lessons/2-security/11-kullanici-izin.md) | Geliştirilme sürecinde |
+| [12. Süreçler ve servisler](./lessons/2-security/12-surec-servis.md) | Geliştirilme sürecinde |
+| [13. Açık portları bulma ve kapatma](./lessons/2-security/13-acik-portlar.md) | Hazır |
+| [14. Güvenlik duvarı](./lessons/2-security/14-guvenlik-duvari.md) | Geliştirilme sürecinde |
+| [15. Günlük kayıtlarını okuma](./lessons/2-security/15-gunluk-kayitlari.md) | Geliştirilme sürecinde |
+| [16. Dosya doğrulama ve betik güvenliği](./lessons/2-security/16-dosya-dogrulama.md) | Geliştirilme sürecinde |
 
 </details>
 
-> [!IMPORTANT]
-> Her yeni scripti **önce** `-DryRun` / `--dry-run` ile çalıştır. Yetki yükseltme, güvenlik duvarı ve silme işlemi içeren araçları çalıştırmadan önce [`docs/security.md`](./docs/security.md) dosyasını oku.
+<details>
+<summary><b>3. Sistem yönetimi</b>: Bakım, yedek, ağ ve uzak makine işlerini terminalden yürütürsün.</summary>
 
-<img src="./docs/assets/divider.svg" alt="" width="100%" />
+| Ders | Durum |
+| :--- | :--- |
+| [17. Sistem bilgisi ve sağlık](./lessons/3-sysadmin/17-sistem-sagligi.md) | Geliştirilme sürecinde |
+| [18. Disk ve depolama](./lessons/3-sysadmin/18-disk-depolama.md) | Geliştirilme sürecinde |
+| [19. Program kurma ve güncelleme](./lessons/3-sysadmin/19-paket-yonetimi.md) | Geliştirilme sürecinde |
+| [20. Ağ teşhisi](./lessons/3-sysadmin/20-ag-teshisi.md) | Geliştirilme sürecinde |
+| [21. Yedekleme ve geri yükleme](./lessons/3-sysadmin/21-yedekleme.md) | Geliştirilme sürecinde |
+| [22. Zamanlanmış görevler](./lessons/3-sysadmin/22-zamanlanmis-gorev.md) | Geliştirilme sürecinde |
+| [23. SSH ile uzak yönetim](./lessons/3-sysadmin/23-uzak-yonetim.md) | Geliştirilme sürecinde |
 
-## `> SCRIPT REGISTRY`
+</details>
 
-| ID | Script | Platform | Kategori | Bayraklar | Durum |
-| :-- | :--- | :--- | :--- | :--- | :--- |
-| `W-001` | [`Get-SystemHealthSnapshot.ps1`](./scripts/windows/maintenance/Get-SystemHealthSnapshot.ps1) | PowerShell | maintenance | `-DryRun` `-Json` `-WhatIf` | **● READY** |
-| `L-001` | [`system_health_snapshot.sh`](./scripts/linux/maintenance/system_health_snapshot.sh) | Bash | maintenance | `--dry-run` `--json` | **● READY** |
-| `T-001` | [`script-template/`](./templates/script-template) | Multi-runtime | template | — | **● READY** |
+<details>
+<summary><b>4. Geliştirici iş akışı</b>: Git, metin işleme ve otomasyonla günlük işleri hızlandırırsın.</summary>
 
-**Çıktı sözleşmesi:** her script sistem durumunu **okur**, hiçbir şeyi değiştirmez; `--json` makine tarafından işlenebilir tek satır üretir; hata durumunda sıfırdan farklı çıkış kodu döner (`set -euo pipefail` / `$ErrorActionPreference = 'Stop'`).
+| Ders | Durum |
+| :--- | :--- |
+| [24. Git temelleri](./lessons/4-workflow/24-git-temelleri.md) | Geliştirilme sürecinde |
+| [25. GitHub ve pull request](./lessons/4-workflow/25-github-pr.md) | Geliştirilme sürecinde |
+| [26. Terminalini hızlandırma](./lessons/4-workflow/26-terminal-ayarlari.md) | Geliştirilme sürecinde |
+| [27. İleri metin işleme](./lessons/4-workflow/27-metin-isleme.md) | Geliştirilme sürecinde |
+| [28. JSON ve web servisleri](./lessons/4-workflow/28-json-api.md) | Geliştirilme sürecinde |
+| [29. WSL ile iki dünyayı birleştirme](./lessons/4-workflow/29-wsl.md) | Geliştirilme sürecinde |
+| [30. Betikleri test etme ve CI](./lessons/4-workflow/30-test-ci.md) | Geliştirilme sürecinde |
 
-<img src="./docs/assets/divider.svg" alt="" width="100%" />
+</details>
 
-## `> REPOSITORY MAP`
+Geliştirilme sürecindeki her sayfada dersin hedefi, konuları ve uygulaması şimdiden yazılıdır.
+
+## Hızlı rehber
+
+Ne yapmak istediğini bul, üç terminaldeki karşılığını gör.
+
+| Rehber | İçinde ne var? |
+| :--- | :--- |
+| [Dosya ve klasör](./reference/files.md) | Dosyaları bulma, karşılaştırma, taşıma ve arşivleme. |
+| [Metin ve arama](./reference/text.md) | Dosya içinde arama, süzme, sayma ve değiştirme. |
+| [Süreç ve servis](./reference/processes.md) | Çalışan programları, servisleri ve görevleri yönetme. |
+| [Ağ ve port](./reference/network.md) | Bağlantı, DNS, port ve web isteği. |
+| [Sistem bilgisi](./reference/system.md) | Makine, disk, kullanıcı, ortam ve yardım. |
+
+## Betikler
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/code-strip-light.svg">
+  <img src="./assets/code-strip-dark.svg" alt="Depodaki Bash ve PowerShell betiklerinden akan kaynak satırları" width="100%">
+</picture>
+
+| Betik | Görev | Platform |
+| :--- | :--- | :--- |
+| [open-ports](./scripts/network/open-ports.md) | Açık portları bulur, onayla kapatır | Windows, Linux |
+| [system-health](./scripts/system/system-health.md) | Sistem ve boş disk alanını raporlar | Windows, Linux |
+
+**Windows:** 8080 portunu kimin açtığını bul, kapatmayı önce prova et.
+
+```powershell
+powershell -ep Bypass -File .\scripts\network\open-ports.ps1 -Port 8080
+powershell -ep Bypass -File .\scripts\network\open-ports.ps1 -Port 8080 -Close -DryRun
+```
+
+**Linux:** Aynı iş.
+
+```bash
+./scripts/network/open-ports.sh --port 8080
+./scripts/network/open-ports.sh --port 8080 --close --dry-run
+```
+
+`Bypass` yalnızca o komut için geçerlidir, sistem ayarını değiştirmez.
+
+Yedekleme, ağ teşhisi, disk raporu ve güvenlik denetimi betikleri geliştirilme sürecinde. Tam liste [Harita](./MAP.md#betikler) sayfasında.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/divider-light.svg">
+  <img src="./assets/divider-dark.svg" alt="" width="100%">
+</picture>
+
+## Güvenlik
+
+- **Önce prova:** Sistemi değiştiren her betiğin prova modu vardır.
+- **Onay:** Süreç kapatan betik önce sorar, kritik sistem süreçlerini reddeder.
+- **Yetkili kullanım:** Güvenlik içeriği yalnızca kendi sistemin veya yetkili olduğun sistemler içindir.
+
+Ayrıntılar: [Manifesto](./MANIFESTO.md#ilkeler)
+
+## Klasör yapısı
 
 ```text
 technical-script-library/
-├── scripts/
-│   ├── windows/            # PowerShell (.ps1)  → system · maintenance · networking · security · automation
-│   │   └── maintenance/
-│   │       └── Get-SystemHealthSnapshot.ps1
-│   ├── linux/              # Bash (.sh)
-│   │   └── maintenance/
-│   │       └── system_health_snapshot.sh
-│   └── cross-platform/     # Python (.py)       → development · git · utilities
-├── templates/
-│   └── script-template/    # Yeni script için iskelet + doküman şablonu
-├── docs/
-│   ├── installation.md     # Gereksinimler
-│   ├── usage.md            # Çalıştırma kuralları
-│   ├── security.md         # Güvenlik politikası
-│   └── assets/             # README animasyon varlıkları (SVG)
-├── tests/                  # Doğrulama adımları
-└── .github/workflows/
-    └── lint.yml            # CI: bash sözdizimi denetimi
+├── lessons/      sıfırdan ileriye dersler
+├── reference/    hızlı komut rehberi
+├── scripts/      hazır betikler, konuya göre
+├── templates/    yeni ders ve betik şablonları
+├── docs/         kurulum ve katkı
+├── assets/       README görselleri
+├── MAP.md        tüm sayfaların haritası
+└── MANIFESTO.md  projenin amacı ve ilkeleri
 ```
 
-<img src="./docs/assets/divider.svg" alt="" width="100%" />
+## Obsidian ile kullan
 
-## `> SAFETY CONTRACT`
+Depo klasörünü Obsidian'da kasa olarak aç ve [Harita](./MAP.md) sayfasından başla. Dersler, rehberler ve betik kartları birbirine bağlıdır, grafik görünümünde bilgi ağacı olarak görünür. Adımlar: [Kurulum](./docs/installation.md#obsidian)
 
-| # | Kural | Uygulama |
-| :-- | :--- | :--- |
-| 01 | Sessiz yıkıcı işlem yok | Değişiklik yapan her script `-WhatIf` / `--dry-run` destekler |
-| 02 | Önce prova | Prova modu çıkar: `Dry-Run: No system changes performed.` |
-| 03 | En az yetki | Yönetici gerektiren adımlar scriptin başında açıkça belirtilir |
-| 04 | Sır yok | Parola, token ve ortama özel değer repoya girmez |
-| 05 | Sıkı mod | `set -euo pipefail` · `Set-StrictMode -Version Latest` |
-| 06 | Denetlenebilir | Her script okunabilir, parametreleri ve çıktısı belgelidir |
-| 07 | CI kapısı | Her push ve PR'da `bash -n` ile sözdizimi denetimi |
+## Katkı
 
-```mermaid
-flowchart LR
-    A["⌁ Yeni script"] --> B["templates/script-template"]
-    B --> C{"Yıkıcı işlem var mı?"}
-    C -- "Evet" --> D["--dry-run / -WhatIf<br/>zorunlu"]
-    C -- "Hayır" --> E["Salt-okunur<br/>snapshot"]
-    D --> F["docs/ içinde<br/>parametre + risk notu"]
-    E --> F
-    F --> G["CI: bash -n<br/>sözdizimi"]
-    G --> H["Review"]
-    H --> I(["✔ main"])
-```
+Proje açık ve sürekli gelişiyor. Yeni ders, betik veya düzeltme için [katkı rehberine](./docs/contributing.md) bak.
 
-<img src="./docs/assets/divider.svg" alt="" width="100%" />
+## Lisans
 
-## `> ROADMAP`
+[MIT](./LICENSE)
 
-| Faz | Kapsam | Durum |
-| :-- | :--- | :--- |
-| `01` | Çekirdek yapı · template · CI lint · maintenance snapshot | **● DONE** |
-| `02` | `networking/` — bağlantı testi, DNS ve port teşhis araçları | ○ PLANNED |
-| `03` | `security/` — sertleştirme denetimi, izin ve güvenlik duvarı raporu | ○ PLANNED |
-| `04` | `cross-platform/` — Python tabanlı git ve geliştirme yardımcıları | ○ PLANNED |
-| `05` | `tests/` — her script için otomatik doğrulama + ShellCheck/PSScriptAnalyzer | ○ PLANNED |
-
-<img src="./docs/assets/divider.svg" alt="" width="100%" />
-
-## `> CONTRIBUTING`
-
-```console
-$ git checkout -b feat/<platform>-<kategori>-<script-adi>
-$ cp -r templates/script-template scripts/<platform>/<kategori>/
-$ bash -n scripts/linux/**/*.sh        # göndermeden önce sözdizimi denetimi
-$ git commit -m "feat(<platform>): add <script-adi>"
-```
-
-**Kabul ölçütleri**
-
-- [x] Template'ten türetilmiş, tek amaca odaklı script
-- [x] Prova modu (`--dry-run` / `-WhatIf`) veya salt-okunur davranış
-- [x] Parametre, çıktı, gereken yetki ve risk açıklaması
-- [x] Türkçe açıklama satırları, İngilizce komut/kimlik adları
-- [x] CI sözdizimi denetiminden geçmiş değişiklik
-
-<img src="./docs/assets/matrix-strip.svg" alt="" width="100%" />
-
-## `> LICENSE`
-
-[MIT](./LICENSE) — kullanabilir, değiştirebilir ve dağıtabilirsin. Scriptler **olduğu gibi** sunulur; üretim ortamında çalıştırmadan önce incele ve prova modunda dene.
-
-<div align="center">
-
-<img src="./docs/assets/brand-footer.svg" alt="Technical Script Library — stay in control" width="100%" />
-
-</div>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/footer-light.svg">
+  <img src="./assets/footer-dark.svg" alt="Technical Script Library: Önce dene, incele, sonra çalıştır." width="100%">
+</picture>

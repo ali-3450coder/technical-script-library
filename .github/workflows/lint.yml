@@ -1,4 +1,4 @@
-﻿name: Repo Lint
+name: Repo Lint
 on:
   pull_request:
   push:
@@ -8,5 +8,40 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Reject UTF-8 BOM
+        run: |
+          found=0
+          while IFS= read -r -d '' f; do
+            if [ "$(head -c3 "$f" | od -An -tx1 | tr -d ' \n')" = "efbbbf" ]; then
+              echo "::error file=$f::File starts with a UTF-8 BOM"; found=1
+            fi
+          done < <(git ls-files -z)
+          exit "$found"
       - name: Check shell syntax
-        run: find scripts/linux -type f -name '*.sh' -exec bash -n {} +
+        run: find scripts templates -type f -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
+      - name: Run Linux snapshot
+        run: |
+          ./scripts/system/system-health.sh --dry-run
+          ./scripts/system/system-health.sh --json | python3 -m json.tool
+      - name: Run Linux port list
+        run: |
+          python3 -m http.server 8792 --bind 127.0.0.1 >/dev/null 2>&1 &
+          sleep 2
+          s=./scripts/network/open-ports.sh
+          $s --json | python3 -m json.tool
+          $s --port 8792 --close --dry-run | grep 'would stop python3'
+          $s --port 8792 --close --yes
+          sleep 1
+          $s --port 8792 | grep 'No listening'
+      - name: Check links between pages
+        run: python3 .github/check_links.py
+      - name: Check PowerShell syntax
+        shell: pwsh
+        run: |
+          $failed = $false
+          Get-ChildItem scripts, templates -Recurse -Filter *.ps1 | ForEach-Object {
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$errors)
+            foreach ($e in $errors) { Write-Output "$($_.Name): $($e.Message)"; $failed = $true }
+          }
+          if ($failed) { exit 1 }

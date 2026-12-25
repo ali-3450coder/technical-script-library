@@ -26,3 +26,9 @@ Screenshot*.png
 *.bak
 
 .claude/
+.agents/
+
+# Obsidian: ortak bağlantı ayarı paylaşılır, kişisel görünüm paylaşılmaz
+.obsidian/*
+!.obsidian/app.json
+.trash/
