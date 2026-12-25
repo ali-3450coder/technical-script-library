@@ -40,7 +40,17 @@ powershell -ep Bypass -File .\scripts\windows\maintenance\Get-SystemHealthSnapsh
 
 `Bypass` yalnızca o komut için geçerlidir, sistem ayarını değiştirmez.
 
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/divider-light.svg">
+  <img src="./docs/assets/divider-dark.svg" alt="" width="100%">
+</picture>
+
 ## Betikler
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/code-strip-light.svg">
+  <img src="./docs/assets/code-strip-dark.svg" alt="Depodaki Bash ve PowerShell betiklerinden akan kaynak satırları" width="100%">
+</picture>
 
 | Betik | Platform | Görev | Parametreler |
 | :--- | :--- | :--- | :--- |
@@ -60,6 +70,11 @@ powershell -ep Bypass -File .\scripts\windows\maintenance\Get-SystemHealthSnapsh
 
 Ayrıntılar: [güvenlik](./docs/security.md), [kurulum](./docs/installation.md), [kullanım](./docs/usage.md).
 
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/divider-light.svg">
+  <img src="./docs/assets/divider-dark.svg" alt="" width="100%">
+</picture>
+
 ## Katkı
 
 1. [`templates/script-template`](./templates/script-template) klasöründeki şablonla başla.
@@ -70,3 +85,8 @@ Ayrıntılar: [güvenlik](./docs/security.md), [kurulum](./docs/installation.md)
 ## Lisans
 
 [MIT](./LICENSE)
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/footer-light.svg">
+  <img src="./docs/assets/footer-dark.svg" alt="Technical Script Library: Önce dene, incele, sonra çalıştır." width="100%">
+</picture>
