@@ -2,36 +2,46 @@
   <defs>
     <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#00ff41" stop-opacity="0"/>
-      <stop offset="0.1" stop-color="#00ff41" stop-opacity="0.1"/>
-      <stop offset="0.3" stop-color="#00ff41" stop-opacity="0.8"/>
-      <stop offset="0.5" stop-color="#00ff9d" stop-opacity="1"/>
-      <stop offset="0.7" stop-color="#00ff41" stop-opacity="0.8"/>
-      <stop offset="0.9" stop-color="#00ff41" stop-opacity="0.1"/>
+      <stop offset="0.1" stop-color="#00ff41" stop-opacity="0.3"/>
+      <stop offset="0.5" stop-color="#00ff41" stop-opacity="1"/>
+      <stop offset="0.9" stop-color="#00ff41" stop-opacity="0.3"/>
       <stop offset="1" stop-color="#00ff41" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="line-bright" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#00ff41" stop-opacity="0"/>
-      <stop offset="0.3" stop-color="#00ff41" stop-opacity="0.4"/>
-      <stop offset="0.5" stop-color="#00ff9d" stop-opacity="0.9"/>
-      <stop offset="0.7" stop-color="#00ff41" stop-opacity="0.4"/>
-      <stop offset="1" stop-color="#00ff41" stop-opacity="0"/>
-    </linearGradient>
-    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+    <filter id="neon-glow">
       <feGaussianBlur stdDeviation="2" result="blur"/>
       <feMerge>
         <feMergeNode in="blur"/>
         <feMergeNode in="SourceGraphic"/>
       </feMerge>
     </filter>
+    <filter id="heavy-glow">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
   </defs>
+
+  <!-- Ana çizgi -->
+  <rect x="0" y="7" width="1000" height="1" fill="url(#line)" filter="url(#neon-glow)"/>
   
-  <rect x="0" y="8" width="1000" height="0.5" fill="url(#line)" filter="url(#glow)"/>
-  <rect x="0" y="8.25" width="1000" height="0.25" fill="url(#line-bright)" opacity="0.7"/>
-  
-  <circle cx="500" cy="8.125" r="3" fill="#00ff9d" opacity="0.9" filter="url(#glow)">
-    <animate attributeName="opacity" dur="2s" repeatCount="indefinite" values="0.5;1;0.5"/>
+  <!-- İkincil çizgi (daha ince, daha parlak) -->
+  <rect x="0" y="7.5" width="1000" height="0.3" fill="#00ff41" opacity="0.6" filter="url(#heavy-glow)">
+    <animate attributeName="opacity" dur="3s" repeatCount="indefinite" values="0.6;1;0.6"/>
+  </rect>
+
+  <!-- Animasyonlu tarayıcı noktası -->
+  <circle cx="0" cy="7.5" r="3" fill="#00ff41" opacity="0.9" filter="url(#heavy-glow)">
+    <animate attributeName="cx" dur="5s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.4 0 0.6 0.4;0.4 0 0.6 0.4" values="50;950;50"/>
   </circle>
-  
-  <text x="10" y="12" fill="#00ff41" font-family="monospace" font-size="8" opacity="0.4">$</text>
-  <text x="985" y="12" fill="#00ff41" font-family="monospace" font-size="8" opacity="0.4">_</text>
+
+  <!-- Terminal tarzı yanıp sönen imleçler -->
+  <rect x="250" y="6" width="8" height="4" fill="#00ff41" opacity="0.5" filter="url(#neon-glow)">
+    <animate attributeName="opacity" dur="1s" repeatCount="indefinite" values="0;1;0"/>
+  </rect>
+  <rect x="750" y="6" width="8" height="4" fill="#00ff41" opacity="0.5" filter="url(#neon-glow)">
+    <animate attributeName="opacity" dur="1s" repeatCount="indefinite" values="0;1;0" begin="0.5s"/>
+  </rect>
 </svg>
