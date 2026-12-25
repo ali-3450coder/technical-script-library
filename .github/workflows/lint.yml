@@ -1,4 +1,4 @@
-﻿name: Repo Lint
+name: Repo Lint
 on:
   pull_request:
   push:
@@ -8,5 +8,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Reject UTF-8 BOM
+        run: |
+          found=0
+          while IFS= read -r -d '' f; do
+            if [ "$(head -c3 "$f" | od -An -tx1 | tr -d ' \n')" = "efbbbf" ]; then
+              echo "::error file=$f::File starts with a UTF-8 BOM"; found=1
+            fi
+          done < <(git ls-files -z)
+          exit "$found"
       - name: Check shell syntax
-        run: find scripts/linux -type f -name '*.sh' -exec bash -n {} +
+        run: find scripts templates -type f -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
+      - name: Run Linux snapshot
+        run: |
+          ./scripts/linux/maintenance/system_health_snapshot.sh --dry-run
+          ./scripts/linux/maintenance/system_health_snapshot.sh --json | python3 -m json.tool
+      - name: Check PowerShell syntax
+        shell: pwsh
+        run: |
+          $failed = $false
+          Get-ChildItem scripts, templates -Recurse -Filter *.ps1 | ForEach-Object {
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$errors)
+            foreach ($e in $errors) { Write-Output "$($_.Name): $($e.Message)"; $failed = $true }
+          }
+          if ($failed) { exit 1 }

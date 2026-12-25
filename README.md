@@ -146,7 +146,7 @@ Root Free : 184G
 | :-- | :--- | :--- | :--- | :--- | :--- |
 | `W-001` | [`Get-SystemHealthSnapshot.ps1`](./scripts/windows/maintenance/Get-SystemHealthSnapshot.ps1) | PowerShell | maintenance | `-DryRun` `-Json` `-WhatIf` | **● READY** |
 | `L-001` | [`system_health_snapshot.sh`](./scripts/linux/maintenance/system_health_snapshot.sh) | Bash | maintenance | `--dry-run` `--json` | **● READY** |
-| `T-001` | [`script-template/`](./templates/script-template) | Multi-runtime | template | — | **● READY** |
+| `T-001` | [`script-template/`](./templates/script-template) | PowerShell | template | `-DryRun` `-WhatIf` | **● READY** |
 
 **Çıktı sözleşmesi:** her script sistem durumunu **okur**, hiçbir şeyi değiştirmez; `--json` makine tarafından işlenebilir tek satır üretir; hata durumunda sıfırdan farklı çıkış kodu döner (`set -euo pipefail` / `$ErrorActionPreference = 'Stop'`).
 
@@ -157,13 +157,12 @@ Root Free : 184G
 ```text
 technical-script-library/
 ├── scripts/
-│   ├── windows/            # PowerShell (.ps1)  → system · maintenance · networking · security · automation
+│   ├── windows/            # PowerShell (.ps1)
 │   │   └── maintenance/
 │   │       └── Get-SystemHealthSnapshot.ps1
-│   ├── linux/              # Bash (.sh)
-│   │   └── maintenance/
-│   │       └── system_health_snapshot.sh
-│   └── cross-platform/     # Python (.py)       → development · git · utilities
+│   └── linux/              # Bash (.sh)
+│       └── maintenance/
+│           └── system_health_snapshot.sh
 ├── templates/
 │   └── script-template/    # Yeni script için iskelet + doküman şablonu
 ├── docs/
@@ -171,9 +170,8 @@ technical-script-library/
 │   ├── usage.md            # Çalıştırma kuralları
 │   ├── security.md         # Güvenlik politikası
 │   └── assets/             # README animasyon varlıkları (SVG)
-├── tests/                  # Doğrulama adımları
 └── .github/workflows/
-    └── lint.yml            # CI: bash sözdizimi denetimi
+    └── lint.yml            # CI: BOM, Bash ve PowerShell denetimi
 ```
 
 <img src="./docs/assets/divider.svg" alt="" width="100%" />
@@ -188,7 +186,7 @@ technical-script-library/
 | 04 | Sır yok | Parola, token ve ortama özel değer repoya girmez |
 | 05 | Sıkı mod | `set -euo pipefail` · `Set-StrictMode -Version Latest` |
 | 06 | Denetlenebilir | Her script okunabilir, parametreleri ve çıktısı belgelidir |
-| 07 | CI kapısı | Her push ve PR'da `bash -n` ile sözdizimi denetimi |
+| 07 | CI kapısı | Her PR'da ve `main` dalına her push'ta Bash ve PowerShell sözdizimi denetimi |
 
 ```mermaid
 flowchart LR
@@ -198,7 +196,7 @@ flowchart LR
     C -- "Hayır" --> E["Salt-okunur<br/>snapshot"]
     D --> F["docs/ içinde<br/>parametre + risk notu"]
     E --> F
-    F --> G["CI: bash -n<br/>sözdizimi"]
+    F --> G["CI: Bash + PowerShell<br/>sözdizimi"]
     G --> H["Review"]
     H --> I(["✔ main"])
 ```
@@ -221,8 +219,8 @@ flowchart LR
 
 ```console
 $ git checkout -b feat/<platform>-<kategori>-<script-adi>
-$ cp -r templates/script-template scripts/<platform>/<kategori>/
-$ bash -n scripts/linux/**/*.sh        # göndermeden önce sözdizimi denetimi
+$ cp templates/script-template/template.ps1 scripts/windows/<kategori>/<Script-Adi>.ps1
+$ bash -n scripts/linux/<kategori>/<script_adi>.sh   # Bash betikleri için sözdizimi denetimi
 $ git commit -m "feat(<platform>): add <script-adi>"
 ```
 
