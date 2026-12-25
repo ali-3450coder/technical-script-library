@@ -1,49 +1,139 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 16" width="1000" height="16" role="img" aria-label="hacker-terminal-divider">
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1200 48"
+     width="100%"
+     height="48"
+     role="img"
+     aria-label="Synaptic cybernetic energy divider">
+
   <defs>
-    <!-- VT100 phosphor green glow: #33FF66 (gerçek terminal yeşili) -->
-    <filter id="phosphor-glow" x="-20%" y="-100%" width="140%" height="300%">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur" />
+    <linearGradient id="lineGradient">
+      <stop offset="0" stop-color="#00F5A0" stop-opacity="0"/>
+      <stop offset=".2" stop-color="#00F5A0" stop-opacity=".3"/>
+      <stop offset=".5" stop-color="#65FFE0"/>
+      <stop offset=".8" stop-color="#00D9FF" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#00D9FF" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="energyGradient">
+      <stop offset="0" stop-color="#00F5A0" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#E4FFF8"/>
+      <stop offset="1" stop-color="#00D9FF" stop-opacity="0"/>
+    </linearGradient>
+
+    <radialGradient id="coreGradient">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".25" stop-color="#A7FFE8"/>
+      <stop offset=".65" stop-color="#00E5B0"/>
+      <stop offset="1" stop-color="#00E5B0" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
       <feMerge>
-        <feMergeNode in="blur" />
-        <feMergeNode in="SourceGraphic" />
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
       </feMerge>
     </filter>
-    
-    <!-- CRT scanline pattern -->
-    <pattern id="scanlines" width="4" height="2" patternUnits="userSpaceOnUse">
-      <rect width="4" height="1" fill="#000" opacity="0.15" />
-    </pattern>
-    
-    <!-- Phosphor fade gradient -->
-    <linearGradient id="phosphor-fade" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#33FF66" stop-opacity="0" />
-      <stop offset="0.08" stop-color="#33FF66" stop-opacity="0.3" />
-      <stop offset="0.5" stop-color="#33FF66" stop-opacity="1" />
-      <stop offset="0.92" stop-color="#33FF66" stop-opacity="0.3" />
-      <stop offset="1" stop-color="#33FF66" stop-opacity="0" />
-    </linearGradient>
-    
-    <!-- Bright head (Matrix-style yazma imleci) -->
-    <radialGradient id="cursor-head" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#E8FFE8" />
-      <stop offset="0.4" stop-color="#33FF66" />
-      <stop offset="1" stop-color="#33FF66" stop-opacity="0" />
-    </radialGradient>
+
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
   </defs>
-  
-  <!-- Ana phosphor çizgi -->
-  <rect x="0" y="7.5" width="1000" height="0.8" fill="url(#phosphor-fade)" filter="url(#phosphor-glow)" />
-  
-  <!-- CRT scanline overlay -->
-  <rect x="0" y="7" width="1000" height="2" fill="url(#scanlines)" opacity="0.4" />
-  
-  <!-- Yazma imleci (Matrix-style bright head) -->
-  <circle cx="120" cy="8" r="4.5" fill="url(#cursor-head)" filter="url(#phosphor-glow)">
-    <animate attributeName="cx" dur="8s" repeatCount="indefinite" values="120;880;120" />
+
+  <!-- Ambient energy -->
+  <rect x="0" y="23" width="1200" height="2"
+        fill="url(#lineGradient)" opacity=".7"/>
+
+  <rect x="0" y="23" width="1200" height="8"
+        fill="url(#lineGradient)"
+        opacity=".18"
+        filter="url(#softGlow)"/>
+
+  <!-- Circuit traces -->
+  <g stroke="#00E5B0" fill="none" opacity=".4">
+    <path d="M0 16 H110 L120 24 H260"/>
+    <path d="M1200 16 H1090 L1080 24 H940"/>
+    <path d="M0 32 H170 L180 24"/>
+    <path d="M1200 32 H1030 L1020 24"/>
+  </g>
+
+  <!-- Circuit nodes -->
+  <g fill="#65FFE0" filter="url(#glow)">
+    <circle cx="110" cy="16" r="1.5"/>
+    <circle cx="170" cy="32" r="1.5"/>
+    <circle cx="1090" cy="16" r="1.5"/>
+    <circle cx="1030" cy="32" r="1.5"/>
+  </g>
+
+  <!-- Center energy core -->
+  <g transform="translate(600 24)">
+    <circle r="17" fill="none"
+            stroke="#00E5B0"
+            stroke-width=".5"
+            opacity=".4">
+      <animate attributeName="r"
+               values="12;19;12"
+               dur="4s"
+               repeatCount="indefinite"/>
+    </circle>
+
+    <circle r="10" fill="none"
+            stroke="#65FFE0"
+            stroke-width=".7"
+            stroke-dasharray="4 5">
+      <animateTransform
+        attributeName="transform"
+        type="rotate"
+        from="0" to="360"
+        dur="12s"
+        repeatCount="indefinite"/>
+    </circle>
+
+    <circle r="5" fill="url(#coreGradient)"
+            filter="url(#glow)">
+      <animate attributeName="r"
+               values="4;6;4"
+               dur="2s"
+               repeatCount="indefinite"/>
+    </circle>
+  </g>
+
+  <!-- Moving data pulse -->
+  <circle cy="24" r="3"
+          fill="#DFFFF8"
+          filter="url(#glow)">
+    <animate attributeName="cx"
+             values="0;1200"
+             dur="5s"
+             repeatCount="indefinite"/>
   </circle>
-  
-  <!-- Yanıp sönen blok imleç -->
-  <rect x="860" y="5" width="8" height="6" fill="#33FF66" filter="url(#phosphor-glow)" opacity="0.9">
-    <animate attributeName="opacity" dur="1.2s" repeatCount="indefinite" values="0.9;0.1;0.9" />
+
+  <circle cy="24" r="2"
+          fill="#00D9FF"
+          filter="url(#glow)">
+    <animate attributeName="cx"
+             values="1200;0"
+             dur="7s"
+             repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Scanning light -->
+  <rect x="0" y="21" width="100" height="6"
+        fill="url(#energyGradient)"
+        filter="url(#glow)">
+    <animate attributeName="x"
+             values="-100;1200"
+             dur="6s"
+             repeatCount="indefinite"/>
   </rect>
+
+  <!-- Peripheral particles -->
+  <g fill="#65FFE0">
+    <circle cx="300" cy="24" r="1" opacity=".7"/>
+    <circle cx="420" cy="24" r=".8" opacity=".4"/>
+    <circle cx="780" cy="24" r=".8" opacity=".4"/>
+    <circle cx="900" cy="24" r="1" opacity=".7"/>
+  </g>
+
 </svg>
