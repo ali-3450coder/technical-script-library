@@ -22,6 +22,7 @@ Bu komutlar yalnızca bilgi verir.
 | Komutun dosyası nerede? | `where curl` | `Get-Command curl.exe` | `command -v curl` |
 | Komutun yardımı | `dir /?` | `Get-Help Get-Process -Examples` | `man ls` |
 | Önceki komutlar | `doskey /history` | `Get-History` | `history` |
+| Program ara | `winget search git` | `winget search git` | `apt search git` |
 
 ## Değiştirme
 
@@ -30,7 +31,6 @@ Bu komutlar yalnızca bilgi verir.
 
 | Ne yapmak istiyorsun? | CMD | PowerShell | Bash |
 | :--- | :--- | :--- | :--- |
-| Program ara | `winget search git` | `winget search git` | `apt search git` |
 | Program kur | `winget install Git.Git` | `winget install Git.Git` | `sudo apt install git` |
 | Programları güncelle | `winget upgrade --all` | `winget upgrade --all` | `sudo apt update && sudo apt upgrade` |
 

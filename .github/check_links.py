@@ -25,7 +25,8 @@ for file in files:
             if not Path(target).exists():
                 broken.append(f"{file}: {target}")
         continue
-    text = re.sub(r"^```.*?^```", "", text, flags=re.M | re.S)
+    text = re.sub(r"^ *```.*?^ *```", "", text, flags=re.M | re.S)
+    text = re.sub(r"`[^`\n]+`", "code", text)
     links = re.findall(r"\]\(([^)\s]+)\)", text) + re.findall(r'(?:href|src|srcset)="([^"]+)"', text)
     for link in links:
         if re.match(r"[a-z]+:", link):

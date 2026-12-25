@@ -36,6 +36,8 @@ Bu komutlar yalnızca bilgi verir.
 
 `robocopy kaynak hedef /e /l` ve `Remove-Item *.tmp -WhatIf` hiçbir şeyi değiştirmeden ne olacağını gösterir. Bash'te silmeden önce aynı kalıbı `ls` ile listele.
 
+`robocopy` 0-7 arası çıkış kodlarını başarı sayar. Örneğin 1, dosyaların kopyalandığını söyler.
+
 ## Bu konunun dersleri
 
 - [02. Klasörlerde yön bulma](../lessons/1-basics/02-yon-bulma.md)

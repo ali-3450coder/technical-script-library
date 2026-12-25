@@ -34,6 +34,8 @@ Bu komutlar yalnızca bilgi verir.
 
 Önce nazikçe durdur, yanıt vermezse zorla. Zorla durdurulan programda kaydedilmemiş veri kaybolur. `1234` yerine kendi listendeki PID değerini yaz.
 
+PowerShell 5.1'de `sc`, `Set-Content` komutunun kısa adıdır. Servis komutu için `sc.exe` yaz.
+
 ## Bu konunun dersleri
 
 - [10. Fonksiyon, parametre ve hata yönetimi](../lessons/1-basics/10-fonksiyon-hata.md)
