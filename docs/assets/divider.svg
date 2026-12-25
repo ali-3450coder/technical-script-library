@@ -7,15 +7,9 @@
       <stop offset="0.8" stop-color="#cbd5e1" stop-opacity="0.6"/>
       <stop offset="1" stop-color="#94a3b8" stop-opacity="0"/>
     </linearGradient>
-    <filter id="soft-shadow">
-      <feGaussianBlur stdDeviation="0.5" result="blur"/>
-      <feOffset dy="0.5"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
   </defs>
   
-  <rect x="0" y="3.5" width="1000" height="0.5" fill="url(#line)" filter="url(#soft-shadow)"/>
+  <rect x="0" y="3.5" width="1000" height="0.5" fill="url(#line)">
+    <animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0.7;1;0.7"/>
+  </rect>
 </svg>
