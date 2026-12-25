@@ -1,5 +1,6 @@
 ---
 durum: hazır
+guncelleme: 2026-12-25
 tags: [ders, sysadmin]
 ---
 
@@ -175,6 +176,7 @@ Listeyi yeni makinede kurmak için `winget import -i programlar.json` veya `xarg
 - PowerShell: `Get-Command`, `winget upgrade`. Çıktı metindir ve Windows diline göre değişir, başlık adına güvenme.
 - Bash: `command -v`, `apt list --upgradable`, `stat /var/lib/apt/lists`. `apt` komut satırı biçiminin değişebileceğini söyler, `apt-get --simulate` daha kararlıdır.
 - `dnf check-update` güncelleme varsa 100 koduyla çıkar. `set -e` kullanıyorsan bunu hata sanma.
+- JSON: PowerShell'de `[pscustomobject]` satırlarını `ConvertTo-Json` ile yaz. Bash'te alanları `printf` ile yazabilirsin, örneği `scripts/system/system-health.sh` içinde var.
 - Sıra: Yöneticiyi bul, listeyi al, say, biçimlendir, çıkış kodunu ver.
 
 </details>

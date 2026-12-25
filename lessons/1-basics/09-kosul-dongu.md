@@ -1,5 +1,6 @@
 ---
 durum: hazır
+guncelleme: 2026-12-25
 tags: [ders, basics]
 ---
 
@@ -197,7 +198,7 @@ Betiği sen yazacaksın. Bu bir alıştırmadır, dosyaları kendi çalışma kl
 <details>
 <summary>İpuçları</summary>
 
-1. Döngüden önce sayacı sıfırla.
+1. Listeyi başta tanımla. PowerShell: `$adlar = 'bir.txt', 'iki kelime.txt'`. Bash: `adlar=('bir.txt' 'iki kelime.txt')`, dolaşmak için `for ad in "${adlar[@]}"; do`. Tırnaklar boşluklu adı tek parça tutar. Döngüden önce sayacı sıfırla.
 2. Önce "yok mu?" diye sor, sonra "boş mu?". Olmayan dosyanın boyutuna bakılamaz.
 3. PowerShell'de `Test-Path` ve `Get-Item` nesnesinin `Length` alanına, Bash'te `[[ -e ]]` ve `[[ -s ]]` denetimlerine bak. `help test` listeyi açar.
 4. Çıkış kodunu döngünün içinde değil, bütün dosyalara baktıktan sonra ver.

@@ -1,5 +1,6 @@
 ---
 durum: hazır
+guncelleme: 2026-12-25
 tags: [ders, basics]
 ---
 
@@ -15,7 +16,7 @@ Konuyu dört küçük parçada öğreneceksin. PowerShell ve Bash parçalarını
 
 ## 1. Fonksiyon ve parametre
 
-**Fonksiyon**, ad verdiğin komut grubudur. **Parametre**, ona dışarıdan verdiğin değerdir. Buradaki yazım betik dosyasında da geçerlidir: `.\selam.ps1 -Ad ali`, `./selam.sh ali`, `selam.bat ali`.
+**Fonksiyon**, ad verdiğin komut grubudur. **Parametre**, fonksiyonun tanımında değeri bekleyen addır: `param([string]$Ad)` içindeki `$Ad`. **Argüman**, çağırırken verdiğin değerdir: `-Ad ali` içindeki `ali`. Bash ve CMD'de parametrenin adı yoktur, argümanı sırasıyla alırsın: `$1`, `%~1`. Buradaki yazım betik dosyasında da geçerlidir: `.\selam.ps1 -Ad ali`, `./selam.sh ali`, `selam.bat ali`.
 
 | İş | CMD | PowerShell | Bash |
 | :--- | :--- | :--- | :--- |
@@ -69,7 +70,7 @@ function Show-FileCount {
 Show-FileCount -Klasor $env:WINDIR
 ```
 
-`Mandatory` değeri zorunlu kılar. `ValidateScript` içindeki soru "hayır" derse fonksiyon hiç başlamaz.
+`Mandatory` değeri zorunlu kılar. `ValidateScript` içindeki soru "hayır" derse fonksiyon hiç başlamaz. `$_`, o an işlenen değerdir: burada verilen klasör adı, aşağıdaki `catch` içinde yakalanan hata.
 
 Bash ve CMD'de denetimi sen yazarsın:
 
@@ -167,6 +168,19 @@ not_sil "$dosya"
 
 CMD'de hazır bir prova seçeneği yoktur. Aynı düzeni `if /i "%~2"=="/prova"` ile kurarsın.
 
+Geri alınamayan işten önce **onay** da iste. `ShouldProcess` kullanan PowerShell fonksiyonuna `-Confirm` yazmak soruyu kendiliğinden getirir. Bash'te soruyu sen sorarsın:
+
+```bash
+onay() {
+  local yanit
+  read -r -p "$1 [e/H] " yanit || return 1
+  [[ $yanit == [eE] ]]
+}
+if onay 'Silinsin mi?'; then echo 'Silinecek.'; else echo 'Vazgeçildi.'; fi
+```
+
+`read -p` soruyu yazar ve yanıtı bekler. Büyük `H`, boş yanıtın "hayır" sayıldığını gösterir.
+
 [PowerShell şablonu](../../templates/script.ps1) bu parçaları birleştirir. Dosyayı aç; parametre, hata ayarı ve prova satırlarını bul. `Set-StrictMode` satırı Bash'teki `-u` gibi tanımsız değişkeni hata sayar.
 
 ## Uygulama
@@ -213,7 +227,7 @@ Betiği sen yazacaksın.
 
 1. Şablonu satır satır oku, her satırın Bash karşılığını yanına not et.
 2. Sıra: shebang, açıklama, hata ayarı, kullanım fonksiyonu, seçenekleri okuma, prova, iş.
-3. Seçenekler için `while`, `$#`, `case` ve `shift` komutlarına bak: `help case`, `help shift`.
+3. Seçenekler için `while`, `$#`, `case` ve `shift` komutlarına bak: `help case`, `help shift`. `case` bir değeri kalıplarla karşılaştırır: `case "$cevap" in evet) echo tamam ;; *) echo bilinmiyor ;; esac`. Buradaki `*` "kalan her şey" demektir. `shift` ilk argümanı atar, `$2` artık `$1` olur.
 
 </details>
 

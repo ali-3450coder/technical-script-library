@@ -1,5 +1,6 @@
 ---
 durum: hazır
+guncelleme: 2026-12-25
 tags: [ders, security]
 ---
 
@@ -125,7 +126,7 @@ Parola, API anahtarı ve belirteç betiğe yazılmaz. Dosya paylaşılır, yedek
 - **Kasada tut:** Parola yöneticisi ya da sunucunun sır yönetimi.
 - **Ortam değişkeninden oku:** Değişken yoksa betik açık bir hatayla dursun.
 
-Sırrı komut satırına parametre olarak da yazma. Komut geçmişinde ve süreç listesinde görünebilir. Bir sır depoya girdiyse satırı silmek yetmez. Önce o anahtarı iptal edip yenisini oluştur.
+Sırrı komut satırına argüman olarak da yazma. Komut geçmişinde ve süreç listesinde görünebilir. Bir sır depoya girdiyse satırı silmek yetmez. Önce o anahtarı iptal edip yenisini oluştur.
 
 ## Hız kazandıran kullanım
 
@@ -160,7 +161,7 @@ Sırrı komut satırına parametre olarak da yazma. Komut geçmişinde ve süre�
 
 1. Yolları klasöre göreli yaz, listeyi sırala, eski ve yeni listeyi yola göre karşılaştır.
 2. PowerShell: `Get-ChildItem -Recurse -File`, `Get-FileHash`, `Export-Csv`, `Compare-Object`.
-3. Bash: `find -print0`, `sort -z`, `xargs -0`, `sha256sum`, `comm`.
+3. Bash: `find -print0`, `sort -z`, `xargs -0`, `sha256sum`, `comm`. `-print0` adları boşluk ya da satır sonu yerine, dosya adında bulunamayan NUL karakteriyle ayırır. `sort -z` ve `xargs -0` da aynı ayırıcıyı okur, boşluklu adlar bölünmez. `xargs`, gelen adları sonraki komuta argüman olarak verir.
 4. Listeyi değiştirebilen kişi farkı gizleyebilir. Güvendiğin bir kopyayı başka yerde sakla.
 
 </details>

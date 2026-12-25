@@ -1,5 +1,6 @@
 ---
 durum: hazır
+guncelleme: 2026-12-25
 tags: [ders, basics]
 ---
 
@@ -30,7 +31,7 @@ Her sabah aynı dört komutu yazıyorsan bir gün birini unutursun. Komutları d
 
 ## Çıkış kodu
 
-Her komut biterken bir sayı bırakır. `0` başarı, başka her sayı sorun demektir. Ekranda görünmez, sen sorarsın. Kodu hemen oku, çünkü sonraki komut onu değiştirir. Betiği başka bir betik ya da zamanlanmış görev çalıştırdığında sonucu bu sayıdan anlar.
+Her program ve betik biterken bir sayı bırakır. `0` başarı, başka sayılar genelde hata demektir. PowerShell'in kendi komutları (cmdlet) `$LASTEXITCODE` değerini değiştirmez, onların sonucunu `$?` `True` ya da `False` olarak gösterir. Bu yüzden içinde hata olan bir `.ps1` betiği, sen `exit 1` yazmadıkça `0` ile bitebilir. Ekranda görünmez, sen sorarsın. Kodu hemen oku, çünkü sonraki komut onu değiştirir. Betiği başka bir betik ya da zamanlanmış görev çalıştırdığında sonucu bu sayıdan anlar.
 
 ## PowerShell izin vermiyorsa
 

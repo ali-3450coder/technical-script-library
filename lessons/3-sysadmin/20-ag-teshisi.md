@@ -1,5 +1,6 @@
 ---
 durum: hazır
+guncelleme: 2026-12-25
 tags: [ders, sysadmin]
 ---
 
@@ -152,6 +153,7 @@ Otel ve kafe ağlarında beklenmedik `302`, giriş sayfasına yönlendirme olabi
 - PowerShell: `Get-NetIPConfiguration`, `Test-Connection -Quiet`, `Test-NetConnection`, `Resolve-DnsName`, `Invoke-WebRequest`, `try` / `catch`.
 - Bash: `ip route`, `ping -W`, `nc -w`, `getent`, `curl -m`, `timeout`.
 - Her katman için "başarılı" veya "başarısız" döndüren küçük bir fonksiyon yaz.
+- Süre: PowerShell'de `Measure-Command { ... }` geçen süreyi verir. Bash'te adımdan önce ve sonra `date +%s%3N` değerini al, farkı milisaniyedir.
 - Sıra: Önce fonksiyonları tek tek dene, sonra sırayla çağır, en son ilk başarısızı bulan özeti ekle.
 
 </details>

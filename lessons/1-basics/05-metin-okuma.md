@@ -1,5 +1,6 @@
 ---
 durum: hazır
+guncelleme: 2026-12-25
 tags: [ders, basics]
 ---
 
@@ -31,7 +32,7 @@ Büyük ve küçük harf önemlidir: `findstr` ve `grep` ikisini farklı sayar, 
 
 ## Uygulama
 
-Küçük bir günlük dosyası oluştur, hata satırlarını bul ve say. Bloğun sonundaki satırlar deneme klasörünü siler. Sonuçlara bakmak istersen onları en son çalıştır.
+Küçük bir günlük dosyası oluştur, hata satırlarını bul ve say. Bloğun sonundaki satırlar deneme klasörünü siler. `rmdir /s /q`, `Remove-Item -Recurse` ve `rm -r` klasörü **içindeki her şeyle birlikte** siler. Çalıştırmadan önce klasör adını iki kez oku. Sonuçlara bakmak istersen onları en son çalıştır.
 
 **CMD**
 

@@ -1,5 +1,6 @@
 ---
 durum: hazır
+guncelleme: 2026-12-25
 tags: [ders, workflow]
 ---
 
@@ -83,7 +84,6 @@ curl -s https://api.github.com/repos/git/git | findstr stargazers_count
 **PowerShell**
 
 ```powershell
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $url = 'https://api.github.com/repos/git/git'
 try {
     $depo = Invoke-RestMethod $url -TimeoutSec 15
