@@ -31,9 +31,11 @@ Bu komutlar yalnızca bilgi verir.
 | :--- | :--- | :--- | :--- |
 | Sonucu dosyaya yaz | `dir > liste.txt` | `Get-ChildItem > liste.txt` | `ls > liste.txt` |
 | Dosyanın sonuna ekle | `echo satir >> a.txt` | `Add-Content a.txt "satir"` | `echo satir >> a.txt` |
-| Metni değiştirip yeni dosyaya yaz | Yok | `(Get-Content a.txt) -replace "eski","yeni" \| Set-Content b.txt` | `sed "s/eski/yeni/g" a.txt > b.txt` |
+| Metni değiştirip yeni dosyaya yaz | Yok | `(Get-Content a.txt -Encoding UTF8) -replace "eski","yeni" \| Set-Content b.txt -Encoding UTF8` | `sed "s/eski/yeni/g" a.txt > b.txt` |
 
 `>` hedef dosyanın eski içeriğini siler. Sonucu önce ekranda gör, sonra yeni bir dosyaya yaz.
+
+Windows PowerShell 5.1'de Türkçe harfler bozuk görünüyorsa `Get-Content` komutuna `-Encoding UTF8` ekle.
 
 ## Bu konunun dersleri
 

@@ -35,14 +35,14 @@ cd technical-script-library
 
 ## Learning path
 
-30 topics in four levels. Each lesson shows the same job in all three terminals.
+30 topics in four levels. Each lesson shows the same job in all three terminals. Many end with a script task that you write yourself.
 
-| Level | Topics | Status |
-| :--- | :--- | :--- |
-| 1. Basics | Navigation, files, text, pipes, variables, first script, functions | 3 of 10 ready |
-| 2. Security | Users and permissions, processes, open ports, firewall, logs, file verification | 1 of 6 ready |
-| 3. System administration | Health, disks, packages, network diagnosis, backup, scheduling, SSH | In development |
-| 4. Developer workflow | Git, GitHub, profiles, regular expressions, JSON, WSL, testing and CI | In development |
+| Level | Topics |
+| :--- | :--- |
+| 1. Basics | Navigation, files, text, pipes, variables, first script, functions |
+| 2. Security | Users and permissions, processes, open ports, firewall, logs, file verification |
+| 3. System administration | Health, disks, packages, network diagnosis, backup, scheduling, SSH |
+| 4. Developer workflow | Git, GitHub, profiles, regular expressions, JSON, WSL, testing and CI |
 
 The full list is on the [map page](./MAP.md).
 

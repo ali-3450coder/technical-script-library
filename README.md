@@ -45,66 +45,58 @@ Dört seviye, 30 konu. Her derste aynı iş üç terminalde yan yana gösterilir
 <details open>
 <summary><b>1. Temel</b>: Terminali ilk kez açan biri kendi betiğini yazabilir hâle gelir.</summary>
 
-| Ders | Durum |
-| :--- | :--- |
-| [01. Terminal nedir, nasıl açılır?](./lessons/1-basics/01-terminal-nedir.md) | Hazır |
-| [02. Klasörlerde yön bulma](./lessons/1-basics/02-yon-bulma.md) | Hazır |
-| [03. Dosya oluşturma, kopyalama, silme](./lessons/1-basics/03-dosya-islemleri.md) | Hazır |
-| [04. Komut yapısı ve yardım alma](./lessons/1-basics/04-yardim-alma.md) | Geliştirilme sürecinde |
-| [05. Metin okuma ve arama](./lessons/1-basics/05-metin-okuma.md) | Geliştirilme sürecinde |
-| [06. Yönlendirme ve boru hattı](./lessons/1-basics/06-yonlendirme.md) | Geliştirilme sürecinde |
-| [07. Değişkenler ve ortam](./lessons/1-basics/07-degiskenler.md) | Geliştirilme sürecinde |
-| [08. İlk betiğin](./lessons/1-basics/08-ilk-betik.md) | Geliştirilme sürecinde |
-| [09. Koşullar ve döngüler](./lessons/1-basics/09-kosul-dongu.md) | Geliştirilme sürecinde |
-| [10. Fonksiyon, parametre ve hata yönetimi](./lessons/1-basics/10-fonksiyon-hata.md) | Geliştirilme sürecinde |
+1. [Terminal nedir, nasıl açılır?](./lessons/1-basics/01-terminal-nedir.md)
+2. [Klasörlerde yön bulma](./lessons/1-basics/02-yon-bulma.md)
+3. [Dosya oluşturma, kopyalama, silme](./lessons/1-basics/03-dosya-islemleri.md)
+4. [Komut yapısı ve yardım alma](./lessons/1-basics/04-yardim-alma.md)
+5. [Metin okuma ve arama](./lessons/1-basics/05-metin-okuma.md)
+6. [Yönlendirme ve boru hattı](./lessons/1-basics/06-yonlendirme.md)
+7. [Değişkenler ve ortam](./lessons/1-basics/07-degiskenler.md)
+8. [İlk betiğin](./lessons/1-basics/08-ilk-betik.md)
+9. [Koşullar ve döngüler](./lessons/1-basics/09-kosul-dongu.md)
+10. [Fonksiyon, parametre ve hata yönetimi](./lessons/1-basics/10-fonksiyon-hata.md)
 
 </details>
 
 <details>
 <summary><b>2. Güvenlik</b>: Bilgisayarında ne çalıştığını, kimin eriştiğini ve neyin açık olduğunu görürsün.</summary>
 
-| Ders | Durum |
-| :--- | :--- |
-| [11. Kullanıcılar ve izinler](./lessons/2-security/11-kullanici-izin.md) | Geliştirilme sürecinde |
-| [12. Süreçler ve servisler](./lessons/2-security/12-surec-servis.md) | Geliştirilme sürecinde |
-| [13. Açık portları bulma ve kapatma](./lessons/2-security/13-acik-portlar.md) | Hazır |
-| [14. Güvenlik duvarı](./lessons/2-security/14-guvenlik-duvari.md) | Geliştirilme sürecinde |
-| [15. Günlük kayıtlarını okuma](./lessons/2-security/15-gunluk-kayitlari.md) | Geliştirilme sürecinde |
-| [16. Dosya doğrulama ve betik güvenliği](./lessons/2-security/16-dosya-dogrulama.md) | Geliştirilme sürecinde |
+11. [Kullanıcılar ve izinler](./lessons/2-security/11-kullanici-izin.md)
+12. [Süreçler ve servisler](./lessons/2-security/12-surec-servis.md)
+13. [Açık portları bulma ve kapatma](./lessons/2-security/13-acik-portlar.md)
+14. [Güvenlik duvarı](./lessons/2-security/14-guvenlik-duvari.md)
+15. [Günlük kayıtlarını okuma](./lessons/2-security/15-gunluk-kayitlari.md)
+16. [Dosya doğrulama ve betik güvenliği](./lessons/2-security/16-dosya-dogrulama.md)
 
 </details>
 
 <details>
 <summary><b>3. Sistem yönetimi</b>: Bakım, yedek, ağ ve uzak makine işlerini terminalden yürütürsün.</summary>
 
-| Ders | Durum |
-| :--- | :--- |
-| [17. Sistem bilgisi ve sağlık](./lessons/3-sysadmin/17-sistem-sagligi.md) | Geliştirilme sürecinde |
-| [18. Disk ve depolama](./lessons/3-sysadmin/18-disk-depolama.md) | Geliştirilme sürecinde |
-| [19. Program kurma ve güncelleme](./lessons/3-sysadmin/19-paket-yonetimi.md) | Geliştirilme sürecinde |
-| [20. Ağ teşhisi](./lessons/3-sysadmin/20-ag-teshisi.md) | Geliştirilme sürecinde |
-| [21. Yedekleme ve geri yükleme](./lessons/3-sysadmin/21-yedekleme.md) | Geliştirilme sürecinde |
-| [22. Zamanlanmış görevler](./lessons/3-sysadmin/22-zamanlanmis-gorev.md) | Geliştirilme sürecinde |
-| [23. SSH ile uzak yönetim](./lessons/3-sysadmin/23-uzak-yonetim.md) | Geliştirilme sürecinde |
+17. [Sistem bilgisi ve sağlık](./lessons/3-sysadmin/17-sistem-sagligi.md)
+18. [Disk ve depolama](./lessons/3-sysadmin/18-disk-depolama.md)
+19. [Program kurma ve güncelleme](./lessons/3-sysadmin/19-paket-yonetimi.md)
+20. [Ağ teşhisi](./lessons/3-sysadmin/20-ag-teshisi.md)
+21. [Yedekleme ve geri yükleme](./lessons/3-sysadmin/21-yedekleme.md)
+22. [Zamanlanmış görevler](./lessons/3-sysadmin/22-zamanlanmis-gorev.md)
+23. [SSH ile uzak yönetim](./lessons/3-sysadmin/23-uzak-yonetim.md)
 
 </details>
 
 <details>
 <summary><b>4. Geliştirici iş akışı</b>: Git, metin işleme ve otomasyonla günlük işleri hızlandırırsın.</summary>
 
-| Ders | Durum |
-| :--- | :--- |
-| [24. Git temelleri](./lessons/4-workflow/24-git-temelleri.md) | Geliştirilme sürecinde |
-| [25. GitHub ve pull request](./lessons/4-workflow/25-github-pr.md) | Geliştirilme sürecinde |
-| [26. Terminalini hızlandırma](./lessons/4-workflow/26-terminal-ayarlari.md) | Geliştirilme sürecinde |
-| [27. İleri metin işleme](./lessons/4-workflow/27-metin-isleme.md) | Geliştirilme sürecinde |
-| [28. JSON ve web servisleri](./lessons/4-workflow/28-json-api.md) | Geliştirilme sürecinde |
-| [29. WSL ile iki dünyayı birleştirme](./lessons/4-workflow/29-wsl.md) | Geliştirilme sürecinde |
-| [30. Betikleri test etme ve CI](./lessons/4-workflow/30-test-ci.md) | Geliştirilme sürecinde |
+24. [Git temelleri](./lessons/4-workflow/24-git-temelleri.md)
+25. [GitHub ve pull request](./lessons/4-workflow/25-github-pr.md)
+26. [Terminalini hızlandırma](./lessons/4-workflow/26-terminal-ayarlari.md)
+27. [İleri metin işleme](./lessons/4-workflow/27-metin-isleme.md)
+28. [JSON ve web servisleri](./lessons/4-workflow/28-json-api.md)
+29. [WSL ile iki dünyayı birleştirme](./lessons/4-workflow/29-wsl.md)
+30. [Betikleri test etme ve CI](./lessons/4-workflow/30-test-ci.md)
 
 </details>
 
-Geliştirilme sürecindeki her sayfada dersin hedefi, konuları ve uygulaması şimdiden yazılıdır.
+Araç üreten dersler bir **betik göreviyle** biter: ne yazacağın, neyin çalışması gerektiği ve ipuçları hazırdır, betiği sen yazarsın.
 
 ## Hızlı rehber
 
@@ -146,7 +138,7 @@ powershell -ep Bypass -File .\scripts\network\open-ports.ps1 -Port 8080 -Close -
 
 `Bypass` yalnızca o komut için geçerlidir, sistem ayarını değiştirmez.
 
-Yedekleme, ağ teşhisi, disk raporu ve güvenlik denetimi betikleri geliştirilme sürecinde. Tam liste [Harita](./MAP.md#betikler) sayfasında.
+Yedekleme, ağ teşhisi, disk raporu ve güvenlik denetimi betikleri geliştirilme sürecinde, her birinin görevi ilgili dersin sonunda. Tam liste [Harita](./MAP.md#betikler) sayfasında.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="./assets/divider-light.svg">

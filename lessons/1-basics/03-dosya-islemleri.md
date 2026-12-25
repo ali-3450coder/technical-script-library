@@ -43,6 +43,8 @@ echo merhaba > not.txt
 copy not.txt yedek.txt
 dir *.txt
 del /p *.txt
+cd ..
+rmdir deneme
 ```
 
 **PowerShell**
@@ -55,6 +57,8 @@ Set-Content not.txt 'merhaba'
 Copy-Item not.txt yedek.txt
 Remove-Item *.txt -WhatIf
 Remove-Item *.txt -Confirm
+Set-Location ..
+Remove-Item deneme
 ```
 
 **Bash**
@@ -66,6 +70,8 @@ cp not.txt yedek.txt
 ls *.txt
 rm -i *.txt
 ```
+
+Son iki satır, boşalan deneme klasörünü de kaldırır. Klasörde dosya kaldıysa CMD silmez, PowerShell sorar.
 
 ## Sık karşılaşılan sorunlar
 

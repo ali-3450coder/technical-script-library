@@ -1,36 +1,188 @@
 ---
-durum: geliştiriliyor
+durum: hazır
 tags: [ders, security]
 ---
 
 # 12. Süreçler ve servisler
 
-> [!NOTE]
-> Bu ders geliştirilme sürecinde. Aşağıda dersin planı var.
+Bu dersin sonunda arka planda ne çalıştığını görecek, bir süreci önce nazikçe durduracak ve açılışta başlayanları listeleyeceksin.
 
-**Hedef:** Arka planda ne çalıştığını görür, sorunlu olanı doğru şekilde durdurursun.
+## Neden önemli?
 
-## İşlenecek konular
+Bilgisayar yavaşladığında ya da bir dosya "kullanımda" dediğinde arkada bir süreç vardır. Doğru süreci bulup doğru yoldan durdurursan veri kaybetmezsin.
 
-- Süreç ve servis farkı
-- PID
-- Kaynak kullanımı
-- Nazik ve zorla durdurma
-- Açılışta çalışanlar
+## Süreç ve servis
 
-## Komutlar
+- **Süreç:** Çalışan program. Aynı program birden çok süreç açabilir.
+- **PID:** Sürecin numarası. Süreç kapanınca numara başka bir sürece verilebilir, bu yüzden durdurmadan hemen önce yeniden bak.
+- **Servis:** Sistemin yönettiği arka plan programı. Oturum açmanı beklemez, çökerse yeniden başlatılabilir. Linux'ta bu işi çoğunlukla `systemd` yapar.
 
-- **CMD:** `tasklist`, `taskkill`, `sc`
-- **PowerShell:** `Get-Process`, `Get-Service`
-- **Bash:** `ps`, `kill`, `systemctl`
+Bir servisin sürecini öldürmek servisi durdurmaz. Sistem onu yeniden başlatabilir. Servisi kendi komutuyla durdur.
+
+| İş | CMD | PowerShell | Bash |
+| :--- | :--- | :--- | :--- |
+| Süreçleri listele | `tasklist` | `Get-Process` | `ps aux` |
+| Ada göre bul | `tasklist /fi "imagename eq charmap.exe"` | `Get-Process charmap` | `pgrep -a sleep` |
+| PID'ye göre bak | `tasklist /fi "pid eq 1234"` | `Get-Process -Id 1234` | `ps -fp 1234` |
+| Nazikçe durdur | `taskkill /pid 1234` | `(Get-Process -Id 1234).CloseMainWindow()` | `kill 1234` |
+| Zorla durdur | `taskkill /pid 1234 /f` | `Stop-Process -Id 1234 -Confirm` | `kill -9 1234` |
+| Servisin durumu | `sc query Spooler` | `Get-Service Spooler` | `systemctl status cron` |
+| Başlangıç ayarı | `sc qc Spooler` | `(Get-Service Spooler).StartType` | `systemctl is-enabled cron` |
+
+`1234` yerine kendi listendeki PID değerini yaz. PowerShell 5.1'de `sc` başka bir komutun kısa adıdır ve dosya yazar. Orada `sc.exe` yaz.
+
+## Kaynak kullanımı
+
+En çok bellek kullananları listele:
+
+**PowerShell**
+
+```powershell
+Get-Process | Sort-Object WorkingSet64 -Descending |
+    Select-Object -First 5 Id, ProcessName, @{ n = 'MB'; e = { [int]($_.WorkingSet64 / 1MB) } }
+```
+
+**Bash**
+
+```bash
+ps -eo pid,user,%cpu,%mem,comm --sort=-%mem | head -6
+```
+
+`Get-Process` çıktısındaki `CPU` sütunu yüzde değildir. Sürecin açıldığından beri kullandığı işlemci saniyesidir.
+
+## Nazik ve zorla durdurma
+
+1. **Programı kendi menüsünden kapat.** Kaydetmek isteyip istemediğini sorar.
+2. **Nazikçe durdur.** Program kapanma isteği alır, dosyalarını kapatabilir. Linux'ta bu istek SIGTERM sinyalidir.
+3. **Birkaç saniye bekle, hâlâ duruyorsa zorla durdur.** Program son işini yapamaz, kaydedilmemiş veri kaybolur. Linux'ta bu SIGKILL sinyalidir.
+
+`Stop-Process` nazik değildir, süreci doğrudan sonlandırır. Tanımadığın ya da `csrss`, `lsass`, `systemd` gibi sisteme ait süreçleri durdurma.
 
 ## Uygulama
 
-Kendi başlattığın bir süreci bul ve önce nazikçe durdur.
+Kendi başlattığın bir programı bul ve nazikçe durdur. Windows'ta Karakter Eşlem penceresi kısa süre açılır. Önceden açık bir Karakter Eşlem penceren varsa kapat.
 
-## Üretilecek betik
+**CMD**
 
-Açılışta çalışan programlar raporu.
+```bat
+start charmap
+ping -n 3 127.0.0.1 >nul
+tasklist /fi "imagename eq charmap.exe"
+taskkill /im charmap.exe
+ping -n 3 127.0.0.1 >nul
+tasklist /fi "imagename eq charmap.exe"
+```
+
+`ping` satırları yalnızca iki saniye bekletir. Son liste boş olmalı.
+
+**PowerShell**
+
+```powershell
+$p = Start-Process charmap -PassThru
+Start-Sleep -Seconds 2
+Get-Process -Id $p.Id | Select-Object Id, ProcessName, StartTime
+$p.CloseMainWindow()
+$p.WaitForExit(5000)
+```
+
+`CloseMainWindow` isteği gönderebildiyse, `WaitForExit` süreç beş saniye içinde kapandıysa `True` yazar.
+
+**Bash**
+
+```bash
+sleep 300 &
+p=$!
+ps -o pid,ppid,etime,cmd -p "$p"
+kill "$p"
+kod=0
+wait "$p" || kod=$?
+echo "Çıkış kodu: $kod"
+```
+
+Kod `143` olur: 128 artı SIGTERM sinyalinin numarası 15. Aynı denemeyi `kill -9` ile yaparsan `137` görürsün.
+
+### Servisi yeniden başlatma
+
+Yazdırma takıldığında işe yarar. Önce `Get-Service Spooler -DependentServices` ile etkilenecek servislere bak. Bekleyen yazdırma işin varsa önce bitmesini bekle.
+
+**PowerShell**
+
+```powershell
+# Yönetici gerekir
+Restart-Service Spooler -Confirm
+Get-Service Spooler
+```
+
+**Bash**
+
+```bash
+# Yönetici gerekir
+sudo systemctl restart cron
+systemctl is-active cron
+```
+
+Geri alma: Servis kapalı kaldıysa `Start-Service Spooler` ya da `sudo systemctl start cron` ile yeniden aç.
+
+## Açılışta çalışanlar
+
+Bir program açılışta farklı yerlerden başlayabilir. Tek listeye bakmak yetmez.
+
+| Yer | Windows | Linux |
+| :--- | :--- | :--- |
+| Servis | `Get-Service` içinde `StartType` | `systemctl list-unit-files --state=enabled` |
+| Oturum açılışı | `Get-CimInstance Win32_StartupCommand` | `~/.config/autostart`, `/etc/xdg/autostart` |
+| Zamanlanmış görev | `Get-ScheduledTask` tetikleyicileri | `crontab -l` içinde `@reboot`, `systemctl list-timers` |
+
+**PowerShell**
+
+```powershell
+Get-CimInstance Win32_StartupCommand | Select-Object Name, Location, Command
+Get-Service | Where-Object StartType -eq 'Automatic' | Select-Object -First 5 Name, Status
+```
+
+**Bash**
+
+```bash
+systemctl list-unit-files --type=service --state=enabled --no-pager | head -10
+```
+
+Tanımadığın bir kayıt görürsen önce dosyanın yerine ve imzasına bak. İmzayı 16. derste göreceksin.
+
+## Hız kazandıran kullanım
+
+- `tasklist /svc /fi "pid eq 1234"` bir `svchost.exe` sürecinin içindeki servisleri gösterir.
+- `systemctl --failed` başlayamayan servisleri listeler.
+
+## Sık karşılaşılan sorunlar
+
+- **`CloseMainWindow` `False` döndü:** Sürecin penceresi yok. Programın kendi kapatma komutunu ara, yoksa zorla durdur.
+- **Erişim engellendi:** Süreç başka bir kullanıcıya ya da sisteme ait. Ne olduğunu öğrenmeden yetkini yükseltme.
+- **Süreç kapandı, yeniden açıldı:** Bir servis ya da zamanlanmış görev başlatıyor. Kaynağını durdur.
+- **`systemctl` "not been booted with systemd" diyor:** Kapsayıcıda ya da systemd kapalı bir WSL'desin.
+
+## Kendini dene
+
+1. Kullandığın terminalin PID değerini ve onu başlatan süreci bul.
+2. Otomatik başlaması gereken ama şu an çalışmayan servisleri listele. Hepsi sorun mu?
+
+## Betik görevin
+
+- **Görev:** Açılışta çalışan programları tek raporda topla.
+- **Dosya:** `scripts/security/startup-report.ps1` ve `.sh`
+- **Gereksinimler:** Yalnız okusun. Her kayıt için ad, kaynak (servis, oturum, görev) ve komut yolunu yazsın. Okuyamadığı kaynağı atladığını açıkça bildirsin.
+- **Bitti sayılması için:**
+  - En az iki farklı kaynaktan kayıt gösteriyor.
+  - Aynı betik iki kez çalışınca aynı sırada sonuç veriyor.
+  - Bir kaynak okunamadığında rapor yarıda kalmıyor.
+
+<details>
+<summary>İpuçları</summary>
+
+1. Her kaynağı ayrı bir fonksiyonla oku, hepsi aynı sütunları döndürsün, sonra birleştir.
+2. PowerShell: `Get-CimInstance Win32_Service` komut yolunu da verir. Görevlerde `Triggers` ve `Actions` alanlarına bak.
+3. Bash: `systemctl list-unit-files`, `systemctl show -p ExecStart`, `find`, `grep '^Exec='`.
+
+</details>
 
 ---
 
