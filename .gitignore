@@ -1,4 +1,4 @@
-﻿# OS & Editor
+# OS & Editor
 .DS_Store
 Thumbs.db
 desktop.ini
@@ -14,6 +14,11 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+
+# Screenshots & Images (repo kokune dusen ekran goruntuleri)
+Ekran görüntüsü*.png
+Screenshot*.png
+*.screenshot.png
 
 # Logs & Temp
 *.log
