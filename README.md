@@ -1,13 +1,13 @@
 <!-- ============================================================
-     TECHNICAL SCRIPT LIBRARY — README
-     Animasyonlar GitHub üzerinde SVG varlıkları ile çalışır.
-     Terminal görselindeki kayıtlar temsilî arayüz metnidir.
+     TECHNICAL SCRIPT LIBRARY â€” README
+     Animasyonlar GitHub Ã¼zerinde SVG varlÄ±klarÄ± ile Ã§alÄ±ÅŸÄ±r.
+     Terminal gÃ¶rselindeki kayÄ±tlar temsilÃ® arayÃ¼z metnidir.
      ============================================================ -->
 
 <div align="center">
 
 <img
-  src="https://capsule-render.vercel.app/api?type=waving&height=200&color=0:05070D,45:0B1B25,100:00FF9D&text=TECHNICAL%20SCRIPT%20LIBRARY&fontSize=40&fontColor=EAFBF4&fontAlignY=36&animation=twinkling&desc=AUTOMATE%20%20%7C%20%20INSPECT%20%20%7C%20%20CONTROL&descSize=14&descAlignY=56&descColor=9FECCB"
+  src="./docs/assets/brand-header.svg"
   alt="Technical Script Library"
   width="100%"
 />
@@ -35,14 +35,14 @@
 
 <img src="./docs/assets/hero-terminal.svg" alt="Boot sequence terminal" width="100%" />
 
-<sub><i>Terminal görseli temsilîdir; gerçek çıktı için <a href="#-quick-start">Quick Start</a> bölümündeki komutları çalıştır.</i></sub>
+<sub><i>Terminal gÃ¶rseli temsilÃ®dir; gerÃ§ek Ã§Ä±ktÄ± iÃ§in <a href="#-quick-start">Quick Start</a> bÃ¶lÃ¼mÃ¼ndeki komutlarÄ± Ã§alÄ±ÅŸtÄ±r.</i></sub>
 
 <p>
-  <a href="#-system--introduction"><b>INTRO</b></a> ·
-  <a href="#-quick-start"><b>QUICK START</b></a> ·
-  <a href="#-script-registry"><b>REGISTRY</b></a> ·
-  <a href="#-repository-map"><b>MAP</b></a> ·
-  <a href="#-safety-contract"><b>SAFETY</b></a> ·
+  <a href="#-system--introduction"><b>INTRO</b></a> Â·
+  <a href="#-quick-start"><b>QUICK START</b></a> Â·
+  <a href="#-script-registry"><b>REGISTRY</b></a> Â·
+  <a href="#-repository-map"><b>MAP</b></a> Â·
+  <a href="#-safety-contract"><b>SAFETY</b></a> Â·
   <a href="#-contributing"><b>CONTRIBUTE</b></a>
 </p>
 
@@ -52,31 +52,31 @@
 
 ## `> SYSTEM // INTRODUCTION`
 
-**Technical Script Library (TSL)**, farklı işletim sistemlerinde ve geliştirme ortamlarında kullanılan teknik komutları, yönetim betiklerini ve otomasyon araçlarını tek bir merkezde toplayan açık kaynaklı bir kütüphanedir.
+**Technical Script Library (TSL)**, farklÄ± iÅŸletim sistemlerinde ve geliÅŸtirme ortamlarÄ±nda kullanÄ±lan teknik komutlarÄ±, yÃ¶netim betiklerini ve otomasyon araÃ§larÄ±nÄ± tek bir merkezde toplayan aÃ§Ä±k kaynaklÄ± bir kÃ¼tÃ¼phanedir.
 
-Amaç yalnızca çalışan script biriktirmek değil: her aracın **ne yaptığını**, **nasıl çalıştığını**, **hangi yetkilere ihtiyaç duyduğunu** ve **hangi riski taşıdığını** belgeleyen sürdürülebilir bir teknik kaynak kurmaktır.
+AmaÃ§ yalnÄ±zca Ã§alÄ±ÅŸan script biriktirmek deÄŸil: her aracÄ±n **ne yaptÄ±ÄŸÄ±nÄ±**, **nasÄ±l Ã§alÄ±ÅŸtÄ±ÄŸÄ±nÄ±**, **hangi yetkilere ihtiyaÃ§ duyduÄŸunu** ve **hangi riski taÅŸÄ±dÄ±ÄŸÄ±nÄ±** belgeleyen sÃ¼rdÃ¼rÃ¼lebilir bir teknik kaynak kurmaktÄ±r.
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-**▞ Ne sunar**
+**â– Ne sunar**
 
-- Platforma göre ayrılmış, modüler script ağacı
-- Her script için parametre, çıktı ve risk açıklaması
-- `--dry-run` / `-WhatIf` ile önce prova, sonra uygulama
-- Yeni araçlar için hazır iskelet (`templates/`)
-- CI üzerinde otomatik sözdizimi denetimi
+- Platforma gÃ¶re ayrÄ±lmÄ±ÅŸ, modÃ¼ler script aÄŸacÄ±
+- Her script iÃ§in parametre, Ã§Ä±ktÄ± ve risk aÃ§Ä±klamasÄ±
+- `--dry-run` / `-WhatIf` ile Ã¶nce prova, sonra uygulama
+- Yeni araÃ§lar iÃ§in hazÄ±r iskelet (`templates/`)
+- CI Ã¼zerinde otomatik sÃ¶zdizimi denetimi
 
 </td>
 <td width="50%" valign="top">
 
-**▞ Kime göre**
+**â– Kime gÃ¶re**
 
-- Sistem yöneticileri ve destek ekipleri
-- DevOps / otomasyon ile ilgilenen geliştiriciler
-- Linux + Windows arasında geçiş yapanlar
-- Kendi script arşivini düzene sokmak isteyenler
+- Sistem yÃ¶neticileri ve destek ekipleri
+- DevOps / otomasyon ile ilgilenen geliÅŸtiriciler
+- Linux + Windows arasÄ±nda geÃ§iÅŸ yapanlar
+- Kendi script arÅŸivini dÃ¼zene sokmak isteyenler
 
 </td>
 </tr>
@@ -96,17 +96,17 @@ $ cd technical-script-library
 ```
 
 <details open>
-<summary><b>⊞ WINDOWS // PowerShell 5.1+</b></summary>
+<summary><b>âŠ WINDOWS // PowerShell 5.1+</b></summary>
 
 ```powershell
-# 1) İnternetten indirilen dosyaların kilidini kaldır (gerekirse)
+# 1) Ä°nternetten indirilen dosyalarÄ±n kilidini kaldÄ±r (gerekirse)
 Get-ChildItem -Recurse -Filter *.ps1 | Unblock-File
 
-# 2) Önce prova: sistemde hiçbir değişiklik yapılmaz
+# 2) Ã–nce prova: sistemde hiÃ§bir deÄŸiÅŸiklik yapÄ±lmaz
 powershell -NoProfile -ExecutionPolicy Bypass `
   -File .\scripts\windows\maintenance\Get-SystemHealthSnapshot.ps1 -DryRun
 
-# 3) Gerçek çıktı (tablo veya JSON)
+# 3) GerÃ§ek Ã§Ä±ktÄ± (tablo veya JSON)
 .\scripts\windows\maintenance\Get-SystemHealthSnapshot.ps1
 .\scripts\windows\maintenance\Get-SystemHealthSnapshot.ps1 -Json
 ```
@@ -114,16 +114,16 @@ powershell -NoProfile -ExecutionPolicy Bypass `
 </details>
 
 <details>
-<summary><b>🐧 LINUX // bash 5+</b></summary>
+<summary><b>ğŸ§ LINUX // bash 5+</b></summary>
 
 ```bash
-# 1) Çalıştırma izni
+# 1) Ã‡alÄ±ÅŸtÄ±rma izni
 chmod +x scripts/linux/maintenance/system_health_snapshot.sh
 
-# 2) Önce prova
+# 2) Ã–nce prova
 ./scripts/linux/maintenance/system_health_snapshot.sh --dry-run
 
-# 3) Gerçek çıktı (metin veya JSON)
+# 3) GerÃ§ek Ã§Ä±ktÄ± (metin veya JSON)
 ./scripts/linux/maintenance/system_health_snapshot.sh
 ./scripts/linux/maintenance/system_health_snapshot.sh --json
 ```
@@ -131,7 +131,7 @@ chmod +x scripts/linux/maintenance/system_health_snapshot.sh
 </details>
 
 <details>
-<summary><b>⌁ Beklenen çıktı</b></summary>
+<summary><b>âŒ Beklenen Ã§Ä±ktÄ±</b></summary>
 
 ```json
 {"timestamp":"2026-12-25T18:04:11Z","os":"Linux 6.8.0 x86_64 GNU/Linux","root_free":"184G"}
@@ -146,7 +146,7 @@ Root Free : 184G
 </details>
 
 > [!IMPORTANT]
-> Her yeni scripti **önce** `-DryRun` / `--dry-run` ile çalıştır. Yetki yükseltme, güvenlik duvarı ve silme işlemi içeren araçları çalıştırmadan önce [`docs/security.md`](./docs/security.md) dosyasını oku.
+> Her yeni scripti **Ã¶nce** `-DryRun` / `--dry-run` ile Ã§alÄ±ÅŸtÄ±r. Yetki yÃ¼kseltme, gÃ¼venlik duvarÄ± ve silme iÅŸlemi iÃ§eren araÃ§larÄ± Ã§alÄ±ÅŸtÄ±rmadan Ã¶nce [`docs/security.md`](./docs/security.md) dosyasÄ±nÄ± oku.
 
 <img src="./docs/assets/divider.svg" alt="" width="100%" />
 
@@ -156,9 +156,9 @@ Root Free : 184G
 | :-- | :--- | :--- | :--- | :--- | :--- |
 | `W-001` | [`Get-SystemHealthSnapshot.ps1`](./scripts/windows/maintenance/Get-SystemHealthSnapshot.ps1) | ![pwsh](https://img.shields.io/badge/-PowerShell-00B8D9?style=flat-square&labelColor=05070D) | maintenance | `-DryRun` `-Json` `-WhatIf` | ![ready](https://img.shields.io/badge/-READY-00FF9D?style=flat-square&labelColor=05070D) |
 | `L-001` | [`system_health_snapshot.sh`](./scripts/linux/maintenance/system_health_snapshot.sh) | ![bash](https://img.shields.io/badge/-Bash-00FF9D?style=flat-square&labelColor=05070D) | maintenance | `--dry-run` `--json` | ![ready](https://img.shields.io/badge/-READY-00FF9D?style=flat-square&labelColor=05070D) |
-| `T-001` | [`script-template/`](./templates/script-template) | ![multi](https://img.shields.io/badge/-Multi-7B61FF?style=flat-square&labelColor=05070D) | template | — | ![ready](https://img.shields.io/badge/-READY-00FF9D?style=flat-square&labelColor=05070D) |
+| `T-001` | [`script-template/`](./templates/script-template) | ![multi](https://img.shields.io/badge/-Multi-7B61FF?style=flat-square&labelColor=05070D) | template | â€” | ![ready](https://img.shields.io/badge/-READY-00FF9D?style=flat-square&labelColor=05070D) |
 
-**Çıktı sözleşmesi:** her script sistem durumunu **okur**, hiçbir şeyi değiştirmez; `--json` makine tarafından işlenebilir tek satır üretir; hata durumunda sıfırdan farklı çıkış kodu döner (`set -euo pipefail` / `$ErrorActionPreference = 'Stop'`).
+**Ã‡Ä±ktÄ± sÃ¶zleÅŸmesi:** her script sistem durumunu **okur**, hiÃ§bir ÅŸeyi deÄŸiÅŸtirmez; `--json` makine tarafÄ±ndan iÅŸlenebilir tek satÄ±r Ã¼retir; hata durumunda sÄ±fÄ±rdan farklÄ± Ã§Ä±kÄ±ÅŸ kodu dÃ¶ner (`set -euo pipefail` / `$ErrorActionPreference = 'Stop'`).
 
 <img src="./docs/assets/divider.svg" alt="" width="100%" />
 
@@ -166,24 +166,24 @@ Root Free : 184G
 
 ```text
 technical-script-library/
-├── scripts/
-│   ├── windows/            # PowerShell (.ps1)  → system · maintenance · networking · security · automation
-│   │   └── maintenance/
-│   │       └── Get-SystemHealthSnapshot.ps1
-│   ├── linux/              # Bash (.sh)
-│   │   └── maintenance/
-│   │       └── system_health_snapshot.sh
-│   └── cross-platform/     # Python (.py)       → development · git · utilities
-├── templates/
-│   └── script-template/    # Yeni script için iskelet + doküman şablonu
-├── docs/
-│   ├── installation.md     # Gereksinimler
-│   ├── usage.md            # Çalıştırma kuralları
-│   ├── security.md         # Güvenlik politikası
-│   └── assets/             # README animasyon varlıkları (SVG)
-├── tests/                  # Doğrulama adımları
-└── .github/workflows/
-    └── lint.yml            # CI: bash sözdizimi denetimi
+â”œâ”€â”€ scripts/
+â”‚   â”œâ”€â”€ windows/            # PowerShell (.ps1)  â†’ system Â· maintenance Â· networking Â· security Â· automation
+â”‚   â”‚   â””â”€â”€ maintenance/
+â”‚   â”‚       â””â”€â”€ Get-SystemHealthSnapshot.ps1
+â”‚   â”œâ”€â”€ linux/              # Bash (.sh)
+â”‚   â”‚   â””â”€â”€ maintenance/
+â”‚   â”‚       â””â”€â”€ system_health_snapshot.sh
+â”‚   â””â”€â”€ cross-platform/     # Python (.py)       â†’ development Â· git Â· utilities
+â”œâ”€â”€ templates/
+â”‚   â””â”€â”€ script-template/    # Yeni script iÃ§in iskelet + dokÃ¼man ÅŸablonu
+â”œâ”€â”€ docs/
+â”‚   â”œâ”€â”€ installation.md     # Gereksinimler
+â”‚   â”œâ”€â”€ usage.md            # Ã‡alÄ±ÅŸtÄ±rma kurallarÄ±
+â”‚   â”œâ”€â”€ security.md         # GÃ¼venlik politikasÄ±
+â”‚   â””â”€â”€ assets/             # README animasyon varlÄ±klarÄ± (SVG)
+â”œâ”€â”€ tests/                  # DoÄŸrulama adÄ±mlarÄ±
+â””â”€â”€ .github/workflows/
+    â””â”€â”€ lint.yml            # CI: bash sÃ¶zdizimi denetimi
 ```
 
 <img src="./docs/assets/divider.svg" alt="" width="100%" />
@@ -192,25 +192,25 @@ technical-script-library/
 
 | # | Kural | Uygulama |
 | :-- | :--- | :--- |
-| 01 | Sessiz yıkıcı işlem yok | Değişiklik yapan her script `-WhatIf` / `--dry-run` destekler |
-| 02 | Önce prova | Prova modu çıkar: `Dry-Run: No system changes performed.` |
-| 03 | En az yetki | Yönetici gerektiren adımlar scriptin başında açıkça belirtilir |
-| 04 | Sır yok | Parola, token ve ortama özel değer repoya girmez |
-| 05 | Sıkı mod | `set -euo pipefail` · `Set-StrictMode -Version Latest` |
-| 06 | Denetlenebilir | Her script okunabilir, parametreleri ve çıktısı belgelidir |
-| 07 | CI kapısı | Her push ve PR'da `bash -n` ile sözdizimi denetimi |
+| 01 | Sessiz yÄ±kÄ±cÄ± iÅŸlem yok | DeÄŸiÅŸiklik yapan her script `-WhatIf` / `--dry-run` destekler |
+| 02 | Ã–nce prova | Prova modu Ã§Ä±kar: `Dry-Run: No system changes performed.` |
+| 03 | En az yetki | YÃ¶netici gerektiren adÄ±mlar scriptin baÅŸÄ±nda aÃ§Ä±kÃ§a belirtilir |
+| 04 | SÄ±r yok | Parola, token ve ortama Ã¶zel deÄŸer repoya girmez |
+| 05 | SÄ±kÄ± mod | `set -euo pipefail` Â· `Set-StrictMode -Version Latest` |
+| 06 | Denetlenebilir | Her script okunabilir, parametreleri ve Ã§Ä±ktÄ±sÄ± belgelidir |
+| 07 | CI kapÄ±sÄ± | Her push ve PR'da `bash -n` ile sÃ¶zdizimi denetimi |
 
 ```mermaid
 flowchart LR
-    A["⌁ Yeni script"] --> B["templates/script-template"]
-    B --> C{"Yıkıcı işlem var mı?"}
+    A["âŒ Yeni script"] --> B["templates/script-template"]
+    B --> C{"YÄ±kÄ±cÄ± iÅŸlem var mÄ±?"}
     C -- "Evet" --> D["--dry-run / -WhatIf<br/>zorunlu"]
-    C -- "Hayır" --> E["Salt-okunur<br/>snapshot"]
-    D --> F["docs/ içinde<br/>parametre + risk notu"]
+    C -- "HayÄ±r" --> E["Salt-okunur<br/>snapshot"]
+    D --> F["docs/ iÃ§inde<br/>parametre + risk notu"]
     E --> F
-    F --> G["CI: bash -n<br/>sözdizimi"]
+    F --> G["CI: bash -n<br/>sÃ¶zdizimi"]
     G --> H["Review"]
-    H --> I(["✔ main"])
+    H --> I(["âœ” main"])
 ```
 
 <img src="./docs/assets/divider.svg" alt="" width="100%" />
@@ -219,11 +219,11 @@ flowchart LR
 
 | Faz | Kapsam | Durum |
 | :-- | :--- | :--- |
-| `01` | Çekirdek yapı · template · CI lint · maintenance snapshot | ![done](https://img.shields.io/badge/-DONE-00FF9D?style=flat-square&labelColor=05070D) |
-| `02` | `networking/` — bağlantı testi, DNS ve port teşhis araçları | ![planned](https://img.shields.io/badge/-PLANNED-00B8D9?style=flat-square&labelColor=05070D) |
-| `03` | `security/` — sertleştirme denetimi, izin ve güvenlik duvarı raporu | ![planned](https://img.shields.io/badge/-PLANNED-00B8D9?style=flat-square&labelColor=05070D) |
-| `04` | `cross-platform/` — Python tabanlı git ve geliştirme yardımcıları | ![planned](https://img.shields.io/badge/-PLANNED-00B8D9?style=flat-square&labelColor=05070D) |
-| `05` | `tests/` — her script için otomatik doğrulama + ShellCheck/PSScriptAnalyzer | ![planned](https://img.shields.io/badge/-PLANNED-7B61FF?style=flat-square&labelColor=05070D) |
+| `01` | Ã‡ekirdek yapÄ± Â· template Â· CI lint Â· maintenance snapshot | ![done](https://img.shields.io/badge/-DONE-00FF9D?style=flat-square&labelColor=05070D) |
+| `02` | `networking/` â€” baÄŸlantÄ± testi, DNS ve port teÅŸhis araÃ§larÄ± | ![planned](https://img.shields.io/badge/-PLANNED-00B8D9?style=flat-square&labelColor=05070D) |
+| `03` | `security/` â€” sertleÅŸtirme denetimi, izin ve gÃ¼venlik duvarÄ± raporu | ![planned](https://img.shields.io/badge/-PLANNED-00B8D9?style=flat-square&labelColor=05070D) |
+| `04` | `cross-platform/` â€” Python tabanlÄ± git ve geliÅŸtirme yardÄ±mcÄ±larÄ± | ![planned](https://img.shields.io/badge/-PLANNED-00B8D9?style=flat-square&labelColor=05070D) |
+| `05` | `tests/` â€” her script iÃ§in otomatik doÄŸrulama + ShellCheck/PSScriptAnalyzer | ![planned](https://img.shields.io/badge/-PLANNED-7B61FF?style=flat-square&labelColor=05070D) |
 
 <img src="./docs/assets/divider.svg" alt="" width="100%" />
 
@@ -232,27 +232,27 @@ flowchart LR
 ```console
 $ git checkout -b feat/<platform>-<kategori>-<script-adi>
 $ cp -r templates/script-template scripts/<platform>/<kategori>/
-$ bash -n scripts/linux/**/*.sh        # göndermeden önce sözdizimi denetimi
+$ bash -n scripts/linux/**/*.sh        # gÃ¶ndermeden Ã¶nce sÃ¶zdizimi denetimi
 $ git commit -m "feat(<platform>): add <script-adi>"
 ```
 
-**Kabul ölçütleri**
+**Kabul Ã¶lÃ§Ã¼tleri**
 
-- [x] Template'ten türetilmiş, tek amaca odaklı script
-- [x] Prova modu (`--dry-run` / `-WhatIf`) veya salt-okunur davranış
-- [x] Parametre, çıktı, gereken yetki ve risk açıklaması
-- [x] Türkçe açıklama satırları, İngilizce komut/kimlik adları
-- [x] CI sözdizimi denetiminden geçmiş değişiklik
+- [x] Template'ten tÃ¼retilmiÅŸ, tek amaca odaklÄ± script
+- [x] Prova modu (`--dry-run` / `-WhatIf`) veya salt-okunur davranÄ±ÅŸ
+- [x] Parametre, Ã§Ä±ktÄ±, gereken yetki ve risk aÃ§Ä±klamasÄ±
+- [x] TÃ¼rkÃ§e aÃ§Ä±klama satÄ±rlarÄ±, Ä°ngilizce komut/kimlik adlarÄ±
+- [x] CI sÃ¶zdizimi denetiminden geÃ§miÅŸ deÄŸiÅŸiklik
 
 <img src="./docs/assets/matrix-strip.svg" alt="" width="100%" />
 
 ## `> LICENSE`
 
-[MIT](./LICENSE) — kullanabilir, değiştirebilir ve dağıtabilirsin. Scriptler **olduğu gibi** sunulur; üretim ortamında çalıştırmadan önce incele ve prova modunda dene.
+[MIT](./LICENSE) â€” kullanabilir, deÄŸiÅŸtirebilir ve daÄŸÄ±tabilirsin. Scriptler **olduÄŸu gibi** sunulur; Ã¼retim ortamÄ±nda Ã§alÄ±ÅŸtÄ±rmadan Ã¶nce incele ve prova modunda dene.
 
 <div align="center">
 
-<strong>「 Understand the system. Automate the work. Stay in control. 」</strong>
+<strong>ã€Œ Understand the system. Automate the work. Stay in control. ã€</strong>
 
 <img
   src="https://capsule-render.vercel.app/api?type=waving&section=footer&height=140&color=0:00FF9D,55:0B1B25,100:05070D&text=STAY%20IN%20CONTROL&fontSize=22&fontColor=EAFBF4&fontAlignY=78&animation=twinkling"

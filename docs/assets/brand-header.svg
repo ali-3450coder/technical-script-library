@@ -1,0 +1,136 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1200 340"
+     width="1200" height="340"
+     role="img"
+     aria-label="Technical Script Library — Post Human Computing">
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#05090D"/>
+      <stop offset=".55" stop-color="#091713"/>
+      <stop offset="1" stop-color="#07121A"/>
+    </linearGradient>
+
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B5747" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#00E6AC" stop-opacity=".65"/>
+      <stop offset=".65" stop-color="#B3FFE9" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#00BCE8" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="fluid" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#00C99B" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#8CFFE2" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#00C9E8" stop-opacity="0"/>
+    </linearGradient>
+
+    <radialGradient id="atmosphere">
+      <stop offset="0" stop-color="#00E6AC" stop-opacity=".23"/>
+      <stop offset="1" stop-color="#00E6AC" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="ambient-glow">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+
+  <!-- Environment -->
+  <rect width="1200" height="340" fill="url(#bg)"/>
+
+  <ellipse cx="890" cy="165" rx="330" ry="200"
+           fill="url(#atmosphere)"/>
+
+  <!-- Living data field -->
+  <g fill="none" stroke-linecap="round">
+
+    <path d="M560 270 C680 70 770 60 900 130
+             S1060 290 1210 70"
+          stroke="#00DCA9" stroke-width="38"
+          opacity=".11" filter="url(#ambient-glow)"/>
+
+    <path d="M530 280 C680 100 760 75 900 130
+             S1070 260 1220 60"
+          stroke="url(#ribbon)" stroke-width="2.4"/>
+
+    <path d="M580 315 C690 180 790 120 890 155
+             S1080 245 1200 140"
+          stroke="url(#fluid)" stroke-width="1.5"
+          opacity=".8"/>
+
+    <path d="M610 40 C720 170 830 210 940 170
+             S1080 65 1210 180"
+          stroke="#55F6D0" stroke-width="1"
+          opacity=".38"/>
+
+    <path d="M650 330 C770 225 820 180 940 200
+             S1080 300 1200 220"
+          stroke="#00BCE8" stroke-width="1.2"
+          opacity=".5"/>
+
+    <path d="M710 0 C780 95 850 110 930 90
+             S1100 30 1200 90"
+          stroke="#C5FFF0" stroke-width=".8"
+          opacity=".35"/>
+
+    <path d="M600 220 C740 30 810 30 930 110
+             S1090 240 1210 20"
+          stroke="#D1FFF4" stroke-width=".8"
+          opacity=".45"/>
+  </g>
+
+  <!-- Information particles -->
+  <g fill="#B9FFE9">
+    <circle cx="818" cy="102" r="1.6"/>
+    <circle cx="946" cy="171" r="1.4"/>
+    <circle cx="1084" cy="108" r="1.3"/>
+    <circle cx="1014" cy="245" r="1.1"/>
+    <circle cx="738" cy="219" r="1"/>
+  </g>
+
+  <!-- Brand identity -->
+  <g font-family="Arial, Helvetica, sans-serif">
+
+    <text x="66" y="53"
+          fill="#8FBFB0" font-size="10"
+          letter-spacing="4">
+      A NEW PARADIGM OF COMPUTING
+    </text>
+
+    <text x="64" y="145"
+          fill="#F0FAF6" font-size="57"
+          font-weight="700" letter-spacing="-2">
+      TECHNICAL
+    </text>
+
+    <text x="64" y="207"
+          fill="#F0FAF6" font-size="57"
+          font-weight="700" letter-spacing="-2">
+      SCRIPT
+      <tspan fill="#5DFFD0"> LIBRARY</tspan>
+    </text>
+
+    <text x="68" y="246"
+          fill="#A3C4B9" font-size="12"
+          letter-spacing="2">
+      BEYOND COMMANDS. TOWARD INTELLIGENT SYSTEMS.
+    </text>
+  </g>
+
+  <!-- Philosophy -->
+  <g font-family="monospace" font-size="10"
+     letter-spacing="2">
+
+    <text x="68" y="300" fill="#54DDB9">AUTOMATE</text>
+    <text x="145" y="300" fill="#54786E">/</text>
+    <text x="164" y="300" fill="#54DDB9">INSPECT</text>
+    <text x="239" y="300" fill="#54786E">/</text>
+    <text x="258" y="300" fill="#54DDB9">CONTROL</text>
+
+    <text x="1134" y="300"
+          text-anchor="end"
+          fill="#63877D" font-size="9">
+      TSL — 3026 / SYSTEMS COLLECTION
+    </text>
+  </g>
+</svg>
