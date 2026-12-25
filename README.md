@@ -16,8 +16,6 @@
 
 <img src="./docs/assets/typing-line.svg" alt="System administration, automation, networking — PowerShell, Bash, Python, Batch" width="100%" />
 
-<img src="./docs/assets/status-rail.svg" alt="Status: active build · Mode: dry-run first · Impact: non-destructive · License: MIT" width="100%" />
-
 <p>
   <img src="https://img.shields.io/github/last-commit/ali-3450coder/technical-script-library?style=flat-square&labelColor=040A0C&color=00E6AC&label=LAST%20COMMIT" height="20" alt="Last commit" />
   <img src="https://img.shields.io/github/repo-size/ali-3450coder/technical-script-library?style=flat-square&labelColor=040A0C&color=00BCE8&label=SIZE" height="20" alt="Repository size" />
@@ -38,9 +36,9 @@
   <a href="#-contributing"><b>CONTRIBUTE</b></a>
 </p>
 
-<img src="./docs/assets/divider.svg" alt="" width="100%" />
-
 </div>
+
+<img src="./docs/assets/matrix-strip.svg" alt="" width="100%" />
 
 ## `> SYSTEM // INTRODUCTION`
 
@@ -73,8 +71,6 @@ Amaç yalnızca çalışan script biriktirmek değil: her aracın **ne yaptığ�
 </td>
 </tr>
 </table>
-
-<img src="./docs/assets/runtime-matrix.svg" alt="Runtime matrix: PowerShell, Bash, Python, Git, Linux, Windows" width="100%" />
 
 <img src="./docs/assets/divider.svg" alt="" width="100%" />
 
@@ -178,6 +174,8 @@ technical-script-library/
 
 ## `> SAFETY CONTRACT`
 
+<img src="./docs/assets/safety-flow.svg" alt="Betik önce prova edilir, incelenir, sonra çalıştırılır; riskli işlem prova aşamasında durur" width="100%" />
+
 | # | Kural | Uygulama |
 | :-- | :--- | :--- |
 | 01 | Sessiz yıkıcı işlem yok | Değişiklik yapan her script `-WhatIf` / `--dry-run` destekler |
@@ -187,19 +185,6 @@ technical-script-library/
 | 05 | Sıkı mod | `set -euo pipefail` · `Set-StrictMode -Version Latest` |
 | 06 | Denetlenebilir | Her script okunabilir, parametreleri ve çıktısı belgelidir |
 | 07 | CI kapısı | Her PR'da ve `main` dalına her push'ta Bash ve PowerShell sözdizimi denetimi |
-
-```mermaid
-flowchart LR
-    A["⌁ Yeni script"] --> B["templates/script-template"]
-    B --> C{"Yıkıcı işlem var mı?"}
-    C -- "Evet" --> D["--dry-run / -WhatIf<br/>zorunlu"]
-    C -- "Hayır" --> E["Salt-okunur<br/>snapshot"]
-    D --> F["docs/ içinde<br/>parametre + risk notu"]
-    E --> F
-    F --> G["CI: Bash + PowerShell<br/>sözdizimi"]
-    G --> H["Review"]
-    H --> I(["✔ main"])
-```
 
 <img src="./docs/assets/divider.svg" alt="" width="100%" />
 
@@ -224,6 +209,19 @@ $ bash -n scripts/linux/<kategori>/<script_adi>.sh   # Bash betikleri için söz
 $ git commit -m "feat(<platform>): add <script-adi>"
 ```
 
+```mermaid
+flowchart LR
+    A["⌁ Yeni script"] --> B["templates/script-template"]
+    B --> C{"Yıkıcı işlem var mı?"}
+    C -- "Evet" --> D["--dry-run / -WhatIf<br/>zorunlu"]
+    C -- "Hayır" --> E["Salt-okunur<br/>snapshot"]
+    D --> F["docs/ içinde<br/>parametre + risk notu"]
+    E --> F
+    F --> G["CI: Bash + PowerShell<br/>sözdizimi"]
+    G --> H["Review"]
+    H --> I(["✔ main"])
+```
+
 **Kabul ölçütleri**
 
 - [x] Template'ten türetilmiş, tek amaca odaklı script
@@ -231,8 +229,6 @@ $ git commit -m "feat(<platform>): add <script-adi>"
 - [x] Parametre, çıktı, gereken yetki ve risk açıklaması
 - [x] Türkçe açıklama satırları, İngilizce komut/kimlik adları
 - [x] CI sözdizimi denetiminden geçmiş değişiklik
-
-<img src="./docs/assets/matrix-strip.svg" alt="" width="100%" />
 
 ## `> LICENSE`
 

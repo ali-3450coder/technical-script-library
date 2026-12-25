@@ -1,25 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 90" width="1000" height="90" role="img" aria-label="data stream">
-  <defs>
-    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#040A0C" stop-opacity="0"/>
-      <stop offset="0.45" stop-color="#040A0C" stop-opacity="0"/>
-      <stop offset="1" stop-color="#040A0C" stop-opacity="0.92"/>
-    </linearGradient>
-    <clipPath id="strip"><rect x="0" y="0" width="1000" height="90" rx="10"/></clipPath>
-  </defs>
-  <g clip-path="url(#strip)">
-    <rect x="0" y="0" width="1000" height="90" fill="#060B10"/>
-    <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#00E6AC" letter-spacing="3">
-      <text x="0" y="26" opacity="0.5">01000011 4F:4D:4D 00FF9D sha256:9f3c1a 0x7FFE 01010011 chmod+x 0b1101 SIGTERM 02F1 01000011 4F:4D:4D 00FF9D sha256:9f3c1a 0x7FFE 01010011 chmod+x 0b1101 SIGTERM 02F1
-        <animate attributeName="x" dur="26s" repeatCount="indefinite" values="0;-860"/>
-      </text>
-      <text x="-500" y="52" opacity="0.32" fill="#00BCE8">audit=on dry_run=true shellcheck=pass pwsh=5.1 bash=5.2 exit=0 audit=on dry_run=true shellcheck=pass pwsh=5.1 bash=5.2 exit=0 audit=on dry_run=true shellcheck=pass
-        <animate attributeName="x" dur="34s" repeatCount="indefinite" values="-500;380"/>
-      </text>
-      <text x="0" y="78" opacity="0.22" fill="#54DDB9">[trace] 10.0.0.1 &gt; 198.51.100.7 :443 ok | icmp 12ms | tls1.3 | [trace] 10.0.0.1 &gt; 198.51.100.7 :443 ok | icmp 12ms | tls1.3 | [trace] 10.0.0.1 &gt; 198.51.100.7
-        <animate attributeName="x" dur="20s" repeatCount="indefinite" values="0;-700"/>
-      </text>
-    </g>
-    <rect x="0" y="0" width="1000" height="90" fill="url(#fade)"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 156" width="1200" height="156" role="img" aria-label="Betik kaynağından akan veri">
+<title>Betik kaynağından akan veri</title>
+<style>text{font:600 15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}.r0{animation:r0 46s linear infinite}@keyframes r0{from{transform:translateX(0px)}to{transform:translateX(-1364px)}}.r1{animation:r1 38s linear infinite}@keyframes r1{from{transform:translateX(-1364px)}to{transform:translateX(0px)}}.r2{animation:r2 54s linear infinite}@keyframes r2{from{transform:translateX(0px)}to{transform:translateX(-1364px)}}.r3{animation:r3 42s linear infinite}@keyframes r3{from{transform:translateX(-1364px)}to{transform:translateX(0px)}}.r4{animation:r4 60s linear infinite}@keyframes r4{from{transform:translateX(0px)}to{transform:translateX(-1364px)}}.sc{animation:sc 7s cubic-bezier(.45,0,.55,1) infinite alternate}@keyframes sc{from{transform:translateX(-260px)}to{transform:translateX(1200px)}}</style>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06120F"/><stop offset=".5" stop-color="#0A241D"/><stop offset="1" stop-color="#082430"/></linearGradient><pattern id="gr" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M38 0H0V38" fill="none" stroke="#76EED0" stroke-width=".5" opacity=".16"/></pattern><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><g id="lay"><g class="r0" fill="#00E6AC"><text xml:space="preserve" x="0" y="32" textLength="1364" lengthAdjust="spacing">23 21 2F 75 73 72 2F 62 69 6E 2F 65 6E 76 20 62 61 73 68 0A 73 65 74 20 2D 65 75 6F 20 70 69 70 65 66 61 69 6C 0A 49 46 53  </text><text xml:space="preserve" x="1364" y="32" textLength="1364" lengthAdjust="spacing">23 21 2F 75 73 72 2F 62 69 6E 2F 65 6E 76 20 62 61 73 68 0A 73 65 74 20 2D 65 75 6F 20 70 69 70 65 66 61 69 6C 0A 49 46 53  </text></g><g class="r1" fill="#00BCE8"><text xml:space="preserve" x="0" y="59" textLength="1364" lengthAdjust="spacing">dry_run=true  destructive=false  secrets=none  audit=on  exit=0  dry_run=true  destructive=false  secrets=none  audit=on    </text><text xml:space="preserve" x="1364" y="59" textLength="1364" lengthAdjust="spacing">dry_run=true  destructive=false  secrets=none  audit=on  exit=0  dry_run=true  destructive=false  secrets=none  audit=on    </text></g><g class="r2" fill="#8CFFE2"><text xml:space="preserve" x="0" y="86" textLength="1364" lengthAdjust="spacing">#!/usr/bin/env bash  set -euo pipefail  DRY_RUN=1  JSON_OUT=1  df -h /  uname -srmo  date -u  #!/usr/bin/env bash  set -euo </text><text xml:space="preserve" x="1364" y="86" textLength="1364" lengthAdjust="spacing">#!/usr/bin/env bash  set -euo pipefail  DRY_RUN=1  JSON_OUT=1  df -h /  uname -srmo  date -u  #!/usr/bin/env bash  set -euo </text></g><g class="r3" fill="#54DDB9"><text xml:space="preserve" x="0" y="113" textLength="1364" lengthAdjust="spacing">01010100 01010011 01001100 00110011 00110000 00110010 00110110 01010100 01010011 01001100 00110011 00110000 00110010        </text><text xml:space="preserve" x="1364" y="113" textLength="1364" lengthAdjust="spacing">01010100 01010011 01001100 00110011 00110000 00110010 00110110 01010100 01010011 01001100 00110011 00110000 00110010        </text></g><g class="r4" fill="#00BCE8"><text xml:space="preserve" x="0" y="140" textLength="1364" lengthAdjust="spacing">bash -n  ParseFile  json.tool  --dry-run  --json  -WhatIf  -DryRun  bash -n  ParseFile  json.tool  --dry-run  --json        </text><text xml:space="preserve" x="1364" y="140" textLength="1364" lengthAdjust="spacing">bash -n  ParseFile  json.tool  --dry-run  --json  -WhatIf  -DryRun  bash -n  ParseFile  json.tool  --dry-run  --json        </text></g></g><linearGradient id="sg"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="mk" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="156"><rect class="sc" width="260" height="156" fill="url(#sg)"/></mask><clipPath id="fr"><rect width="1200" height="156" rx="12"/></clipPath></defs>
+<g clip-path="url(#fr)"><rect width="1200" height="156" fill="url(#bg)"/><rect width="1200" height="156" fill="url(#gr)"/>
+<use href="#lay" opacity=".5"/><g mask="url(#mk)"><use href="#lay" filter="url(#gl)"/></g>
+</g>
 </svg>
