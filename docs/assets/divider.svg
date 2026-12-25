@@ -1,26 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 24" width="1000" height="24" role="img" aria-label="divider">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 8" width="1000" height="8" role="img" aria-label="divider">
   <defs>
     <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#00FF9D" stop-opacity="0"/>
-      <stop offset="0.15" stop-color="#00B8D9" stop-opacity="0.4"/>
-      <stop offset="0.5" stop-color="#7B61FF" stop-opacity="0.8"/>
-      <stop offset="0.85" stop-color="#00FF9D" stop-opacity="0.4"/>
-      <stop offset="1" stop-color="#00FF9D" stop-opacity="0"/>
+      <stop offset="0" stop-color="#94a3b8" stop-opacity="0"/>
+      <stop offset="0.2" stop-color="#cbd5e1" stop-opacity="0.6"/>
+      <stop offset="0.5" stop-color="#e2e8f0" stop-opacity="1"/>
+      <stop offset="0.8" stop-color="#cbd5e1" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#94a3b8" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="line-glow" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#00FF9D" stop-opacity="0"/>
-      <stop offset="0.3" stop-color="#00B8D9" stop-opacity="0.15"/>
-      <stop offset="0.5" stop-color="#7B61FF" stop-opacity="0.3"/>
-      <stop offset="0.7" stop-color="#00B8D9" stop-opacity="0.15"/>
-      <stop offset="1" stop-color="#00FF9D" stop-opacity="0"/>
-    </linearGradient>
-    <radialGradient id="dot" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/>
-      <stop offset="0.3" stop-color="#00FF9D" stop-opacity="0.9"/>
-      <stop offset="1" stop-color="#00FF9D" stop-opacity="0"/>
-    </radialGradient>
-    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
+    <filter id="soft-shadow">
+      <feGaussianBlur stdDeviation="0.5" result="blur"/>
+      <feOffset dy="0.5"/>
       <feMerge>
         <feMergeNode in="blur"/>
         <feMergeNode in="SourceGraphic"/>
@@ -28,17 +17,5 @@
     </filter>
   </defs>
   
-  <rect x="0" y="11" width="1000" height="1.2" fill="url(#line)"/>
-  <rect x="0" y="11.5" width="1000" height="0.4" fill="url(#line-glow)" opacity="0.6"/>
-  
-  <circle cx="500" cy="11.5" r="6" fill="url(#dot)" opacity="0.8" filter="url(#glow)">
-    <animate attributeName="cx" dur="8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 0.42;0.42 0 0.58 0.42" values="80;920;80"/>
-  </circle>
-  
-  <circle cx="200" cy="11.5" r="2.5" fill="#00FF9D" opacity="0.3">
-    <animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0.3;0.7;0.3"/>
-  </circle>
-  <circle cx="800" cy="11.5" r="2.5" fill="#7B61FF" opacity="0.3">
-    <animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0.3;0.7;0.3" begin="2s"/>
-  </circle>
+  <rect x="0" y="3.5" width="1000" height="0.5" fill="url(#line)" filter="url(#soft-shadow)"/>
 </svg>
