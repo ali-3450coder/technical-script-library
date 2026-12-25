@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/hero-en-light.svg">
-  <img src="./docs/assets/hero-en-dark.svg" alt="Technical Script Library: Learn the terminal from zero, use it every day" width="100%">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/hero-en-light.svg">
+  <img src="./assets/hero-en-dark.svg" alt="Technical Script Library: Learn the terminal from zero, use it every day" width="100%">
 </picture>
 
 <p align="center">
@@ -19,7 +19,7 @@ The lessons and reference pages are written in Turkish. Commands, tables and scr
 
 | You | Go to |
 | :--- | :--- |
-| Never opened a terminal | [First lesson](./dersler/1-temel/01-terminal-nedir.md) |
+| Never opened a terminal | [First lesson](./lessons/1-basics/01-terminal-nedir.md) |
 | Forgot a command | [Quick reference](#quick-reference) |
 | Need a job done now | [Scripts](#scripts) |
 
@@ -29,8 +29,8 @@ cd technical-script-library
 ```
 
 <picture>
-  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/divider-light.svg">
-  <img src="./docs/assets/divider-dark.svg" alt="" width="100%">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/divider-light.svg">
+  <img src="./assets/divider-dark.svg" alt="" width="100%">
 </picture>
 
 ## Learning path
@@ -44,34 +44,34 @@ cd technical-script-library
 | 3. System administration | Health, disks, packages, network diagnosis, backup, scheduling, SSH | In development |
 | 4. Developer workflow | Git, GitHub, profiles, regular expressions, JSON, WSL, testing and CI | In development |
 
-The full list is on the [map page](./HARITA.md).
+The full list is on the [map page](./MAP.md).
 
 ## Quick reference
 
-- [Files and folders](./rehber/dosya-ve-klasor.md)
-- [Text and search](./rehber/metin-ve-arama.md)
-- [Processes and services](./rehber/surec-ve-servis.md)
-- [Network and ports](./rehber/ag-ve-port.md)
-- [System information](./rehber/sistem-bilgisi.md)
+- [Files and folders](./reference/files.md)
+- [Text and search](./reference/text.md)
+- [Processes and services](./reference/processes.md)
+- [Network and ports](./reference/network.md)
+- [System information](./reference/system.md)
 
 ## Scripts
 
 <picture>
-  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/code-strip-light.svg">
-  <img src="./docs/assets/code-strip-dark.svg" alt="Source lines from the Bash and PowerShell scripts in this repository" width="100%">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/code-strip-light.svg">
+  <img src="./assets/code-strip-dark.svg" alt="Source lines from the Bash and PowerShell scripts in this repository" width="100%">
 </picture>
 
 | Job | Windows | Linux |
 | :--- | :--- | :--- |
-| Find open ports, close with confirmation | [`Get-OpenPort.ps1`](./scripts/windows/network/Get-OpenPort.ps1) | [`open_ports.sh`](./scripts/linux/network/open_ports.sh) |
-| System health report | [`Get-SystemHealthSnapshot.ps1`](./scripts/windows/maintenance/Get-SystemHealthSnapshot.ps1) | [`system_health_snapshot.sh`](./scripts/linux/maintenance/system_health_snapshot.sh) |
+| Find open ports, close with confirmation | [`open-ports.ps1`](./scripts/network/open-ports.ps1) | [`open-ports.sh`](./scripts/network/open-ports.sh) |
+| System health report | [`system-health.ps1`](./scripts/system/system-health.ps1) | [`system-health.sh`](./scripts/system/system-health.sh) |
 
 ```powershell
-powershell -ep Bypass -File .\scripts\windows\network\Get-OpenPort.ps1 -Port 8080 -Close -DryRun
+powershell -ep Bypass -File .\scripts\network\open-ports.ps1 -Port 8080 -Close -DryRun
 ```
 
 ```bash
-./scripts/linux/network/open_ports.sh --port 8080 --close --dry-run
+./scripts/network/open-ports.sh --port 8080 --close --dry-run
 ```
 
 Every script that changes the system has a dry-run mode. Security content is for systems you own or are authorized to manage.

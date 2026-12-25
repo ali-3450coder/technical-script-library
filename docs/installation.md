@@ -10,7 +10,7 @@ cd technical-script-library
 CMD ve PowerShell 5.1 Windows ile gelir. Betiği yalnızca o çalıştırma için izin vererek başlat:
 
 ```powershell
-powershell -ep Bypass -File .\scripts\windows\network\Get-OpenPort.ps1
+powershell -ep Bypass -File .\scripts\network\open-ports.ps1
 ```
 
 `Bypass` sistem ayarını değiştirmez. Betiği çalıştırmadan önce oku.
@@ -22,11 +22,11 @@ Bash yeterlidir. Port betiği `ss` komutunu kullanır, çoğu dağıtımda `ipro
 ## Obsidian
 
 1. Obsidian'da **Open folder as vault** seç ve depo klasörünü göster.
-2. [Harita](../HARITA.md) sayfasını aç.
+2. [Harita](../MAP.md) sayfasını aç.
 3. Grafik görünümünü aç. Dersler, rehberler ve betik kartları Harita'nın çevresinde bağlı görünür.
 
 Bağlantılar standart Markdown'dur, bu yüzden GitHub'da da çalışır. Grafikte renk vermek için `tag:#ders`, `tag:#rehber` ve `tag:#betik` gruplarını ekleyebilirsin.
 
 ---
 
-[Harita](../HARITA.md) · [Kullanım](usage.md)
+[Harita](../MAP.md) · [Kullanım](usage.md)

@@ -36,4 +36,4 @@ Proje, öğrenirken büyüyen canlı bir kütüphanedir. Yapay zekâ desteğiyle
 
 ---
 
-[Harita](HARITA.md) · [README](README.md) · [Katkı](docs/katki.md)
+[Harita](MAP.md) · [README](README.md) · [Katkı](docs/contributing.md)

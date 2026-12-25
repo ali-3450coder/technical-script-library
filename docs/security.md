@@ -7,4 +7,4 @@
 
 ---
 
-[Harita](../HARITA.md) · [Manifesto](../MANIFESTO.md)
+[Harita](../MAP.md) · [Manifesto](../MANIFESTO.md)
