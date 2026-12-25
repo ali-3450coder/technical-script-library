@@ -252,12 +252,6 @@ $ git commit -m "feat(<platform>): add <script-adi>"
 
 <div align="center">
 
-<strong>「 Understand the system. Automate the work. Stay in control. 」</strong>
-
-<img
-  src="https://capsule-render.vercel.app/api?type=waving&section=footer&height=140&color=0:00FF9D,55:0B1B25,100:05070D&text=STAY%20IN%20CONTROL&fontSize=22&fontColor=EAFBF4&fontAlignY=78&animation=twinkling"
-  alt=""
-  width="100%"
-/>
+<img src="./docs/assets/brand-footer.svg" alt="Technical Script Library — stay in control" width="100%" />
 
 </div>
