@@ -1,52 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 16" width="1000" height="16" role="img" aria-label="divider">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 16" width="1000" height="16" role="img" aria-label="hacker-terminal-divider">
   <defs>
-    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#000000" stop-opacity="0"/>
-      <stop offset="0.1" stop-color="#00ff41" stop-opacity="0.3"/>
-      <stop offset="0.3" stop-color="#00ff41" stop-opacity="0.8"/>
-      <stop offset="0.5" stop-color="#39ff14" stop-opacity="1"/>
-      <stop offset="0.7" stop-color="#00ff41" stop-opacity="0.8"/>
-      <stop offset="0.9" stop-color="#00ff41" stop-opacity="0.3"/>
-      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#00ff41" stop-opacity="0"/>
-      <stop offset="0.2" stop-color="#00ff41" stop-opacity="0.15"/>
-      <stop offset="0.5" stop-color="#39ff14" stop-opacity="0.3"/>
-      <stop offset="0.8" stop-color="#00ff41" stop-opacity="0.15"/>
-      <stop offset="1" stop-color="#00ff41" stop-opacity="0"/>
-    </linearGradient>
-    <filter id="phosphor">
-      <feGaussianBlur stdDeviation="1.2" result="blur"/>
+    <!-- VT100 phosphor green glow: #33FF66 (gerçek terminal yeşili) -->
+    <filter id="phosphor-glow" x="-20%" y="-100%" width="140%" height="300%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur" />
       <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
       </feMerge>
     </filter>
-    <filter id="phosphor-strong">
-      <feGaussianBlur stdDeviation="2.5" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
+    
+    <!-- CRT scanline pattern -->
+    <pattern id="scanlines" width="4" height="2" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#000" opacity="0.15" />
+    </pattern>
+    
+    <!-- Phosphor fade gradient -->
+    <linearGradient id="phosphor-fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#33FF66" stop-opacity="0" />
+      <stop offset="0.08" stop-color="#33FF66" stop-opacity="0.3" />
+      <stop offset="0.5" stop-color="#33FF66" stop-opacity="1" />
+      <stop offset="0.92" stop-color="#33FF66" stop-opacity="0.3" />
+      <stop offset="1" stop-color="#33FF66" stop-opacity="0" />
+    </linearGradient>
+    
+    <!-- Bright head (Matrix-style yazma imleci) -->
+    <radialGradient id="cursor-head" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#E8FFE8" />
+      <stop offset="0.4" stop-color="#33FF66" />
+      <stop offset="1" stop-color="#33FF66" stop-opacity="0" />
+    </radialGradient>
   </defs>
   
-  <rect x="0" y="7.5" width="1000" height="0.6" fill="url(#line)" filter="url(#phosphor)"/>
-  <rect x="0" y="8" width="1000" height="1.5" fill="url(#glow)" filter="url(#phosphor-strong)"/>
+  <!-- Ana phosphor çizgi -->
+  <rect x="0" y="7.5" width="1000" height="0.8" fill="url(#phosphor-fade)" filter="url(#phosphor-glow)" />
   
-  <g>
-    <circle cx="0" cy="8" r="2.5" fill="#00ff41" filter="url(#phosphor-strong)" opacity="0.9">
-      <animate attributeName="cx" dur="5s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.4 0 0.6 1;0.4 0 0.6 1" values="50;950;50"/>
-    </circle>
-    <circle cx="0" cy="8" r="5" fill="#39ff14" opacity="0.15" filter="url(#phosphor-strong)">
-      <animate attributeName="cx" dur="5s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.4 0 0.6 1;0.4 0 0.6 1" values="50;950;50"/>
-    </circle>
-  </g>
+  <!-- CRT scanline overlay -->
+  <rect x="0" y="7" width="1000" height="2" fill="url(#scanlines)" opacity="0.4" />
   
-  <g>
-    <line x1="0" y1="8" x2="1000" y2="8" stroke="#00ff41" stroke-width="0.3" stroke-dasharray="2 8" opacity="0.2">
-      <animate attributeName="stroke-dashoffset" dur="3s" repeatCount="indefinite" values="0;10"/>
-    </line>
-  </g>
+  <!-- Yazma imleci (Matrix-style bright head) -->
+  <circle cx="120" cy="8" r="4.5" fill="url(#cursor-head)" filter="url(#phosphor-glow)">
+    <animate attributeName="cx" dur="8s" repeatCount="indefinite" values="120;880;120" />
+  </circle>
+  
+  <!-- Yanıp sönen blok imleç -->
+  <rect x="860" y="5" width="8" height="6" fill="#33FF66" filter="url(#phosphor-glow)" opacity="0.9">
+    <animate attributeName="opacity" dur="1.2s" repeatCount="indefinite" values="0.9;0.1;0.9" />
+  </rect>
 </svg>
