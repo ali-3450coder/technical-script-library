@@ -1,241 +1,72 @@
-<!-- ============================================================
-     TECHNICAL SCRIPT LIBRARY — README
-     Tüm görsel varlıklar yereldir (docs/assets/*.svg) ve kendi içinde
-     animasyonludur; dış görsel servisine bağımlılık yoktur. Yalnız canlı
-     repo metrikleri shields.io'dan gelir.
-     Terminal görselindeki kayıtlar temsilî arayüz metnidir.
-     ============================================================ -->
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/hero-light.svg">
+  <img src="./docs/assets/hero-dark.svg" alt="Technical Script Library: Windows ve Linux için denetlenebilir betikler" width="100%">
+</picture>
 
-<div align="center">
-
-<img
-  src="./docs/assets/brand-header.svg"
-  alt="Technical Script Library"
-  width="100%"
-/>
-
-<img src="./docs/assets/typing-line.svg" alt="System administration, automation, networking — PowerShell, Bash, Python, Batch" width="100%" />
-
-<p>
-  <img src="https://img.shields.io/github/last-commit/ali-3450coder/technical-script-library?style=flat-square&labelColor=040A0C&color=00E6AC&label=LAST%20COMMIT" height="20" alt="Last commit" />
-  <img src="https://img.shields.io/github/repo-size/ali-3450coder/technical-script-library?style=flat-square&labelColor=040A0C&color=00BCE8&label=SIZE" height="20" alt="Repository size" />
-  <img src="https://img.shields.io/github/languages/count/ali-3450coder/technical-script-library?style=flat-square&labelColor=040A0C&color=54DDB9&label=LANGUAGES" height="20" alt="Language count" />
-  <img src="https://img.shields.io/github/stars/ali-3450coder/technical-script-library?style=flat-square&labelColor=040A0C&color=EDF9F4&label=STARS" height="20" alt="Stars" />
+<p align="center">
+  <a href="#hızlı-başlangıç">Hızlı başlangıç</a> &nbsp;&nbsp;&nbsp;
+  <a href="#betikler">Betikler</a> &nbsp;&nbsp;&nbsp;
+  <a href="#güvenlik">Güvenlik</a> &nbsp;&nbsp;&nbsp;
+  <a href="#katkı">Katkı</a>
 </p>
 
-<img src="./docs/assets/hero-terminal.svg" alt="Boot sequence terminal" width="100%" />
+Sistem yönetimi için küçük, okunabilir betikler. Her birinin ne yaptığı, hangi parametreleri aldığı ve neyi değiştirdiği açıktır. Hepsi prova modunu destekler: önce dene, çıktıyı incele, sonra çalıştır.
 
-<sub><i>Terminal görseli temsilîdir; gerçek çıktı için <a href="#-quick-start">Quick Start</a> bölümündeki komutları çalıştır.</i></sub>
+## Hızlı başlangıç
 
-<p>
-  <a href="#-system--introduction"><b>INTRO</b></a> ·
-  <a href="#-quick-start"><b>QUICK START</b></a> ·
-  <a href="#-script-registry"><b>REGISTRY</b></a> ·
-  <a href="#-repository-map"><b>MAP</b></a> ·
-  <a href="#-safety-contract"><b>SAFETY</b></a> ·
-  <a href="#-contributing"><b>CONTRIBUTE</b></a>
-</p>
-
-</div>
-
-<img src="./docs/assets/matrix-strip.svg" alt="" width="100%" />
-
-## `> SYSTEM // INTRODUCTION`
-
-**Technical Script Library (TSL)**, farklı işletim sistemlerinde ve geliştirme ortamlarında kullanılan teknik komutları, yönetim betiklerini ve otomasyon araçlarını tek bir merkezde toplayan açık kaynaklı bir kütüphanedir.
-
-Amaç yalnızca çalışan script biriktirmek değil: her aracın **ne yaptığını**, **nasıl çalıştığını**, **hangi yetkilere ihtiyaç duyduğunu** ve **hangi riski taşıdığını** belgeleyen sürdürülebilir bir teknik kaynak kurmaktır.
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-**▞ Ne sunar**
-
-- Platforma göre ayrılmış, modüler script ağacı
-- Her script için parametre, çıktı ve risk açıklaması
-- `--dry-run` / `-WhatIf` ile önce prova, sonra uygulama
-- Yeni araçlar için hazır iskelet (`templates/`)
-- CI üzerinde otomatik sözdizimi denetimi
-
-</td>
-<td width="50%" valign="top">
-
-**▞ Kime göre**
-
-- Sistem yöneticileri ve destek ekipleri
-- DevOps / otomasyon ile ilgilenen geliştiriciler
-- Linux + Windows arasında geçiş yapanlar
-- Kendi script arşivini düzene sokmak isteyenler
-
-</td>
-</tr>
-</table>
-
-<img src="./docs/assets/divider.svg" alt="" width="100%" />
-
-## `> QUICK START`
-
-```console
-$ git clone https://github.com/ali-3450coder/technical-script-library.git
-$ cd technical-script-library
-```
-
-<details open>
-<summary><b>⊞ WINDOWS // PowerShell 5.1+</b></summary>
-
-```powershell
-# 1) İnternetten indirilen dosyaların kilidini kaldır (gerekirse)
-Get-ChildItem -Recurse -Filter *.ps1 | Unblock-File
-
-# 2) Önce prova: sistemde hiçbir değişiklik yapılmaz
-powershell -NoProfile -ExecutionPolicy Bypass `
-  -File .\scripts\windows\maintenance\Get-SystemHealthSnapshot.ps1 -DryRun
-
-# 3) Gerçek çıktı (tablo veya JSON)
-.\scripts\windows\maintenance\Get-SystemHealthSnapshot.ps1
-.\scripts\windows\maintenance\Get-SystemHealthSnapshot.ps1 -Json
-```
-
-</details>
-
-<details>
-<summary><b>🐧 LINUX // bash 5+</b></summary>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/terminal-light.svg">
+  <img src="./docs/assets/terminal-dark.svg" alt="Linux sağlık betiği önce prova modunda, sonra JSON çıktısıyla çalışıyor" width="100%">
+</picture>
 
 ```bash
-# 1) Çalıştırma izni
-chmod +x scripts/linux/maintenance/system_health_snapshot.sh
+git clone https://github.com/ali-3450coder/technical-script-library.git
+cd technical-script-library
+```
 
-# 2) Önce prova
+**Linux**
+
+```bash
 ./scripts/linux/maintenance/system_health_snapshot.sh --dry-run
-
-# 3) Gerçek çıktı (metin veya JSON)
-./scripts/linux/maintenance/system_health_snapshot.sh
 ./scripts/linux/maintenance/system_health_snapshot.sh --json
 ```
 
-</details>
+**Windows** (PowerShell 5.1+)
 
-<details>
-<summary><b>⌁ Beklenen çıktı</b></summary>
-
-```json
-{"timestamp":"2026-12-25T18:04:11Z","os":"Linux 6.8.0 x86_64 GNU/Linux","root_free":"184G"}
+```powershell
+powershell -ep Bypass -File .\scripts\windows\maintenance\Get-SystemHealthSnapshot.ps1 -DryRun
+powershell -ep Bypass -File .\scripts\windows\maintenance\Get-SystemHealthSnapshot.ps1 -Json
 ```
 
-```text
-Timestamp : 2026-12-25T18:04:11Z
-OS        : Linux 6.8.0 x86_64 GNU/Linux
-Root Free : 184G
-```
+`Bypass` yalnızca o komut için geçerlidir, sistem ayarını değiştirmez.
 
-</details>
+## Betikler
 
-> [!IMPORTANT]
-> Her yeni scripti **önce** `-DryRun` / `--dry-run` ile çalıştır. Yetki yükseltme, güvenlik duvarı ve silme işlemi içeren araçları çalıştırmadan önce [`docs/security.md`](./docs/security.md) dosyasını oku.
+| Betik | Platform | Görev | Parametreler |
+| :--- | :--- | :--- | :--- |
+| [`system_health_snapshot.sh`](./scripts/linux/maintenance/system_health_snapshot.sh) | Linux | İşletim sistemi ve boş disk alanını raporlar | `--dry-run` `--json` |
+| [`Get-SystemHealthSnapshot.ps1`](./scripts/windows/maintenance/Get-SystemHealthSnapshot.ps1) | Windows | İşletim sistemi ve boş disk alanını raporlar | `-DryRun` `-WhatIf` `-Json` |
 
-<img src="./docs/assets/divider.svg" alt="" width="100%" />
+İki betik de yalnızca okur, sistemde değişiklik yapmaz.
 
-## `> SCRIPT REGISTRY`
+**Sırada:** ağ teşhis araçları, güvenlik denetim raporları ve Python tabanlı geliştirme yardımcıları.
 
-| ID | Script | Platform | Kategori | Bayraklar | Durum |
-| :-- | :--- | :--- | :--- | :--- | :--- |
-| `W-001` | [`Get-SystemHealthSnapshot.ps1`](./scripts/windows/maintenance/Get-SystemHealthSnapshot.ps1) | PowerShell | maintenance | `-DryRun` `-Json` `-WhatIf` | **● READY** |
-| `L-001` | [`system_health_snapshot.sh`](./scripts/linux/maintenance/system_health_snapshot.sh) | Bash | maintenance | `--dry-run` `--json` | **● READY** |
-| `T-001` | [`script-template/`](./templates/script-template) | PowerShell | template | `-DryRun` `-WhatIf` | **● READY** |
+## Güvenlik
 
-**Çıktı sözleşmesi:** her script sistem durumunu **okur**, hiçbir şeyi değiştirmez; `--json` makine tarafından işlenebilir tek satır üretir; hata durumunda sıfırdan farklı çıkış kodu döner (`set -euo pipefail` / `$ErrorActionPreference = 'Stop'`).
+- **Önce prova:** Değişiklik yapan her betik prova modunu desteklemek zorundadır.
+- **En az yetki:** Yönetici izni gerekiyorsa betiğin başında yazar.
+- **Sır yok:** Parola, token ve ortama özel değerler depoya girmez.
+- **Otomatik denetim:** Her PR'da Bash ve PowerShell sözdizimi kontrol edilir, Linux betiği çalıştırılır.
 
-<img src="./docs/assets/divider.svg" alt="" width="100%" />
+Ayrıntılar: [güvenlik](./docs/security.md), [kurulum](./docs/installation.md), [kullanım](./docs/usage.md).
 
-## `> REPOSITORY MAP`
+## Katkı
 
-```text
-technical-script-library/
-├── scripts/
-│   ├── windows/            # PowerShell (.ps1)
-│   │   └── maintenance/
-│   │       └── Get-SystemHealthSnapshot.ps1
-│   └── linux/              # Bash (.sh)
-│       └── maintenance/
-│           └── system_health_snapshot.sh
-├── templates/
-│   └── script-template/    # Yeni script için iskelet + doküman şablonu
-├── docs/
-│   ├── installation.md     # Gereksinimler
-│   ├── usage.md            # Çalıştırma kuralları
-│   ├── security.md         # Güvenlik politikası
-│   └── assets/             # README animasyon varlıkları (SVG)
-└── .github/workflows/
-    └── lint.yml            # CI: BOM, Bash ve PowerShell denetimi
-```
+1. [`templates/script-template`](./templates/script-template) klasöründeki şablonla başla.
+2. Betiği `scripts/<platform>/<kategori>/` altına koy.
+3. Amacını, parametrelerini, gereken yetkiyi ve riskini yaz.
+4. Prova modunda dene, ardından PR aç.
 
-<img src="./docs/assets/divider.svg" alt="" width="100%" />
+## Lisans
 
-## `> SAFETY CONTRACT`
-
-<img src="./docs/assets/safety-flow.svg" alt="Betik önce prova edilir, incelenir, sonra çalıştırılır; riskli işlem prova aşamasında durur" width="100%" />
-
-| # | Kural | Uygulama |
-| :-- | :--- | :--- |
-| 01 | Sessiz yıkıcı işlem yok | Değişiklik yapan her script `-WhatIf` / `--dry-run` destekler |
-| 02 | Önce prova | Prova modu çıkar: `Dry-Run: No system changes performed.` |
-| 03 | En az yetki | Yönetici gerektiren adımlar scriptin başında açıkça belirtilir |
-| 04 | Sır yok | Parola, token ve ortama özel değer repoya girmez |
-| 05 | Sıkı mod | `set -euo pipefail` · `Set-StrictMode -Version Latest` |
-| 06 | Denetlenebilir | Her script okunabilir, parametreleri ve çıktısı belgelidir |
-| 07 | CI kapısı | Her PR'da ve `main` dalına her push'ta Bash ve PowerShell sözdizimi denetimi |
-
-<img src="./docs/assets/divider.svg" alt="" width="100%" />
-
-## `> ROADMAP`
-
-| Faz | Kapsam | Durum |
-| :-- | :--- | :--- |
-| `01` | Çekirdek yapı · template · CI lint · maintenance snapshot | **● DONE** |
-| `02` | `networking/` — bağlantı testi, DNS ve port teşhis araçları | ○ PLANNED |
-| `03` | `security/` — sertleştirme denetimi, izin ve güvenlik duvarı raporu | ○ PLANNED |
-| `04` | `cross-platform/` — Python tabanlı git ve geliştirme yardımcıları | ○ PLANNED |
-| `05` | `tests/` — her script için otomatik doğrulama + ShellCheck/PSScriptAnalyzer | ○ PLANNED |
-
-<img src="./docs/assets/divider.svg" alt="" width="100%" />
-
-## `> CONTRIBUTING`
-
-```console
-$ git checkout -b feat/<platform>-<kategori>-<script-adi>
-$ cp templates/script-template/template.ps1 scripts/windows/<kategori>/<Script-Adi>.ps1
-$ bash -n scripts/linux/<kategori>/<script_adi>.sh   # Bash betikleri için sözdizimi denetimi
-$ git commit -m "feat(<platform>): add <script-adi>"
-```
-
-```mermaid
-flowchart LR
-    A["⌁ Yeni script"] --> B["templates/script-template"]
-    B --> C{"Yıkıcı işlem var mı?"}
-    C -- "Evet" --> D["--dry-run / -WhatIf<br/>zorunlu"]
-    C -- "Hayır" --> E["Salt-okunur<br/>snapshot"]
-    D --> F["docs/ içinde<br/>parametre + risk notu"]
-    E --> F
-    F --> G["CI: Bash + PowerShell<br/>sözdizimi"]
-    G --> H["Review"]
-    H --> I(["✔ main"])
-```
-
-**Kabul ölçütleri**
-
-- [x] Template'ten türetilmiş, tek amaca odaklı script
-- [x] Prova modu (`--dry-run` / `-WhatIf`) veya salt-okunur davranış
-- [x] Parametre, çıktı, gereken yetki ve risk açıklaması
-- [x] Türkçe açıklama satırları, İngilizce komut/kimlik adları
-- [x] CI sözdizimi denetiminden geçmiş değişiklik
-
-## `> LICENSE`
-
-[MIT](./LICENSE) — kullanabilir, değiştirebilir ve dağıtabilirsin. Scriptler **olduğu gibi** sunulur; üretim ortamında çalıştırmadan önce incele ve prova modunda dene.
-
-<div align="center">
-
-<img src="./docs/assets/brand-footer.svg" alt="Technical Script Library — stay in control" width="100%" />
-
-</div>
+[MIT](./LICENSE)
