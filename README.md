@@ -7,7 +7,7 @@
 <div align="center">
 
 <img
-  src="https://capsule-render.vercel.app/api?type=waving&height=200&color=0:05070D,45:0B1B25,100:00FF9D&text=TECHNICAL%20SCRIPT%20LIBRARY&fontSize=40&fontColor=EAFBF4&fontAlignY=36&animation=twinkling&desc=AUTOMATE%20%20%7C%20%20INSPECT%20%20%7C%20%20CONTROL&descSize=14&descAlignY=56&descColor=9FECCB"
+  src="./docs/assets/brand-header.svg"
   alt="Technical Script Library"
   width="100%"
 />
