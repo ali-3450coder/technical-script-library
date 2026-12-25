@@ -33,7 +33,7 @@ Dinlenen TCP portlarını programlarıyla listeler. İstenirse portu tutan süre
 | `-Json` | `--json` | Listeyi JSON olarak verir |
 
 - **Gereken yetki:** Listelemek ve kendi süreçlerin için standart kullanıcı. Başkasına ait süreçler için yönetici veya `sudo`.
-- **Risk:** Listeleme salt okunurdur. Kapatma, Windows'ta süreci zorla durdurur, Linux'ta TERM sinyali gönderir. Kaydedilmemiş veri kaybolabilir. Kritik sistem süreçlerini reddeder.
+- **Risk:** Listeleme salt okunurdur. Kapatma, Windows'ta süreci zorla durdurur, Linux'ta TERM sinyali gönderir. Kaydedilmemiş veri kaybolabilir. Kritik sistem süreçlerini reddeder ve çıkış kodu 1 döner.
 
 ---
 

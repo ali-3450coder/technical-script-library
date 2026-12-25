@@ -60,10 +60,12 @@ if ($Json) { ConvertTo-Json -InputObject $items -Compress; return }
 if ($items.Count -eq 0) { Write-Output 'No listening TCP port found.'; return }
 if (-not $Close) { $items | Format-Table -AutoSize; return }
 
+$refused = $false
 foreach ($owner in ($items | Sort-Object PID -Unique)) {
   $label = "$($owner.Process) (PID $($owner.PID))"
   if ($owner.PID -le 4 -or -not $owner.Process -or $owner.Process -in $protected) {
     Write-Warning "Refused: $label is a system process. Close the port with a firewall rule instead."
+    $refused = $true
     continue
   }
   if ($DryRun) { Write-Output "Dry-Run: would stop $label on port $Port."; continue }
@@ -72,3 +74,4 @@ foreach ($owner in ($items | Sort-Object PID -Unique)) {
     Write-Output "Stopped $label."
   }
 }
+if ($refused) { exit 1 }

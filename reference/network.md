@@ -34,6 +34,8 @@ Bu komutlar yalnızca bilgi verir.
 
 Portu programıyla listeleyip onayla kapatmak için hazır betik: [open-ports](../scripts/network/open-ports.md).
 
+Bash'te `tracepath` kurulu değilse: `sudo apt install iputils-tracepath`.
+
 ## Bu konunun dersleri
 
 - [13. Açık portları bulma ve kapatma](../lessons/2-security/13-acik-portlar.md)
