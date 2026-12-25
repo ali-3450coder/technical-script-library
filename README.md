@@ -25,7 +25,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="./assets/terminal-light.svg">
-  <img src="./assets/terminal-dark.svg" alt="Linux sağlık betiği önce prova modunda, sonra JSON çıktısıyla çalışıyor" width="100%">
+  <img src="./assets/terminal-dark.svg" alt="Root terminalinde 8080 portunu kullanan süreç bulunuyor, kapatma prova ediliyor ve JSON sistem özeti alınıyor" width="100%">
 </picture>
 
 ```bash

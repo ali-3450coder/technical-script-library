@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 445" width="920" height="445" role="img" aria-labelledby="tsl-d-title tsl-d-desc">
   <title id="tsl-d-title">Technical Script Library root terminal (dark)</title>
-  <desc id="tsl-d-desc">Gerçekçi Linux root terminalinde system-health.sh önce --dry-run prova modunda, ardından jq ile borulanmış --json modunda çalışarak sağlık raporu üretir.</desc>
+  <desc id="tsl-d-desc">Root terminalinde üç komut çalışır: open-ports.sh 8080 portunu dinleyen python3 sürecini bulur, --close --dry-run yalnızca ne yapacağını söyler, system-health.sh JSON sistem özeti verir. Çıktılar gerçek çalıştırmadan alındı.</desc>
   <style>
     text {
       font-family: ui-monospace, SFMono-Regular, "SF Mono", "JetBrains Mono", "IBM Plex Mono", Menlo, Consolas, "Liberation Mono", monospace;
@@ -19,17 +19,9 @@
       letter-spacing: 0.03em;
     }
 
-    /* Master loop dissolve */
-    .scene {
-      animation: sceneLoop 13s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    }
-    @keyframes sceneLoop {
-      0% { opacity: 0; }
-      1.00% { opacity: 1; }
-      94.80% { opacity: 1; }
-      98.80%, 100% { opacity: 0; }
-    }
-
+    .scene{animation:scene 17s linear infinite}@keyframes scene{0%{opacity:0}1%,96%{opacity:1}99%,100%{opacity:0}}
+    .blink{animation:blink .9s step-end infinite}@keyframes blink{0%{opacity:1}50%,100%{opacity:0}}
+    .exec-bar{transform-origin:460px 0;animation:bar 17s linear infinite}@keyframes bar{0%{transform:scaleX(0);opacity:.95}75.64%{transform:scaleX(1);opacity:.95}96%{transform:scaleX(1);opacity:.25}100%{transform:scaleX(1);opacity:0}}
     /* Subtle top edge light sweep */
     .top-sweep {
       animation: topSweep 6s ease-in-out infinite;
@@ -41,338 +33,6 @@
       100% { transform: translateX(920px); opacity: 0; }
     }
 
-    /* Command 1 typing and step-synced cursor */
-    .c1-clip {
-      animation: typeC1 13s linear infinite;
-    }
-    @keyframes typeC1 {
-      0%, 2.00% { width: 0px; animation-timing-function: steps(28, end); }
-      14.00%, 100% { width: 251px; }
-    }
-    .c1-cur-pos {
-      animation: moveC1 13s linear infinite;
-    }
-    @keyframes moveC1 {
-      0%, 2.00% { transform: translateX(0px); animation-timing-function: steps(28, end); }
-      14.00%, 100% { transform: translateX(244.41px); }
-    }
-    .c1-cur {
-      animation: visC1 13s step-end infinite;
-    }
-    @keyframes visC1 {
-      0% { opacity: 1; }
-      15.40%, 100% { opacity: 0; }
-    }
-
-    /* Subtle Enter highlight on command 1 */
-    .flash-c1 {
-      opacity: 0;
-      animation: flashC1 13s ease-out infinite;
-    }
-    @keyframes flashC1 {
-      0%, 14.00% { opacity: 0; }
-      14.90% { opacity: 0.12; }
-      19.20%, 100% { opacity: 0; }
-    }
-
-    /* Animated disk usage bar */
-    .disk-fill {
-      transform-box: fill-box;
-      transform-origin: left center;
-      animation: diskGrow 13s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-    }
-    @keyframes diskGrow {
-      0%, 20.20% { transform: scaleX(0); }
-      24.20%, 100% { transform: scaleX(1); }
-    }
-
-    /* Command 2 typing and cursor */
-    .c2-row {
-      opacity: 0;
-      animation: showC2 13s step-end infinite;
-    }
-    @keyframes showC2 {
-      0% { opacity: 0; }
-      27.50%, 100% { opacity: 1; }
-    }
-    .c2-clip {
-      animation: typeC2 13s linear infinite;
-    }
-    @keyframes typeC2 {
-      0%, 29.80% { width: 0px; animation-timing-function: steps(34, end); }
-      43.20%, 100% { width: 303px; }
-    }
-    .c2-cur-pos {
-      animation: moveC2 13s linear infinite;
-    }
-    @keyframes moveC2 {
-      0%, 29.80% { transform: translateX(0px); animation-timing-function: steps(34, end); }
-      43.20%, 100% { transform: translateX(296.79px); }
-    }
-    .c2-cur {
-      animation: visC2 13s step-end infinite;
-    }
-    @keyframes visC2 {
-      0% { opacity: 0; }
-      27.50% { opacity: 1; }
-      44.20%, 100% { opacity: 0; }
-    }
-
-    /* Live Braille spinner and animated ellipsis */
-    .spin-group {
-      opacity: 0;
-      animation: showSpin 13s step-end infinite;
-    }
-    @keyframes showSpin {
-      0% { opacity: 0; }
-      44.50% { opacity: 1; }
-      52.80%, 100% { opacity: 0; }
-    }
-    .sp-0 { opacity: 0; animation: spAnim0 13s step-end infinite; }
-    @keyframes spAnim0 {
-      0% { opacity: 0; }
-      44.50% { opacity: 1; }
-      45.05% { opacity: 0; }
-      50.03% { opacity: 1; }
-      50.59% { opacity: 0; }
-      100% { opacity: 0; }
-    }
-    .sp-1 { opacity: 0; animation: spAnim1 13s step-end infinite; }
-    @keyframes spAnim1 {
-      0% { opacity: 0; }
-      45.05% { opacity: 1; }
-      45.61% { opacity: 0; }
-      50.59% { opacity: 1; }
-      51.14% { opacity: 0; }
-      100% { opacity: 0; }
-    }
-    .sp-2 { opacity: 0; animation: spAnim2 13s step-end infinite; }
-    @keyframes spAnim2 {
-      0% { opacity: 0; }
-      45.61% { opacity: 1; }
-      46.16% { opacity: 0; }
-      51.14% { opacity: 1; }
-      51.69% { opacity: 0; }
-      100% { opacity: 0; }
-    }
-    .sp-3 { opacity: 0; animation: spAnim3 13s step-end infinite; }
-    @keyframes spAnim3 {
-      0% { opacity: 0; }
-      46.16% { opacity: 1; }
-      46.71% { opacity: 0; }
-      51.69% { opacity: 1; }
-      52.25% { opacity: 0; }
-      100% { opacity: 0; }
-    }
-    .sp-4 { opacity: 0; animation: spAnim4 13s step-end infinite; }
-    @keyframes spAnim4 {
-      0% { opacity: 0; }
-      46.71% { opacity: 1; }
-      47.27% { opacity: 0; }
-      52.25% { opacity: 1; }
-      52.80% { opacity: 0; }
-      100% { opacity: 0; }
-    }
-    .sp-5 { opacity: 0; animation: spAnim5 13s step-end infinite; }
-    @keyframes spAnim5 {
-      0% { opacity: 0; }
-      47.27% { opacity: 1; }
-      47.82% { opacity: 0; }
-      100% { opacity: 0; }
-    }
-    .sp-6 { opacity: 0; animation: spAnim6 13s step-end infinite; }
-    @keyframes spAnim6 {
-      0% { opacity: 0; }
-      47.82% { opacity: 1; }
-      48.37% { opacity: 0; }
-      100% { opacity: 0; }
-    }
-    .sp-7 { opacity: 0; animation: spAnim7 13s step-end infinite; }
-    @keyframes spAnim7 {
-      0% { opacity: 0; }
-      48.37% { opacity: 1; }
-      48.93% { opacity: 0; }
-      100% { opacity: 0; }
-    }
-    .sp-8 { opacity: 0; animation: spAnim8 13s step-end infinite; }
-    @keyframes spAnim8 {
-      0% { opacity: 0; }
-      48.93% { opacity: 1; }
-      49.48% { opacity: 0; }
-      100% { opacity: 0; }
-    }
-    .sp-9 { opacity: 0; animation: spAnim9 13s step-end infinite; }
-    @keyframes spAnim9 {
-      0% { opacity: 0; }
-      49.48% { opacity: 1; }
-      50.03% { opacity: 0; }
-      100% { opacity: 0; }
-    }
-    .sdot-1 { opacity: 0; animation: sdotAnim1 13s step-end infinite; }
-    @keyframes sdotAnim1 {
-      0% { opacity: 0; }
-      44.50% { opacity: 1; }
-      46.99% { opacity: 0; }
-      47.27% { opacity: 1; }
-      49.76% { opacity: 0; }
-      50.03% { opacity: 1; }
-      52.52% { opacity: 0; }
-      100% { opacity: 0; }
-    }
-    .sdot-2 { opacity: 0; animation: sdotAnim2 13s step-end infinite; }
-    @keyframes sdotAnim2 {
-      0% { opacity: 0; }
-      45.19% { opacity: 1; }
-      46.99% { opacity: 0; }
-      47.96% { opacity: 1; }
-      49.76% { opacity: 0; }
-      50.72% { opacity: 1; }
-      52.52% { opacity: 0; }
-      100% { opacity: 0; }
-    }
-    .sdot-3 { opacity: 0; animation: sdotAnim3 13s step-end infinite; }
-    @keyframes sdotAnim3 {
-      0% { opacity: 0; }
-      45.88% { opacity: 1; }
-      46.99% { opacity: 0; }
-      48.65% { opacity: 1; }
-      49.76% { opacity: 0; }
-      51.42% { opacity: 1; }
-      52.52% { opacity: 0; }
-      100% { opacity: 0; }
-    }
-
-    /* Streamed stdout lines */
-    .dl-0 {
-      opacity: 0;
-      animation: dl-0Anim 13s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-    }
-    @keyframes dl-0Anim {
-      0%, 16.00% { opacity: 0; transform: translateY(4px); }
-      17.80%, 100% { opacity: 1; transform: translateY(0px); }
-    }
-    .dl-1 {
-      opacity: 0;
-      animation: dl-1Anim 13s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-    }
-    @keyframes dl-1Anim {
-      0%, 18.10% { opacity: 0; transform: translateY(4px); }
-      19.90%, 100% { opacity: 1; transform: translateY(0px); }
-    }
-    .dl-2 {
-      opacity: 0;
-      animation: dl-2Anim 13s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-    }
-    @keyframes dl-2Anim {
-      0%, 20.20% { opacity: 0; transform: translateY(4px); }
-      22.00%, 100% { opacity: 1; transform: translateY(0px); }
-    }
-    .dl-3 {
-      opacity: 0;
-      animation: dl-3Anim 13s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-    }
-    @keyframes dl-3Anim {
-      0%, 22.30% { opacity: 0; transform: translateY(4px); }
-      24.10%, 100% { opacity: 1; transform: translateY(0px); }
-    }
-    .jl-0 {
-      opacity: 0;
-      animation: jl-0Anim 13s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-    }
-    @keyframes jl-0Anim {
-      0%, 53.20% { opacity: 0; transform: translateY(4px); }
-      54.80%, 100% { opacity: 1; transform: translateY(0px); }
-    }
-    .jl-1 {
-      opacity: 0;
-      animation: jl-1Anim 13s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-    }
-    @keyframes jl-1Anim {
-      0%, 54.70% { opacity: 0; transform: translateY(4px); }
-      56.30%, 100% { opacity: 1; transform: translateY(0px); }
-    }
-    .jl-2 {
-      opacity: 0;
-      animation: jl-2Anim 13s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-    }
-    @keyframes jl-2Anim {
-      0%, 56.20% { opacity: 0; transform: translateY(4px); }
-      57.80%, 100% { opacity: 1; transform: translateY(0px); }
-    }
-    .jl-3 {
-      opacity: 0;
-      animation: jl-3Anim 13s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-    }
-    @keyframes jl-3Anim {
-      0%, 57.70% { opacity: 0; transform: translateY(4px); }
-      59.30%, 100% { opacity: 1; transform: translateY(0px); }
-    }
-    .jl-4 {
-      opacity: 0;
-      animation: jl-4Anim 13s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-    }
-    @keyframes jl-4Anim {
-      0%, 59.20% { opacity: 0; transform: translateY(4px); }
-      60.80%, 100% { opacity: 1; transform: translateY(0px); }
-    }
-    .jl-5 {
-      opacity: 0;
-      animation: jl-5Anim 13s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-    }
-    @keyframes jl-5Anim {
-      0%, 60.70% { opacity: 0; transform: translateY(4px); }
-      62.30%, 100% { opacity: 1; transform: translateY(0px); }
-    }
-    .jl-6 {
-      opacity: 0;
-      animation: jl-6Anim 13s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-    }
-    @keyframes jl-6Anim {
-      0%, 62.20% { opacity: 0; transform: translateY(4px); }
-      63.80%, 100% { opacity: 1; transform: translateY(0px); }
-    }
-
-    /* Soft highlight pulse behind status ok row */
-    .ok-glow {
-      opacity: 0;
-      animation: okPulse 13s ease-out infinite;
-    }
-    @keyframes okPulse {
-      0%, 60.70% { opacity: 0; }
-      62.30% { opacity: 0.14; }
-      73.50%, 100% { opacity: 0; }
-    }
-
-    /* Final prompt and natural blinking block cursor */
-    .final-row {
-      opacity: 0;
-      animation: showFinal 13s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-    }
-    @keyframes showFinal {
-      0%, 65.50% { opacity: 0; transform: translateY(3px); }
-      67.30%, 100% { opacity: 1; transform: translateY(0px); }
-    }
-    .cur-idle {
-      animation: blinkCur 0.85s step-end infinite;
-    }
-    @keyframes blinkCur {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
-    }
-
-    /* Bottom timeline hairline sweep */
-    .exec-bar {
-      transform-box: fill-box;
-      transform-origin: center center;
-      animation: execCenter 13s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    }
-    @keyframes execCenter {
-      0% { transform: scaleX(0); opacity: 0.9; }
-      65.50% { transform: scaleX(1); opacity: 0.95; }
-      94.80% { transform: scaleX(1); opacity: 0.25; }
-      98.80%, 100% { transform: scaleX(0); opacity: 0; }
-    }
-
     /* Live indicator pulse */
     .live-dot {
       animation: livePulse 2s ease-in-out infinite;
@@ -381,8 +41,67 @@
       0%, 100% { opacity: 1; }
       50% { opacity: 0.35; }
     }
-
-
+    .k2{animation:k2 17s step-end infinite}@keyframes k2{0%{width:0}5.76%{width:8.73px}5.91%{width:17.46px}6.14%{width:26.19px}6.27%{width:34.92px}6.48%{width:43.65px}6.66%{width:52.38px}6.79%{width:61.11px}7.00%{width:69.84px}7.12%{width:78.57px}7.32%{width:87.30px}7.45%{width:96.03px}7.58%{width:104.76px}7.77%{width:113.49px}8.04%{width:122.22px}8.18%{width:130.95px}8.33%{width:139.68px}8.56%{width:148.41px}8.85%{width:157.14px}9.07%{width:165.87px}9.25%{width:174.60px}9.54%{width:183.33px}9.67%{width:192.06px}9.94%{width:200.79px}10.52%{width:209.52px}10.66%{width:218.25px}10.80%{width:226.98px}10.97%{width:235.71px}11.24%{width:244.44px}11.39%{width:253.17px}11.61%{width:261.90px}12.25%{width:270.63px}12.43%{width:279.36px}12.65%{width:288.09px}12.77%{width:296.82px}12.90%{width:305.55px}100%{width:305.55px}}
+    .c3{animation:c3 17s step-end infinite}@keyframes c3{0%{transform:translateX(0);opacity:1}5.76%{transform:translateX(8.73px);opacity:1}5.91%{transform:translateX(17.46px);opacity:1}6.14%{transform:translateX(26.19px);opacity:1}6.27%{transform:translateX(34.92px);opacity:1}6.48%{transform:translateX(43.65px);opacity:1}6.66%{transform:translateX(52.38px);opacity:1}6.79%{transform:translateX(61.11px);opacity:1}7.00%{transform:translateX(69.84px);opacity:1}7.12%{transform:translateX(78.57px);opacity:1}7.32%{transform:translateX(87.30px);opacity:1}7.45%{transform:translateX(96.03px);opacity:1}7.58%{transform:translateX(104.76px);opacity:1}7.77%{transform:translateX(113.49px);opacity:1}8.04%{transform:translateX(122.22px);opacity:1}8.18%{transform:translateX(130.95px);opacity:1}8.33%{transform:translateX(139.68px);opacity:1}8.56%{transform:translateX(148.41px);opacity:1}8.85%{transform:translateX(157.14px);opacity:1}9.07%{transform:translateX(165.87px);opacity:1}9.25%{transform:translateX(174.60px);opacity:1}9.54%{transform:translateX(183.33px);opacity:1}9.67%{transform:translateX(192.06px);opacity:1}9.94%{transform:translateX(200.79px);opacity:1}10.52%{transform:translateX(209.52px);opacity:1}10.66%{transform:translateX(218.25px);opacity:1}10.80%{transform:translateX(226.98px);opacity:1}10.97%{transform:translateX(235.71px);opacity:1}11.24%{transform:translateX(244.44px);opacity:1}11.39%{transform:translateX(253.17px);opacity:1}11.61%{transform:translateX(261.90px);opacity:1}12.25%{transform:translateX(270.63px);opacity:1}12.43%{transform:translateX(279.36px);opacity:1}12.65%{transform:translateX(288.09px);opacity:1}12.77%{transform:translateX(296.82px);opacity:1}12.90%{transform:translateX(305.55px);opacity:1}14.67%{transform:translateX(305.55px);opacity:0}100%{opacity:0}}
+    .f4{animation:f4 17s ease-out infinite}@keyframes f4{0%,14.55%{opacity:0}15.02%{opacity:.16}18.78%,100%{opacity:0}}
+    .s5{animation:s5 17s step-end infinite}@keyframes s5{0%{opacity:0}15.84%{opacity:1}16.28%{opacity:0}100%{opacity:0}}
+    .s6{animation:s6 17s step-end infinite}@keyframes s6{0%{opacity:0}16.28%{opacity:1}16.73%{opacity:0}100%{opacity:0}}
+    .s7{animation:s7 17s step-end infinite}@keyframes s7{0%{opacity:0}16.73%{opacity:1}17.17%{opacity:0}100%{opacity:0}}
+    .s8{animation:s8 17s step-end infinite}@keyframes s8{0%{opacity:0}17.17%{opacity:1}17.61%{opacity:0}100%{opacity:0}}
+    .s9{animation:s9 17s step-end infinite}@keyframes s9{0%{opacity:0}17.61%{opacity:1}18.05%{opacity:0}100%{opacity:0}}
+    .r10{animation:r10 17s step-end infinite}@keyframes r10{0%{width:0}16.28%{width:87.30px}16.73%{width:183.33px}17.17%{width:270.63px}17.61%{width:366.66px}18.05%{width:467.06px}100%{width:467.06px}}
+    .s11{animation:s11 17s step-end infinite}@keyframes s11{0%{opacity:0}17.02%{opacity:1}17.46%{opacity:0}100%{opacity:0}}
+    .s12{animation:s12 17s step-end infinite}@keyframes s12{0%{opacity:0}17.46%{opacity:1}17.90%{opacity:0}100%{opacity:0}}
+    .s13{animation:s13 17s step-end infinite}@keyframes s13{0%{opacity:0}17.90%{opacity:1}18.34%{opacity:0}100%{opacity:0}}
+    .s14{animation:s14 17s step-end infinite}@keyframes s14{0%{opacity:0}18.34%{opacity:1}18.78%{opacity:0}100%{opacity:0}}
+    .s15{animation:s15 17s step-end infinite}@keyframes s15{0%{opacity:0}18.78%{opacity:1}19.23%{opacity:0}100%{opacity:0}}
+    .r16{animation:r16 17s step-end infinite}@keyframes r16{0%{width:0}17.46%{width:87.30px}17.90%{width:183.33px}18.34%{width:270.63px}18.78%{width:366.66px}19.23%{width:467.06px}100%{width:467.06px}}
+    .h17{animation:h17 17s ease-out infinite}@keyframes h17{0%,19.37%{opacity:0}20.55%{opacity:.18}29.96%,100%{opacity:0}}
+    .p18{animation:p18 17s step-end infinite}@keyframes p18{0%{opacity:0}22.61%{opacity:1}100%{opacity:1}}
+    .k19{animation:k19 17s step-end infinite}@keyframes k19{0%{width:0}25.39%{width:8.73px}25.53%{width:17.46px}25.77%{width:26.19px}25.89%{width:34.92px}26.15%{width:43.65px}26.30%{width:52.38px}26.47%{width:61.11px}26.61%{width:69.84px}26.82%{width:78.57px}27.05%{width:87.30px}27.22%{width:96.03px}27.36%{width:104.76px}27.63%{width:113.49px}27.92%{width:122.22px}28.15%{width:130.95px}28.40%{width:139.68px}28.60%{width:148.41px}28.87%{width:157.14px}29.15%{width:165.87px}29.39%{width:174.60px}29.61%{width:183.33px}29.79%{width:192.06px}29.98%{width:200.79px}30.60%{width:209.52px}30.78%{width:218.25px}30.94%{width:226.98px}31.23%{width:235.71px}31.42%{width:244.44px}31.56%{width:253.17px}31.78%{width:261.90px}32.33%{width:270.63px}32.55%{width:279.36px}32.76%{width:288.09px}33.05%{width:296.82px}33.27%{width:305.55px}33.81%{width:314.28px}33.97%{width:323.01px}34.15%{width:331.74px}34.38%{width:340.47px}34.67%{width:349.20px}34.89%{width:357.93px}35.09%{width:366.66px}35.23%{width:375.39px}35.85%{width:384.12px}36.14%{width:392.85px}36.34%{width:401.58px}36.51%{width:410.31px}36.65%{width:419.04px}36.90%{width:427.77px}37.15%{width:436.50px}37.36%{width:445.23px}37.60%{width:453.96px}37.80%{width:462.69px}100%{width:462.69px}}
+    .c20{animation:c20 17s step-end infinite}@keyframes c20{0%{transform:translateX(0);opacity:0}22.61%{transform:translateX(0);opacity:1}25.39%{transform:translateX(8.73px);opacity:1}25.53%{transform:translateX(17.46px);opacity:1}25.77%{transform:translateX(26.19px);opacity:1}25.89%{transform:translateX(34.92px);opacity:1}26.15%{transform:translateX(43.65px);opacity:1}26.30%{transform:translateX(52.38px);opacity:1}26.47%{transform:translateX(61.11px);opacity:1}26.61%{transform:translateX(69.84px);opacity:1}26.82%{transform:translateX(78.57px);opacity:1}27.05%{transform:translateX(87.30px);opacity:1}27.22%{transform:translateX(96.03px);opacity:1}27.36%{transform:translateX(104.76px);opacity:1}27.63%{transform:translateX(113.49px);opacity:1}27.92%{transform:translateX(122.22px);opacity:1}28.15%{transform:translateX(130.95px);opacity:1}28.40%{transform:translateX(139.68px);opacity:1}28.60%{transform:translateX(148.41px);opacity:1}28.87%{transform:translateX(157.14px);opacity:1}29.15%{transform:translateX(165.87px);opacity:1}29.39%{transform:translateX(174.60px);opacity:1}29.61%{transform:translateX(183.33px);opacity:1}29.79%{transform:translateX(192.06px);opacity:1}29.98%{transform:translateX(200.79px);opacity:1}30.60%{transform:translateX(209.52px);opacity:1}30.78%{transform:translateX(218.25px);opacity:1}30.94%{transform:translateX(226.98px);opacity:1}31.23%{transform:translateX(235.71px);opacity:1}31.42%{transform:translateX(244.44px);opacity:1}31.56%{transform:translateX(253.17px);opacity:1}31.78%{transform:translateX(261.90px);opacity:1}32.33%{transform:translateX(270.63px);opacity:1}32.55%{transform:translateX(279.36px);opacity:1}32.76%{transform:translateX(288.09px);opacity:1}33.05%{transform:translateX(296.82px);opacity:1}33.27%{transform:translateX(305.55px);opacity:1}33.81%{transform:translateX(314.28px);opacity:1}33.97%{transform:translateX(323.01px);opacity:1}34.15%{transform:translateX(331.74px);opacity:1}34.38%{transform:translateX(340.47px);opacity:1}34.67%{transform:translateX(349.20px);opacity:1}34.89%{transform:translateX(357.93px);opacity:1}35.09%{transform:translateX(366.66px);opacity:1}35.23%{transform:translateX(375.39px);opacity:1}35.85%{transform:translateX(384.12px);opacity:1}36.14%{transform:translateX(392.85px);opacity:1}36.34%{transform:translateX(401.58px);opacity:1}36.51%{transform:translateX(410.31px);opacity:1}36.65%{transform:translateX(419.04px);opacity:1}36.90%{transform:translateX(427.77px);opacity:1}37.15%{transform:translateX(436.50px);opacity:1}37.36%{transform:translateX(445.23px);opacity:1}37.60%{transform:translateX(453.96px);opacity:1}37.80%{transform:translateX(462.69px);opacity:1}39.57%{transform:translateX(462.69px);opacity:0}100%{opacity:0}}
+    .f21{animation:f21 17s ease-out infinite}@keyframes f21{0%,39.45%{opacity:0}39.92%{opacity:.16}43.69%,100%{opacity:0}}
+    .s22{animation:s22 17s step-end infinite}@keyframes s22{0%{opacity:0}40.74%{opacity:1}41.19%{opacity:0}100%{opacity:0}}
+    .s23{animation:s23 17s step-end infinite}@keyframes s23{0%{opacity:0}41.19%{opacity:1}41.63%{opacity:0}100%{opacity:0}}
+    .s24{animation:s24 17s step-end infinite}@keyframes s24{0%{opacity:0}41.63%{opacity:1}42.07%{opacity:0}100%{opacity:0}}
+    .s25{animation:s25 17s step-end infinite}@keyframes s25{0%{opacity:0}42.07%{opacity:1}42.51%{opacity:0}100%{opacity:0}}
+    .s26{animation:s26 17s step-end infinite}@keyframes s26{0%{opacity:0}42.51%{opacity:1}42.95%{opacity:0}100%{opacity:0}}
+    .r27{animation:r27 17s step-end infinite}@keyframes r27{0%{width:0}41.19%{width:87.30px}41.63%{width:174.60px}42.07%{width:261.90px}42.51%{width:349.20px}42.95%{width:449.60px}100%{width:449.60px}}
+    .p28{animation:p28 17s step-end infinite}@keyframes p28{0%{opacity:0}46.33%{opacity:1}100%{opacity:1}}
+    .k29{animation:k29 17s step-end infinite}@keyframes k29{0%{width:0}49.10%{width:8.73px}49.39%{width:17.46px}49.62%{width:26.19px}49.83%{width:34.92px}50.11%{width:43.65px}50.31%{width:52.38px}50.58%{width:61.11px}50.84%{width:69.84px}51.00%{width:78.57px}51.16%{width:87.30px}51.33%{width:96.03px}51.49%{width:104.76px}51.71%{width:113.49px}51.87%{width:122.22px}52.07%{width:130.95px}52.21%{width:139.68px}52.49%{width:148.41px}52.67%{width:157.14px}52.86%{width:165.87px}53.08%{width:174.60px}53.36%{width:183.33px}53.55%{width:192.06px}53.83%{width:200.79px}54.04%{width:209.52px}54.25%{width:218.25px}54.87%{width:226.98px}54.99%{width:235.71px}55.19%{width:244.44px}55.34%{width:253.17px}55.46%{width:261.90px}55.72%{width:270.63px}55.86%{width:279.36px}56.48%{width:288.09px}56.72%{width:296.82px}57.35%{width:305.55px}57.53%{width:314.28px}57.73%{width:323.01px}57.95%{width:331.74px}58.21%{width:340.47px}58.34%{width:349.20px}58.56%{width:357.93px}58.72%{width:366.66px}59.30%{width:375.39px}59.55%{width:384.12px}59.76%{width:392.85px}60.39%{width:401.58px}60.64%{width:410.31px}60.92%{width:419.04px}61.11%{width:427.77px}61.34%{width:436.50px}61.55%{width:445.23px}61.76%{width:453.96px}62.00%{width:462.69px}62.19%{width:471.42px}62.40%{width:480.15px}100%{width:480.15px}}
+    .c30{animation:c30 17s step-end infinite}@keyframes c30{0%{transform:translateX(0);opacity:0}46.33%{transform:translateX(0);opacity:1}49.10%{transform:translateX(8.73px);opacity:1}49.39%{transform:translateX(17.46px);opacity:1}49.62%{transform:translateX(26.19px);opacity:1}49.83%{transform:translateX(34.92px);opacity:1}50.11%{transform:translateX(43.65px);opacity:1}50.31%{transform:translateX(52.38px);opacity:1}50.58%{transform:translateX(61.11px);opacity:1}50.84%{transform:translateX(69.84px);opacity:1}51.00%{transform:translateX(78.57px);opacity:1}51.16%{transform:translateX(87.30px);opacity:1}51.33%{transform:translateX(96.03px);opacity:1}51.49%{transform:translateX(104.76px);opacity:1}51.71%{transform:translateX(113.49px);opacity:1}51.87%{transform:translateX(122.22px);opacity:1}52.07%{transform:translateX(130.95px);opacity:1}52.21%{transform:translateX(139.68px);opacity:1}52.49%{transform:translateX(148.41px);opacity:1}52.67%{transform:translateX(157.14px);opacity:1}52.86%{transform:translateX(165.87px);opacity:1}53.08%{transform:translateX(174.60px);opacity:1}53.36%{transform:translateX(183.33px);opacity:1}53.55%{transform:translateX(192.06px);opacity:1}53.83%{transform:translateX(200.79px);opacity:1}54.04%{transform:translateX(209.52px);opacity:1}54.25%{transform:translateX(218.25px);opacity:1}54.87%{transform:translateX(226.98px);opacity:1}54.99%{transform:translateX(235.71px);opacity:1}55.19%{transform:translateX(244.44px);opacity:1}55.34%{transform:translateX(253.17px);opacity:1}55.46%{transform:translateX(261.90px);opacity:1}55.72%{transform:translateX(270.63px);opacity:1}55.86%{transform:translateX(279.36px);opacity:1}56.48%{transform:translateX(288.09px);opacity:1}56.72%{transform:translateX(296.82px);opacity:1}57.35%{transform:translateX(305.55px);opacity:1}57.53%{transform:translateX(314.28px);opacity:1}57.73%{transform:translateX(323.01px);opacity:1}57.95%{transform:translateX(331.74px);opacity:1}58.21%{transform:translateX(340.47px);opacity:1}58.34%{transform:translateX(349.20px);opacity:1}58.56%{transform:translateX(357.93px);opacity:1}58.72%{transform:translateX(366.66px);opacity:1}59.30%{transform:translateX(375.39px);opacity:1}59.55%{transform:translateX(384.12px);opacity:1}59.76%{transform:translateX(392.85px);opacity:1}60.39%{transform:translateX(401.58px);opacity:1}60.64%{transform:translateX(410.31px);opacity:1}60.92%{transform:translateX(419.04px);opacity:1}61.11%{transform:translateX(427.77px);opacity:1}61.34%{transform:translateX(436.50px);opacity:1}61.55%{transform:translateX(445.23px);opacity:1}61.76%{transform:translateX(453.96px);opacity:1}62.00%{transform:translateX(462.69px);opacity:1}62.19%{transform:translateX(471.42px);opacity:1}62.40%{transform:translateX(480.15px);opacity:1}64.17%{transform:translateX(480.15px);opacity:0}100%{opacity:0}}
+    .f31{animation:f31 17s ease-out infinite}@keyframes f31{0%,64.05%{opacity:0}64.52%{opacity:.16}68.29%,100%{opacity:0}}
+    .s32{animation:s32 17s step-end infinite}@keyframes s32{0%{opacity:0}65.35%{opacity:1}65.79%{opacity:0}100%{opacity:0}}
+    .s33{animation:s33 17s step-end infinite}@keyframes s33{0%{opacity:0}65.79%{opacity:1}66.23%{opacity:0}100%{opacity:0}}
+    .s34{animation:s34 17s step-end infinite}@keyframes s34{0%{opacity:0}66.23%{opacity:1}66.67%{opacity:0}100%{opacity:0}}
+    .s35{animation:s35 17s step-end infinite}@keyframes s35{0%{opacity:0}66.67%{opacity:1}67.11%{opacity:0}100%{opacity:0}}
+    .s36{animation:s36 17s step-end infinite}@keyframes s36{0%{opacity:0}67.11%{opacity:1}67.55%{opacity:0}100%{opacity:0}}
+    .r37{animation:r37 17s step-end infinite}@keyframes r37{0%{width:0}65.79%{width:0.00px}66.23%{width:0.00px}66.67%{width:0.00px}67.11%{width:0.00px}67.55%{width:13.10px}100%{width:13.10px}}
+    .s38{animation:s38 17s step-end infinite}@keyframes s38{0%{opacity:0}66.52%{opacity:1}66.96%{opacity:0}100%{opacity:0}}
+    .s39{animation:s39 17s step-end infinite}@keyframes s39{0%{opacity:0}66.96%{opacity:1}67.40%{opacity:0}100%{opacity:0}}
+    .s40{animation:s40 17s step-end infinite}@keyframes s40{0%{opacity:0}67.40%{opacity:1}67.85%{opacity:0}100%{opacity:0}}
+    .s41{animation:s41 17s step-end infinite}@keyframes s41{0%{opacity:0}67.85%{opacity:1}68.29%{opacity:0}100%{opacity:0}}
+    .s42{animation:s42 17s step-end infinite}@keyframes s42{0%{opacity:0}68.29%{opacity:1}68.73%{opacity:0}100%{opacity:0}}
+    .r43{animation:r43 17s step-end infinite}@keyframes r43{0%{width:0}66.96%{width:61.11px}67.40%{width:122.22px}67.85%{width:183.33px}68.29%{width:244.44px}68.73%{width:318.65px}100%{width:318.65px}}
+    .s44{animation:s44 17s step-end infinite}@keyframes s44{0%{opacity:0}67.70%{opacity:1}68.14%{opacity:0}100%{opacity:0}}
+    .s45{animation:s45 17s step-end infinite}@keyframes s45{0%{opacity:0}68.14%{opacity:1}68.58%{opacity:0}100%{opacity:0}}
+    .s46{animation:s46 17s step-end infinite}@keyframes s46{0%{opacity:0}68.58%{opacity:1}69.02%{opacity:0}100%{opacity:0}}
+    .s47{animation:s47 17s step-end infinite}@keyframes s47{0%{opacity:0}69.02%{opacity:1}69.46%{opacity:0}100%{opacity:0}}
+    .s48{animation:s48 17s step-end infinite}@keyframes s48{0%{opacity:0}69.46%{opacity:1}69.90%{opacity:0}100%{opacity:0}}
+    .r49{animation:r49 17s step-end infinite}@keyframes r49{0%{width:0}68.14%{width:113.49px}68.58%{width:226.98px}69.02%{width:340.47px}69.46%{width:453.96px}69.90%{width:571.82px}100%{width:571.82px}}
+    .s50{animation:s50 17s step-end infinite}@keyframes s50{0%{opacity:0}68.88%{opacity:1}69.32%{opacity:0}100%{opacity:0}}
+    .s51{animation:s51 17s step-end infinite}@keyframes s51{0%{opacity:0}69.32%{opacity:1}69.76%{opacity:0}100%{opacity:0}}
+    .s52{animation:s52 17s step-end infinite}@keyframes s52{0%{opacity:0}69.76%{opacity:1}70.20%{opacity:0}100%{opacity:0}}
+    .s53{animation:s53 17s step-end infinite}@keyframes s53{0%{opacity:0}70.20%{opacity:1}70.64%{opacity:0}100%{opacity:0}}
+    .s54{animation:s54 17s step-end infinite}@keyframes s54{0%{opacity:0}70.64%{opacity:1}71.08%{opacity:0}100%{opacity:0}}
+    .r55{animation:r55 17s step-end infinite}@keyframes r55{0%{width:0}69.32%{width:26.19px}69.76%{width:61.11px}70.20%{width:96.03px}70.64%{width:130.95px}71.08%{width:170.24px}100%{width:170.24px}}
+    .s56{animation:s56 17s step-end infinite}@keyframes s56{0%{opacity:0}70.05%{opacity:1}70.49%{opacity:0}100%{opacity:0}}
+    .s57{animation:s57 17s step-end infinite}@keyframes s57{0%{opacity:0}70.49%{opacity:1}70.93%{opacity:0}100%{opacity:0}}
+    .s58{animation:s58 17s step-end infinite}@keyframes s58{0%{opacity:0}70.93%{opacity:1}71.38%{opacity:0}100%{opacity:0}}
+    .s59{animation:s59 17s step-end infinite}@keyframes s59{0%{opacity:0}71.38%{opacity:1}71.82%{opacity:0}100%{opacity:0}}
+    .s60{animation:s60 17s step-end infinite}@keyframes s60{0%{opacity:0}71.82%{opacity:1}72.26%{opacity:0}100%{opacity:0}}
+    .r61{animation:r61 17s step-end infinite}@keyframes r61{0%{width:0}70.49%{width:0.00px}70.93%{width:0.00px}71.38%{width:0.00px}71.82%{width:0.00px}72.26%{width:13.10px}100%{width:13.10px}}
+    .e62{animation:e62 17s step-end infinite}@keyframes e62{0%{opacity:0}75.64%{opacity:1}100%{opacity:1}}
   </style>
   <defs>
     <linearGradient id="tsl-d-bg" x1="0" y1="0" x2="0" y2="1">
@@ -417,12 +136,17 @@
     <clipPath id="tsl-d-winClip">
       <rect x="12" y="12" width="896" height="421" rx="10" />
     </clipPath>
-    <clipPath id="tsl-d-clipC1">
-      <rect class="c1-clip" x="159.21" y="63" width="251" height="26" />
-    </clipPath>
-    <clipPath id="tsl-d-clipC2">
-      <rect class="c2-clip" x="159.21" y="193.5" width="303" height="26" />
-    </clipPath>
+    <clipPath id="tsl-d-k2"><rect class="k2" x="212.60" y="63" width="305.55" height="24"/></clipPath>
+    <clipPath id="tsl-d-r10"><rect class="r10" x="37.00" y="87" width="467.06" height="24"/></clipPath>
+    <clipPath id="tsl-d-r16"><rect class="r16" x="37.00" y="111" width="467.06" height="24"/></clipPath>
+    <clipPath id="tsl-d-k19"><rect class="k19" x="212.60" y="152" width="462.69" height="24"/></clipPath>
+    <clipPath id="tsl-d-r27"><rect class="r27" x="37.00" y="176" width="449.60" height="24"/></clipPath>
+    <clipPath id="tsl-d-k29"><rect class="k29" x="212.60" y="217" width="480.15" height="24"/></clipPath>
+    <clipPath id="tsl-d-r37"><rect class="r37" x="37.00" y="241" width="13.10" height="24"/></clipPath>
+    <clipPath id="tsl-d-r43"><rect class="r43" x="71.92" y="265" width="318.65" height="24"/></clipPath>
+    <clipPath id="tsl-d-r49"><rect class="r49" x="71.92" y="289" width="571.82" height="24"/></clipPath>
+    <clipPath id="tsl-d-r55"><rect class="r55" x="71.92" y="313" width="170.24" height="24"/></clipPath>
+    <clipPath id="tsl-d-r61"><rect class="r61" x="37.00" y="337" width="13.10" height="24"/></clipPath>
   </defs>
 
   <!-- Soft physical window elevation shadow -->
@@ -444,146 +168,65 @@
     <circle cx="32" cy="31" r="4.8" fill="#FF5F56" opacity="0.9" />
     <circle cx="48" cy="31" r="4.8" fill="#FFBD2E" opacity="0.9" />
     <circle cx="64" cy="31" r="4.8" fill="#27C93F" opacity="0.9" />
-    <text class="win-title" x="460" y="35" text-anchor="middle" fill="#8B949E">root@linux: ~/technical-script-library</text>
+    <text class="win-title" x="460" y="35" text-anchor="middle" fill="#8B949E">root@linux: ~/technical-script-library/scripts</text>
     <circle class="live-dot" cx="840" cy="31" r="3" fill="#3FB950" />
     <text class="win-tag" x="882" y="35" text-anchor="end" fill="#6E7681">bash</text>
 
     <!-- Terminal session -->
     <g class="scene">
-      <!-- Command 1: Dry-run -->
-      <rect class="flash-c1" x="22" y="64" width="876" height="22" rx="4" fill="#3FB950" />
-      <g class="c1-row">
-        <text x="38" y="80" fill="#FF7B72" font-weight="600">root@linux</text>
-        <text x="125.29" y="80" fill="#6E7681" font-weight="600">:</text>
-        <text x="134.02" y="80" fill="#58A6FF" font-weight="600">~</text>
-        <text x="142.75" y="80" fill="#FF7B72" font-weight="600">#</text>
-        <g clip-path="url(#tsl-d-clipC1)">
-          <text x="160.21" y="80" fill="#F0F6FC" font-weight="500">./system-health.sh</text>
-          <text x="326.06" y="80" fill="#79C0FF">--dry-run</text>
-        </g>
-        <g class="c1-cur-pos">
-          <rect class="c1-cur" x="160.21" y="67" width="8" height="16.5" rx="1.2" fill="#3FB950" />
-        </g>
-      </g>
-
-      <!-- Dry-run authentic probes -->
-      <g class="dl-0">
-        <text x="38" y="106.5" fill="#D29922" font-weight="600">Dry-Run:</text>
-        <text x="116.56" y="106.5" fill="#E6EDF3">No system changes performed.</text>
-      </g>
-      <g class="dl-1">
-        <text x="55.46" y="129" fill="#3FB950" font-weight="600">ok</text>
-        <text x="99.1" y="129" fill="#8B949E">os</text>
-        <text x="168.94" y="129" fill="#E6EDF3">Linux 6.8.0 · x86_64 GNU/Linux</text>
-      </g>
-      <g class="dl-2">
-        <text x="55.46" y="151.5" fill="#3FB950" font-weight="600">ok</text>
-        <text x="99.1" y="151.5" fill="#8B949E">disk</text>
-        <text x="168.94" y="151.5" fill="#3FB950" font-weight="500">953G free</text>
-        <text x="256.22" y="151.5" fill="#8B949E">/ 1.0T</text>
-        <rect x="334.79" y="142" width="108" height="8" rx="4" fill="#21262D" />
-        <rect class="disk-fill" x="334.79" y="142" width="104" height="8" rx="4" fill="#3FB950" />
-        <text x="452.79" y="151.5" fill="#8B949E">96% free</text>
-      </g>
-      <g class="dl-3">
-        <text x="55.46" y="174" fill="#3FB950" font-weight="600">ok</text>
-        <text x="99.1" y="174" fill="#8B949E">mem</text>
-        <text x="168.94" y="174" fill="#E6EDF3">24.6G avail / 32.0G total</text>
-        <text x="882" y="174" text-anchor="end" fill="#5A636E">0 writes · exit 0</text>
-      </g>
-
-      <!-- Command 2: Unix pipe into jq -->
-      <g class="c2-row">
-        <text x="38" y="210.5" fill="#FF7B72" font-weight="600">root@linux</text>
-        <text x="125.29" y="210.5" fill="#6E7681" font-weight="600">:</text>
-        <text x="134.02" y="210.5" fill="#58A6FF" font-weight="600">~</text>
-        <text x="142.75" y="210.5" fill="#FF7B72" font-weight="600">#</text>
-        <g clip-path="url(#tsl-d-clipC2)">
-          <text x="160.21" y="210.5" fill="#F0F6FC" font-weight="500">./system-health.sh</text>
-          <text x="326.06" y="210.5" fill="#79C0FF">--json</text>
-          <text x="387.16" y="210.5" fill="#FF7B72" font-weight="600">|</text>
-          <text x="404.62" y="210.5" fill="#F0F6FC" font-weight="500">jq</text>
-          <text x="430.81" y="210.5" fill="#A5D6FF">'.'</text>
-        </g>
-        <g class="c2-cur-pos">
-          <rect class="c2-cur" x="160.21" y="197.5" width="8" height="16.5" rx="1.2" fill="#3FB950" />
-        </g>
-      </g>
-
-      <!-- Live Braille spinner -->
-      <g class="spin-group">
-        <text class="sp-0" x="38" y="237" fill="#3FB950">⠋</text>
-        <text class="sp-1" x="38" y="237" fill="#3FB950">⠙</text>
-        <text class="sp-2" x="38" y="237" fill="#3FB950">⠹</text>
-        <text class="sp-3" x="38" y="237" fill="#3FB950">⠸</text>
-        <text class="sp-4" x="38" y="237" fill="#3FB950">⠼</text>
-        <text class="sp-5" x="38" y="237" fill="#3FB950">⠴</text>
-        <text class="sp-6" x="38" y="237" fill="#3FB950">⠦</text>
-        <text class="sp-7" x="38" y="237" fill="#3FB950">⠧</text>
-        <text class="sp-8" x="38" y="237" fill="#3FB950">⠇</text>
-        <text class="sp-9" x="38" y="237" fill="#3FB950">⠏</text>
-        <text x="55.46" y="237" fill="#8B949E">collecting host snapshot</text>
-        <text class="sdot-1" x="264.95" y="237" fill="#3FB950">.</text>
-        <text class="sdot-2" x="273.68" y="237" fill="#3FB950">.</text>
-        <text class="sdot-3" x="282.41" y="237" fill="#3FB950">.</text>
-      </g>
-
-      <!-- Subtle green highlight pulse on status ok row -->
-      <rect class="ok-glow" x="22" y="334.5" width="876" height="21" rx="4" fill="#3FB950" />
-
-      <!-- Column-aligned valid JSON output -->
-      <g class="jl-0">
-        <line x1="41.93" y1="244" x2="41.93" y2="353.5" stroke="#21262D" stroke-width="1" />
-        <text x="38" y="237" fill="#8B949E">{</text>
-      </g>
-      <g class="jl-1">
-
-        <text x="55.46" y="259.5" fill="#79C0FF">&quot;timestamp&quot;</text>
-        <text x="151.48" y="259.5" fill="#8B949E">:</text>
-        <text x="168.94" y="259.5" fill="#A5D6FF">&quot;2026-12-25T14:31:52Z&quot;</text>
-        <text x="360.97" y="259.5" fill="#8B949E">,</text>
-      </g>
-      <g class="jl-2">
-
-        <text x="55.46" y="282" fill="#79C0FF">&quot;os&quot;</text>
-        <text x="90.37" y="282" fill="#8B949E">:</text>
-        <text x="107.83" y="282" fill="#A5D6FF">&quot;Linux x86_64 GNU/Linux&quot;</text>
-        <text x="317.33" y="282" fill="#8B949E">,</text>
-      </g>
-      <g class="jl-3">
-
-        <text x="55.46" y="304.5" fill="#79C0FF">&quot;root_free&quot;</text>
-        <text x="151.48" y="304.5" fill="#8B949E">:</text>
-        <text x="168.94" y="304.5" fill="#A5D6FF">&quot;953G&quot;</text>
-        <text x="221.31" y="304.5" fill="#8B949E">,</text>
-      </g>
-      <g class="jl-4">
-
-        <text x="55.46" y="327" fill="#79C0FF">&quot;mem_avail&quot;</text>
-        <text x="151.48" y="327" fill="#8B949E">:</text>
-        <text x="168.94" y="327" fill="#A5D6FF">&quot;24.6G&quot;</text>
-        <text x="230.04" y="327" fill="#8B949E">,</text>
-      </g>
-      <g class="jl-5">
-
-        <text x="55.46" y="349.5" fill="#79C0FF">&quot;status&quot;</text>
-        <text x="125.29" y="349.5" fill="#8B949E">:</text>
-        <text x="142.75" y="349.5" fill="#3FB950" font-weight="600">&quot;ok&quot;</text>
-      </g>
-      <g class="jl-6">
-
-        <text x="38" y="372" fill="#8B949E">}</text>
-      </g>
-
-      <!-- Live ready root prompt -->
-      <g class="final-row">
-        <text x="38" y="408.5" fill="#FF7B72" font-weight="600">root@linux</text>
-        <text x="125.29" y="408.5" fill="#6E7681" font-weight="600">:</text>
-        <text x="134.02" y="408.5" fill="#58A6FF" font-weight="600">~</text>
-        <text x="142.75" y="408.5" fill="#FF7B72" font-weight="600">#</text>
-        <rect class="cur-idle" x="160.21" y="395.5" width="8" height="16.5" rx="1.2" fill="#3FB950" />
-        <text x="882" y="408.5" text-anchor="end" fill="#5A636E">exit 0 · 14ms</text>
-      </g>
+      <rect class="f4" x="22" y="64" width="876" height="22" rx="4" fill="#3FB950" opacity="0"/><g class="p1"><text x="38.00" y="80" textLength="87.30" fill="#FF7B72" font-weight="600">root@linux</text><text x="125.30" y="80" textLength="8.73" fill="#8B949E" font-weight="600">:</text><text x="134.03" y="80" textLength="61.11" fill="#58A6FF" font-weight="600">scripts</text><text x="195.14" y="80" textLength="8.73" fill="#FF7B72" font-weight="600">#</text><g clip-path="url(#tsl-d-k2)"><text x="212.60" y="80" textLength="200.79" fill="#F0F6FC">./network/open-ports.sh</text><text x="422.12" y="80" textLength="52.38" fill="#79C0FF">--port</text><text x="483.23" y="80" textLength="34.92" fill="#A5D6FF">8080</text></g><rect class="c3" x="212.60" y="67" width="8" height="16.5" rx="1.2" fill="#3FB950" opacity="0"/></g>
+      <g class="s5" opacity="0"><text x="38.00" y="104" textLength="34.92" fill="#3FB950">$xf;</text><text x="107.84" y="104" textLength="61.11" fill="#3FB950">+::=*%#</text><rect x="221.33" y="91" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s6" opacity="0"><text x="125.30" y="104" textLength="43.65" fill="#3FB950">%&lt;*7x</text><rect x="308.63" y="91" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s7" opacity="0"><text x="361.01" y="104" textLength="26.19" fill="#3FB950">+:*</text><rect x="404.66" y="91" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s8" opacity="0"><text x="361.01" y="104" textLength="26.19" fill="#3FB950">&lt;&gt;7</text><text x="439.58" y="104" textLength="61.11" fill="#3FB950">;#+/x;1</text><rect x="500.69" y="91" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s9" opacity="0"><text x="439.58" y="104" textLength="61.11" fill="#3FB950">&lt;f++=x:</text><rect x="500.69" y="91" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g clip-path="url(#tsl-d-r10)"><text x="38.00" y="104" textLength="34.92" fill="#8B949E" font-weight="600">PORT</text><text x="107.84" y="104" textLength="61.11" fill="#8B949E" font-weight="600">ADDRESS</text><text x="361.01" y="104" textLength="26.19" fill="#8B949E" font-weight="600">PID</text><text x="439.58" y="104" textLength="61.11" fill="#8B949E" font-weight="600">PROCESS</text></g>
+      <g class="s11" opacity="0"><text x="38.00" y="128" textLength="34.92" fill="#3FB950">&lt;&lt;&amp;x</text><text x="107.84" y="128" textLength="78.57" fill="#3FB950">&lt;1*:*?=0:</text><rect x="221.33" y="115" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s12" opacity="0"><text x="125.30" y="128" textLength="61.11" fill="#3FB950">=#&gt;x1$*</text><rect x="308.63" y="115" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s13" opacity="0"><text x="361.01" y="128" textLength="26.19" fill="#3FB950">/%?</text><rect x="404.66" y="115" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s14" opacity="0"><text x="361.01" y="128" textLength="26.19" fill="#3FB950">?x&lt;</text><text x="439.58" y="128" textLength="61.11" fill="#3FB950">#:?f&amp;/;</text><rect x="500.69" y="115" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s15" opacity="0"><text x="439.58" y="128" textLength="61.11" fill="#3FB950">f&amp;;=?%/</text><rect x="500.69" y="115" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <rect class="h17" x="22" y="112" width="876" height="22" rx="4" fill="#3FB950" opacity="0"/>
+      <g clip-path="url(#tsl-d-r16)"><text x="38.00" y="128" textLength="34.92" fill="#3FB950" font-weight="600">8080</text><text x="107.84" y="128" textLength="78.57" fill="#E6EDF3">127.0.0.1</text><text x="361.01" y="128" textLength="26.19" fill="#E6EDF3">428</text><text x="439.58" y="128" textLength="61.11" fill="#E6EDF3">python3</text></g>
+      <rect class="f21" x="22" y="153" width="876" height="22" rx="4" fill="#3FB950" opacity="0"/><g class="p18"><text x="38.00" y="169" textLength="87.30" fill="#FF7B72" font-weight="600">root@linux</text><text x="125.30" y="169" textLength="8.73" fill="#8B949E" font-weight="600">:</text><text x="134.03" y="169" textLength="61.11" fill="#58A6FF" font-weight="600">scripts</text><text x="195.14" y="169" textLength="8.73" fill="#FF7B72" font-weight="600">#</text><g clip-path="url(#tsl-d-k19)"><text x="212.60" y="169" textLength="200.79" fill="#F0F6FC">./network/open-ports.sh</text><text x="422.12" y="169" textLength="52.38" fill="#79C0FF">--port</text><text x="483.23" y="169" textLength="34.92" fill="#A5D6FF">8080</text><text x="526.88" y="169" textLength="61.11" fill="#79C0FF">--close</text><text x="596.72" y="169" textLength="78.57" fill="#79C0FF">--dry-run</text></g><rect class="c20" x="212.60" y="156" width="8" height="16.5" rx="1.2" fill="#3FB950" opacity="0"/></g>
+      <g class="s22" opacity="0"><text x="38.00" y="193" textLength="69.84" fill="#3FB950">$7=/f07*</text><text x="116.57" y="193" textLength="43.65" fill="#3FB950">&lt;&amp;7=#</text><text x="168.95" y="193" textLength="34.92" fill="#3FB950">=%ff</text><rect x="212.60" y="180" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s23" opacity="0"><text x="125.30" y="193" textLength="34.92" fill="#3FB950">7+%$</text><text x="168.95" y="193" textLength="34.92" fill="#3FB950">%?%$</text><text x="212.60" y="193" textLength="61.11" fill="#3FB950">7x=00&amp;x</text><text x="282.44" y="193" textLength="17.46" fill="#3FB950">&amp;$</text><rect x="299.90" y="180" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s24" opacity="0"><text x="212.60" y="193" textLength="61.11" fill="#3FB950">=:==&lt;%&gt;</text><text x="282.44" y="193" textLength="34.92" fill="#3FB950">%x$+</text><text x="326.09" y="193" textLength="34.92" fill="#3FB950">$x0x</text><text x="369.74" y="193" textLength="17.46" fill="#3FB950">=&lt;</text><rect x="387.20" y="180" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s25" opacity="0"><text x="299.90" y="193" textLength="17.46" fill="#3FB950">&gt;?</text><text x="326.09" y="193" textLength="34.92" fill="#3FB950">$x#;</text><text x="369.74" y="193" textLength="17.46" fill="#3FB950">+&lt;</text><text x="395.93" y="193" textLength="34.92" fill="#3FB950">?:?&lt;</text><text x="439.58" y="193" textLength="43.65" fill="#3FB950">##/0/</text><rect x="483.23" y="180" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s26" opacity="0"><text x="395.93" y="193" textLength="34.92" fill="#3FB950">:/x=</text><text x="439.58" y="193" textLength="43.65" fill="#3FB950">/ff/0</text><rect x="483.23" y="180" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g clip-path="url(#tsl-d-r27)"><text x="38.00" y="193" textLength="69.84" fill="#D29922" font-weight="600">Dry-Run:</text><text x="116.57" y="193" textLength="43.65" fill="#E6EDF3">would</text><text x="168.95" y="193" textLength="34.92" fill="#E6EDF3">stop</text><text x="212.60" y="193" textLength="61.11" fill="#E6EDF3">python3</text><text x="282.44" y="193" textLength="34.92" fill="#E6EDF3">(PID</text><text x="326.09" y="193" textLength="34.92" fill="#E6EDF3">428)</text><text x="369.74" y="193" textLength="17.46" fill="#E6EDF3">on</text><text x="395.93" y="193" textLength="34.92" fill="#E6EDF3">port</text><text x="439.58" y="193" textLength="43.65" fill="#E6EDF3">8080.</text></g>
+      <rect class="f31" x="22" y="218" width="876" height="22" rx="4" fill="#3FB950" opacity="0"/><g class="p28"><text x="38.00" y="234" textLength="87.30" fill="#FF7B72" font-weight="600">root@linux</text><text x="125.30" y="234" textLength="8.73" fill="#8B949E" font-weight="600">:</text><text x="134.03" y="234" textLength="61.11" fill="#58A6FF" font-weight="600">scripts</text><text x="195.14" y="234" textLength="8.73" fill="#FF7B72" font-weight="600">#</text><g clip-path="url(#tsl-d-k29)"><text x="212.60" y="234" textLength="218.25" fill="#F0F6FC">./system/system-health.sh</text><text x="439.58" y="234" textLength="52.38" fill="#79C0FF">--json</text><text x="500.69" y="234" textLength="8.73" fill="#FF7B72" font-weight="600">|</text><text x="518.15" y="234" textLength="61.11" fill="#F0F6FC">python3</text><text x="587.99" y="234" textLength="17.46" fill="#79C0FF">-m</text><text x="614.18" y="234" textLength="78.57" fill="#F0F6FC">json.tool</text></g><rect class="c30" x="212.60" y="221" width="8" height="16.5" rx="1.2" fill="#3FB950" opacity="0"/></g>
+      <g class="s32" opacity="0"><rect x="38.00" y="245" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s33" opacity="0"><rect x="38.00" y="245" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s34" opacity="0"><rect x="38.00" y="245" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s35" opacity="0"><text x="38.00" y="258" textLength="8.73" fill="#3FB950">x</text><rect x="46.73" y="245" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s36" opacity="0"><text x="38.00" y="258" textLength="8.73" fill="#3FB950">7</text><rect x="46.73" y="245" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g clip-path="url(#tsl-d-r37)"><text x="38.00" y="258" textLength="8.73" fill="#8B949E">{</text></g>
+      <g class="s38" opacity="0"><text x="72.92" y="282" textLength="104.76" fill="#3FB950">%7&amp;f$:/;&gt;?:+</text><text x="186.41" y="282" textLength="8.73" fill="#3FB950">&lt;</text><rect x="195.14" y="269" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s39" opacity="0"><text x="134.03" y="282" textLength="43.65" fill="#3FB950">%;&lt;$*</text><text x="186.41" y="282" textLength="69.84" fill="#3FB950">&gt;/=/&amp;/:%</text><rect x="256.25" y="269" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s40" opacity="0"><text x="195.14" y="282" textLength="122.22" fill="#3FB950">&gt;?x#%#;7?+;$=+</text><rect x="317.36" y="269" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s41" opacity="0"><text x="256.25" y="282" textLength="130.95" fill="#3FB950">&lt;=0+f::0?+7*7&lt;&gt;</text><rect x="387.20" y="269" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s42" opacity="0"><text x="317.36" y="282" textLength="69.84" fill="#3FB950">%&gt;&lt;&amp;&amp;1#&amp;</text><rect x="387.20" y="269" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g clip-path="url(#tsl-d-r43)"><text x="72.92" y="282" textLength="104.76" fill="#79C0FF">"timestamp":</text><text x="186.41" y="282" textLength="200.79" fill="#A5D6FF">"2026-12-25T20:06:11Z",</text></g>
+      <g class="s44" opacity="0"><text x="72.92" y="306" textLength="43.65" fill="#3FB950">/;&amp;?/</text><text x="125.30" y="306" textLength="52.38" fill="#3FB950">f7x+&lt;&amp;</text><text x="186.41" y="306" textLength="113.49" fill="#3FB950">1#;&lt;&amp;0&lt;&amp;&lt;%&lt;&amp;&gt;</text><rect x="299.90" y="293" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s45" opacity="0"><text x="186.41" y="306" textLength="226.98" fill="#3FB950">:0+f;&amp;/17%&gt;#&amp;1#$**7$*:7#&amp;=</text><rect x="413.39" y="293" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s46" opacity="0"><text x="299.90" y="306" textLength="174.60" fill="#3FB950">0&amp;1007f$7x%:&gt;;xf?7*$</text><text x="483.23" y="306" textLength="43.65" fill="#3FB950">%+$/?</text><rect x="526.88" y="293" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s47" opacity="0"><text x="413.39" y="306" textLength="61.11" fill="#3FB950">=1/0&lt;&amp;;</text><text x="483.23" y="306" textLength="52.38" fill="#3FB950">#1&lt;?7*</text><text x="544.34" y="306" textLength="96.03" fill="#3FB950">%*1:##&amp;:0&amp;=</text><rect x="640.37" y="293" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s48" opacity="0"><text x="526.88" y="306" textLength="8.73" fill="#3FB950">+</text><text x="544.34" y="306" textLength="96.03" fill="#3FB950">f+%1*$=#0+?</text><rect x="640.37" y="293" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g clip-path="url(#tsl-d-r49)"><text x="72.92" y="306" textLength="43.65" fill="#79C0FF">"os":</text><text x="125.30" y="306" textLength="52.38" fill="#A5D6FF">"Linux</text><text x="186.41" y="306" textLength="288.09" fill="#A5D6FF">6.18.33.2-microsoft-standard-WSL2</text><text x="483.23" y="306" textLength="52.38" fill="#A5D6FF">x86_64</text><text x="544.34" y="306" textLength="96.03" fill="#A5D6FF">GNU/Linux",</text></g>
+      <g class="s50" opacity="0"><text x="72.92" y="330" textLength="61.11" fill="#3FB950">&lt;x&amp;7$%7</text><rect x="134.03" y="317" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s51" opacity="0"><text x="99.11" y="330" textLength="69.84" fill="#3FB950">0&lt;&amp;&lt;/?1?</text><rect x="168.95" y="317" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s52" opacity="0"><text x="134.03" y="330" textLength="43.65" fill="#3FB950">0**%&lt;</text><text x="186.41" y="330" textLength="17.46" fill="#3FB950">7/</text><rect x="203.87" y="317" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s53" opacity="0"><text x="168.95" y="330" textLength="8.73" fill="#3FB950">?</text><text x="186.41" y="330" textLength="52.38" fill="#3FB950">+x/*/1</text><rect x="238.79" y="317" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s54" opacity="0"><text x="203.87" y="330" textLength="34.92" fill="#3FB950">7;7/</text><rect x="238.79" y="317" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g clip-path="url(#tsl-d-r55)"><text x="72.92" y="330" textLength="104.76" fill="#79C0FF">"root_free":</text><text x="186.41" y="330" textLength="52.38" fill="#A5D6FF">"953G"</text></g>
+      <g class="s56" opacity="0"><rect x="38.00" y="341" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s57" opacity="0"><rect x="38.00" y="341" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s58" opacity="0"><rect x="38.00" y="341" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s59" opacity="0"><text x="38.00" y="354" textLength="8.73" fill="#3FB950">7</text><rect x="46.73" y="341" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g class="s60" opacity="0"><text x="38.00" y="354" textLength="8.73" fill="#3FB950">7</text><rect x="46.73" y="341" width="3" height="16.5" fill="#3FB950" opacity=".9"/></g>
+      <g clip-path="url(#tsl-d-r61)"><text x="38.00" y="354" textLength="8.73" fill="#8B949E">}</text></g>
+      <g class="e62"><text x="38.00" y="395" textLength="87.30" fill="#FF7B72" font-weight="600">root@linux</text><text x="125.30" y="395" textLength="8.73" fill="#8B949E" font-weight="600">:</text><text x="134.03" y="395" textLength="61.11" fill="#58A6FF" font-weight="600">scripts</text><text x="195.14" y="395" textLength="8.73" fill="#FF7B72" font-weight="600">#</text><rect class="blink" x="212.60" y="382" width="8" height="16.5" rx="1.2" fill="#3FB950"/></g>
     </g>
 
     <!-- Subtle top edge sweep highlight -->
