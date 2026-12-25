@@ -1,48 +1,28 @@
-<!-- ============================================================
-     TECHNICAL SCRIPT LIBRARY — README
-     Tüm görsel varlıklar yereldir (docs/assets/*.svg) ve kendi içinde
-     animasyonludur; dış görsel servisine bağımlılık yoktur. Yalnız canlı
-     repo metrikleri shields.io'dan gelir.
-     Terminal görselindeki kayıtlar temsilî arayüz metnidir.
-     ============================================================ -->
+<!-- Görseller docs/assets/ altındadır ve kendi içinde animasyonludur.
+     Yalnız canlı repo rozetleri shields.io'dan gelir. -->
 
 <div align="center">
 
-<img
-  src="./docs/assets/brand-header.svg"
-  alt="Technical Script Library"
-  width="100%"
-/>
-
-<img src="./docs/assets/typing-line.svg" alt="System administration, automation, networking — PowerShell, Bash, Python, Batch" width="100%" />
-
-<img src="./docs/assets/status-rail.svg" alt="Status: active build · Mode: dry-run first · Impact: non-destructive · License: MIT" width="100%" />
+<img src="./docs/assets/hero-dawn.svg" alt="Technical Script Library: Windows ve Linux için hazır, güvenli betikler. Yörüngeden gün doğumu." width="100%" />
 
 <p>
-  <img src="https://img.shields.io/github/last-commit/ali-3450coder/technical-script-library?style=flat-square&labelColor=040A0C&color=00E6AC&label=LAST%20COMMIT" height="20" alt="Last commit" />
-  <img src="https://img.shields.io/github/repo-size/ali-3450coder/technical-script-library?style=flat-square&labelColor=040A0C&color=00BCE8&label=SIZE" height="20" alt="Repository size" />
-  <img src="https://img.shields.io/github/languages/count/ali-3450coder/technical-script-library?style=flat-square&labelColor=040A0C&color=54DDB9&label=LANGUAGES" height="20" alt="Language count" />
-  <img src="https://img.shields.io/github/stars/ali-3450coder/technical-script-library?style=flat-square&labelColor=040A0C&color=EDF9F4&label=STARS" height="20" alt="Stars" />
+  <a href="#hızlı-başlangıç"><b>Hızlı başlangıç</b></a> &nbsp;&nbsp;
+  <a href="#betikler"><b>Betikler</b></a> &nbsp;&nbsp;
+  <a href="#depo-haritası"><b>Depo haritası</b></a> &nbsp;&nbsp;
+  <a href="#güvenlik-kuralları"><b>Güvenlik</b></a> &nbsp;&nbsp;
+  <a href="#katkı"><b>Katkı</b></a>
 </p>
-
-<img src="./docs/assets/hero-terminal.svg" alt="Boot sequence terminal" width="100%" />
-
-<sub><i>Terminal görseli temsilîdir; gerçek çıktı için <a href="#-quick-start">Quick Start</a> bölümündeki komutları çalıştır.</i></sub>
 
 <p>
-  <a href="#-system--introduction"><b>INTRO</b></a> ·
-  <a href="#-quick-start"><b>QUICK START</b></a> ·
-  <a href="#-script-registry"><b>REGISTRY</b></a> ·
-  <a href="#-repository-map"><b>MAP</b></a> ·
-  <a href="#-safety-contract"><b>SAFETY</b></a> ·
-  <a href="#-contributing"><b>CONTRIBUTE</b></a>
+  <img src="https://img.shields.io/github/last-commit/ali-3450coder/technical-script-library?style=flat-square&labelColor=3B2A9E&color=F0508C&label=son%20commit" height="20" alt="Son commit" />
+  <img src="https://img.shields.io/github/repo-size/ali-3450coder/technical-script-library?style=flat-square&labelColor=3B2A9E&color=FF8A3D&label=boyut" height="20" alt="Depo boyutu" />
+  <img src="https://img.shields.io/github/languages/count/ali-3450coder/technical-script-library?style=flat-square&labelColor=3B2A9E&color=1F7BFF&label=dil" height="20" alt="Dil sayısı" />
+  <img src="https://img.shields.io/github/stars/ali-3450coder/technical-script-library?style=flat-square&labelColor=3B2A9E&color=FFC46B&label=y%C4%B1ld%C4%B1z" height="20" alt="Yıldız sayısı" />
 </p>
-
-<img src="./docs/assets/divider.svg" alt="" width="100%" />
 
 </div>
 
-## `> SYSTEM // INTRODUCTION`
+## Neden var?
 
 **Technical Script Library (TSL)**, farklı işletim sistemlerinde ve geliştirme ortamlarında kullanılan teknik komutları, yönetim betiklerini ve otomasyon araçlarını tek bir merkezde toplayan açık kaynaklı bir kütüphanedir.
 
@@ -52,7 +32,7 @@ Amaç yalnızca çalışan script biriktirmek değil: her aracın **ne yaptığ�
 <tr>
 <td width="50%" valign="top">
 
-**▞ Ne sunar**
+**Ne sunar?**
 
 - Platforma göre ayrılmış, modüler script ağacı
 - Her script için parametre, çıktı ve risk açıklaması
@@ -63,7 +43,7 @@ Amaç yalnızca çalışan script biriktirmek değil: her aracın **ne yaptığ�
 </td>
 <td width="50%" valign="top">
 
-**▞ Kime göre**
+**Kimler için?**
 
 - Sistem yöneticileri ve destek ekipleri
 - DevOps / otomasyon ile ilgilenen geliştiriciler
@@ -74,11 +54,11 @@ Amaç yalnızca çalışan script biriktirmek değil: her aracın **ne yaptığ�
 </tr>
 </table>
 
-<img src="./docs/assets/runtime-matrix.svg" alt="Runtime matrix: PowerShell, Bash, Python, Git, Linux, Windows" width="100%" />
+## Hızlı başlangıç
 
-<img src="./docs/assets/divider.svg" alt="" width="100%" />
+<img src="./docs/assets/terminal-live.svg" alt="Linux sağlık betiği önce prova modunda, sonra gerçekten çalışıyor" width="100%" />
 
-## `> QUICK START`
+<sub>Görseldeki sistem değerleri örnektir.</sub>
 
 ```console
 $ git clone https://github.com/ali-3450coder/technical-script-library.git
@@ -86,7 +66,7 @@ $ cd technical-script-library
 ```
 
 <details open>
-<summary><b>⊞ WINDOWS // PowerShell 5.1+</b></summary>
+<summary><b>Windows (PowerShell 5.1+)</b></summary>
 
 ```powershell
 # 1) İnternetten indirilen dosyaların kilidini kaldır (gerekirse)
@@ -104,7 +84,7 @@ powershell -NoProfile -ExecutionPolicy Bypass `
 </details>
 
 <details>
-<summary><b>🐧 LINUX // bash 5+</b></summary>
+<summary><b>Linux (bash)</b></summary>
 
 ```bash
 # 1) Çalıştırma izni
@@ -121,7 +101,7 @@ chmod +x scripts/linux/maintenance/system_health_snapshot.sh
 </details>
 
 <details>
-<summary><b>⌁ Beklenen çıktı</b></summary>
+<summary><b>Beklenen çıktı</b></summary>
 
 ```json
 {"timestamp":"2026-12-25T18:04:11Z","os":"Linux 6.8.0 x86_64 GNU/Linux","root_free":"184G"}
@@ -138,47 +118,43 @@ Root Free : 184G
 > [!IMPORTANT]
 > Her yeni scripti **önce** `-DryRun` / `--dry-run` ile çalıştır. Yetki yükseltme, güvenlik duvarı ve silme işlemi içeren araçları çalıştırmadan önce [`docs/security.md`](./docs/security.md) dosyasını oku.
 
-<img src="./docs/assets/divider.svg" alt="" width="100%" />
+## Betikler
 
-## `> SCRIPT REGISTRY`
+<img src="./docs/assets/orbit-map.svg" alt="Windows 1 betik, Linux 1 betik, Şablonlar 1 iskelet, Python yolda" width="100%" />
 
 | ID | Script | Platform | Kategori | Bayraklar | Durum |
 | :-- | :--- | :--- | :--- | :--- | :--- |
-| `W-001` | [`Get-SystemHealthSnapshot.ps1`](./scripts/windows/maintenance/Get-SystemHealthSnapshot.ps1) | PowerShell | maintenance | `-DryRun` `-Json` `-WhatIf` | **● READY** |
-| `L-001` | [`system_health_snapshot.sh`](./scripts/linux/maintenance/system_health_snapshot.sh) | Bash | maintenance | `--dry-run` `--json` | **● READY** |
-| `T-001` | [`script-template/`](./templates/script-template) | Multi-runtime | template | — | **● READY** |
+| `W-001` | [`Get-SystemHealthSnapshot.ps1`](./scripts/windows/maintenance/Get-SystemHealthSnapshot.ps1) | PowerShell | maintenance | `-DryRun` `-Json` `-WhatIf` | **Hazır** |
+| `L-001` | [`system_health_snapshot.sh`](./scripts/linux/maintenance/system_health_snapshot.sh) | Bash | maintenance | `--dry-run` `--json` | **Hazır** |
+| `T-001` | [`script-template/`](./templates/script-template) | Multi-runtime | template | — | **Hazır** |
 
 **Çıktı sözleşmesi:** her script sistem durumunu **okur**, hiçbir şeyi değiştirmez; `--json` makine tarafından işlenebilir tek satır üretir; hata durumunda sıfırdan farklı çıkış kodu döner (`set -euo pipefail` / `$ErrorActionPreference = 'Stop'`).
 
-<img src="./docs/assets/divider.svg" alt="" width="100%" />
-
-## `> REPOSITORY MAP`
+## Depo haritası
 
 ```text
 technical-script-library/
 ├── scripts/
-│   ├── windows/            # PowerShell (.ps1)  → system · maintenance · networking · security · automation
+│   ├── windows/            # PowerShell (.ps1)
 │   │   └── maintenance/
 │   │       └── Get-SystemHealthSnapshot.ps1
 │   ├── linux/              # Bash (.sh)
 │   │   └── maintenance/
 │   │       └── system_health_snapshot.sh
-│   └── cross-platform/     # Python (.py)       → development · git · utilities
+│   └── cross-platform/     # Python (.py), planlandı
 ├── templates/
 │   └── script-template/    # Yeni script için iskelet + doküman şablonu
 ├── docs/
 │   ├── installation.md     # Gereksinimler
 │   ├── usage.md            # Çalıştırma kuralları
 │   ├── security.md         # Güvenlik politikası
-│   └── assets/             # README animasyon varlıkları (SVG)
-├── tests/                  # Doğrulama adımları
+│   └── assets/             # README görselleri (SVG)
+├── tests/                  # Planlandı
 └── .github/workflows/
     └── lint.yml            # CI: bash sözdizimi denetimi
 ```
 
-<img src="./docs/assets/divider.svg" alt="" width="100%" />
-
-## `> SAFETY CONTRACT`
+## Güvenlik kuralları
 
 | # | Kural | Uygulama |
 | :-- | :--- | :--- |
@@ -192,7 +168,7 @@ technical-script-library/
 
 ```mermaid
 flowchart LR
-    A["⌁ Yeni script"] --> B["templates/script-template"]
+    A["Yeni script"] --> B["templates/script-template"]
     B --> C{"Yıkıcı işlem var mı?"}
     C -- "Evet" --> D["--dry-run / -WhatIf<br/>zorunlu"]
     C -- "Hayır" --> E["Salt-okunur<br/>snapshot"]
@@ -200,24 +176,27 @@ flowchart LR
     E --> F
     F --> G["CI: bash -n<br/>sözdizimi"]
     G --> H["Review"]
-    H --> I(["✔ main"])
+    H --> I(["main"])
+    classDef gun fill:#FFC46B,stroke:#FF8A3D,color:#2A1470
+    classDef gok fill:#7F73FF,stroke:#4B3BE0,color:#ffffff
+    classDef bitis fill:#F0508C,stroke:#FF93B8,color:#ffffff
+    class A,B,E,F gok
+    class C,D gun
+    class G,H gok
+    class I bitis
 ```
 
-<img src="./docs/assets/divider.svg" alt="" width="100%" />
-
-## `> ROADMAP`
+## Yol haritası
 
 | Faz | Kapsam | Durum |
 | :-- | :--- | :--- |
-| `01` | Çekirdek yapı · template · CI lint · maintenance snapshot | **● DONE** |
-| `02` | `networking/` — bağlantı testi, DNS ve port teşhis araçları | ○ PLANNED |
-| `03` | `security/` — sertleştirme denetimi, izin ve güvenlik duvarı raporu | ○ PLANNED |
-| `04` | `cross-platform/` — Python tabanlı git ve geliştirme yardımcıları | ○ PLANNED |
-| `05` | `tests/` — her script için otomatik doğrulama + ShellCheck/PSScriptAnalyzer | ○ PLANNED |
+| `01` | Çekirdek yapı · template · CI lint · maintenance snapshot | **Tamamlandı** |
+| `02` | `networking/` — bağlantı testi, DNS ve port teşhis araçları | Planlandı |
+| `03` | `security/` — sertleştirme denetimi, izin ve güvenlik duvarı raporu | Planlandı |
+| `04` | `cross-platform/` — Python tabanlı git ve geliştirme yardımcıları | Planlandı |
+| `05` | `tests/` — her script için otomatik doğrulama + ShellCheck/PSScriptAnalyzer | Planlandı |
 
-<img src="./docs/assets/divider.svg" alt="" width="100%" />
-
-## `> CONTRIBUTING`
+## Katkı
 
 ```console
 $ git checkout -b feat/<platform>-<kategori>-<script-adi>
@@ -234,14 +213,12 @@ $ git commit -m "feat(<platform>): add <script-adi>"
 - [x] Türkçe açıklama satırları, İngilizce komut/kimlik adları
 - [x] CI sözdizimi denetiminden geçmiş değişiklik
 
-<img src="./docs/assets/matrix-strip.svg" alt="" width="100%" />
-
-## `> LICENSE`
+## Lisans
 
 [MIT](./LICENSE) — kullanabilir, değiştirebilir ve dağıtabilirsin. Scriptler **olduğu gibi** sunulur; üretim ortamında çalıştırmadan önce incele ve prova modunda dene.
 
 <div align="center">
 
-<img src="./docs/assets/brand-footer.svg" alt="Technical Script Library — stay in control" width="100%" />
+<img src="./docs/assets/footer-sunset.svg" alt="Önce dene, sonra çalıştır." width="100%" />
 
 </div>
