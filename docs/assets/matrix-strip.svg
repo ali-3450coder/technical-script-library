@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 90" width="1000" height="90" role="img" aria-label="data stream">
+  <defs>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#05070D" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="#05070D" stop-opacity="0"/>
+      <stop offset="1" stop-color="#05070D" stop-opacity="0.92"/>
+    </linearGradient>
+    <clipPath id="strip"><rect x="0" y="0" width="1000" height="90" rx="10"/></clipPath>
+  </defs>
+  <g clip-path="url(#strip)">
+    <rect x="0" y="0" width="1000" height="90" fill="#060B10"/>
+    <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#00FF9D" letter-spacing="3">
+      <text x="0" y="26" opacity="0.5">01000011 4F:4D:4D 00FF9D sha256:9f3c1a 0x7FFE 01010011 chmod+x 0b1101 SIGTERM 02F1 01000011 4F:4D:4D 00FF9D sha256:9f3c1a 0x7FFE 01010011 chmod+x 0b1101 SIGTERM 02F1
+        <animate attributeName="x" dur="26s" repeatCount="indefinite" values="0;-860"/>
+      </text>
+      <text x="-500" y="52" opacity="0.32" fill="#00B8D9">audit=on dry_run=true shellcheck=pass pwsh=5.1 bash=5.2 exit=0 audit=on dry_run=true shellcheck=pass pwsh=5.1 bash=5.2 exit=0 audit=on dry_run=true shellcheck=pass
+        <animate attributeName="x" dur="34s" repeatCount="indefinite" values="-500;380"/>
+      </text>
+      <text x="0" y="78" opacity="0.22" fill="#7B61FF">[trace] 10.0.0.1 &gt; 198.51.100.7 :443 ok | icmp 12ms | tls1.3 | [trace] 10.0.0.1 &gt; 198.51.100.7 :443 ok | icmp 12ms | tls1.3 | [trace] 10.0.0.1 &gt; 198.51.100.7
+        <animate attributeName="x" dur="20s" repeatCount="indefinite" values="0;-700"/>
+      </text>
+    </g>
+    <rect x="0" y="0" width="1000" height="90" fill="url(#fade)"/>
+  </g>
+</svg>

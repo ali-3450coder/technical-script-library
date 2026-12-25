@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 12" width="1000" height="12" role="img" aria-label="divider">
+  <defs>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#00FF9D" stop-opacity="0"/>
+      <stop offset="0.18" stop-color="#00FF9D" stop-opacity="0.55"/>
+      <stop offset="0.5" stop-color="#00B8D9" stop-opacity="0.75"/>
+      <stop offset="0.82" stop-color="#7B61FF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#7B61FF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="dot">
+      <stop offset="0" stop-color="#EAFBF4"/>
+      <stop offset="0.35" stop-color="#00FF9D"/>
+      <stop offset="1" stop-color="#00FF9D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="0" y="5" width="1000" height="1.6" fill="url(#line)"/>
+  <circle cx="0" cy="6" r="9" fill="url(#dot)" opacity="0.9">
+    <animate attributeName="cx" dur="6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.4 0 0.2 1;0.4 0 0.2 1" values="40;960;40"/>
+  </circle>
+</svg>
