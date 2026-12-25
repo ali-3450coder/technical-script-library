@@ -1,6 +1,8 @@
 <!-- ============================================================
      TECHNICAL SCRIPT LIBRARY — README
-     Animasyonlar GitHub üzerinde SVG varlıkları ile çalışır.
+     Tüm görsel varlıklar yereldir (docs/assets/*.svg) ve kendi içinde
+     animasyonludur; dış görsel servisine bağımlılık yoktur. Yalnız canlı
+     repo metrikleri shields.io'dan gelir.
      Terminal görselindeki kayıtlar temsilî arayüz metnidir.
      ============================================================ -->
 
@@ -12,25 +14,15 @@
   width="100%"
 />
 
-<a href="#-quick-start">
-  <img
-    src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=17&duration=2800&pause=900&color=00FF9D&center=true&vCenter=true&width=820&height=44&lines=SYSTEM+ADMINISTRATION+%2F%2F+AUTOMATION+%2F%2F+NETWORKING;PowerShell+%C2%B7+Bash+%C2%B7+Python+%C2%B7+Batch;G%C3%BCvenli+varsay%C4%B1lanlar.+A%C3%A7%C4%B1k+dok%C3%BCmantasyon.+Kontroll%C3%BC+i%C5%9Flemler."
-    alt="System administration, automation, networking"
-  />
-</a>
+<img src="./docs/assets/typing-line.svg" alt="System administration, automation, networking — PowerShell, Bash, Python, Batch" width="100%" />
+
+<img src="./docs/assets/status-rail.svg" alt="Status: active build · Mode: dry-run first · Impact: non-destructive · License: MIT" width="100%" />
 
 <p>
-  <img src="https://img.shields.io/badge/STATUS-ACTIVE_BUILD-00FF9D?style=for-the-badge&labelColor=05070D" alt="Status" />
-  <img src="https://img.shields.io/badge/MODE-DRY--RUN_FIRST-00B8D9?style=for-the-badge&labelColor=05070D" alt="Dry-run first" />
-  <img src="https://img.shields.io/badge/IMPACT-NON--DESTRUCTIVE-7B61FF?style=for-the-badge&labelColor=05070D" alt="Non destructive" />
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/LICENSE-MIT-EAFBF4?style=for-the-badge&labelColor=05070D" alt="MIT license" /></a>
-</p>
-
-<p>
-  <img src="https://img.shields.io/github/last-commit/ali-3450coder/technical-script-library?style=flat-square&labelColor=05070D&color=00FF9D&label=LAST%20COMMIT" alt="Last commit" />
-  <img src="https://img.shields.io/github/repo-size/ali-3450coder/technical-script-library?style=flat-square&labelColor=05070D&color=00B8D9&label=SIZE" alt="Repository size" />
-  <img src="https://img.shields.io/github/languages/count/ali-3450coder/technical-script-library?style=flat-square&labelColor=05070D&color=7B61FF&label=LANGUAGES" alt="Language count" />
-  <img src="https://img.shields.io/github/stars/ali-3450coder/technical-script-library?style=flat-square&labelColor=05070D&color=EAFBF4&label=STARS" alt="Stars" />
+  <img src="https://img.shields.io/github/last-commit/ali-3450coder/technical-script-library?style=flat-square&labelColor=040A0C&color=00E6AC&label=LAST%20COMMIT" height="20" alt="Last commit" />
+  <img src="https://img.shields.io/github/repo-size/ali-3450coder/technical-script-library?style=flat-square&labelColor=040A0C&color=00BCE8&label=SIZE" height="20" alt="Repository size" />
+  <img src="https://img.shields.io/github/languages/count/ali-3450coder/technical-script-library?style=flat-square&labelColor=040A0C&color=54DDB9&label=LANGUAGES" height="20" alt="Language count" />
+  <img src="https://img.shields.io/github/stars/ali-3450coder/technical-script-library?style=flat-square&labelColor=040A0C&color=EDF9F4&label=STARS" height="20" alt="Stars" />
 </p>
 
 <img src="./docs/assets/hero-terminal.svg" alt="Boot sequence terminal" width="100%" />
@@ -82,9 +74,7 @@ Amaç yalnızca çalışan script biriktirmek değil: her aracın **ne yaptığ�
 </tr>
 </table>
 
-<div align="center">
-  <img src="https://skillicons.dev/icons?i=powershell,bash,python,linux,windows,git,github,vscode&theme=dark&perline=8" alt="PowerShell, Bash, Python, Linux, Windows, Git, GitHub, VS Code" />
-</div>
+<img src="./docs/assets/runtime-matrix.svg" alt="Runtime matrix: PowerShell, Bash, Python, Git, Linux, Windows" width="100%" />
 
 <img src="./docs/assets/divider.svg" alt="" width="100%" />
 
@@ -154,9 +144,9 @@ Root Free : 184G
 
 | ID | Script | Platform | Kategori | Bayraklar | Durum |
 | :-- | :--- | :--- | :--- | :--- | :--- |
-| `W-001` | [`Get-SystemHealthSnapshot.ps1`](./scripts/windows/maintenance/Get-SystemHealthSnapshot.ps1) | ![pwsh](https://img.shields.io/badge/-PowerShell-00B8D9?style=flat-square&labelColor=05070D) | maintenance | `-DryRun` `-Json` `-WhatIf` | ![ready](https://img.shields.io/badge/-READY-00FF9D?style=flat-square&labelColor=05070D) |
-| `L-001` | [`system_health_snapshot.sh`](./scripts/linux/maintenance/system_health_snapshot.sh) | ![bash](https://img.shields.io/badge/-Bash-00FF9D?style=flat-square&labelColor=05070D) | maintenance | `--dry-run` `--json` | ![ready](https://img.shields.io/badge/-READY-00FF9D?style=flat-square&labelColor=05070D) |
-| `T-001` | [`script-template/`](./templates/script-template) | ![multi](https://img.shields.io/badge/-Multi-7B61FF?style=flat-square&labelColor=05070D) | template | — | ![ready](https://img.shields.io/badge/-READY-00FF9D?style=flat-square&labelColor=05070D) |
+| `W-001` | [`Get-SystemHealthSnapshot.ps1`](./scripts/windows/maintenance/Get-SystemHealthSnapshot.ps1) | PowerShell | maintenance | `-DryRun` `-Json` `-WhatIf` | **● READY** |
+| `L-001` | [`system_health_snapshot.sh`](./scripts/linux/maintenance/system_health_snapshot.sh) | Bash | maintenance | `--dry-run` `--json` | **● READY** |
+| `T-001` | [`script-template/`](./templates/script-template) | Multi-runtime | template | — | **● READY** |
 
 **Çıktı sözleşmesi:** her script sistem durumunu **okur**, hiçbir şeyi değiştirmez; `--json` makine tarafından işlenebilir tek satır üretir; hata durumunda sıfırdan farklı çıkış kodu döner (`set -euo pipefail` / `$ErrorActionPreference = 'Stop'`).
 
@@ -219,11 +209,11 @@ flowchart LR
 
 | Faz | Kapsam | Durum |
 | :-- | :--- | :--- |
-| `01` | Çekirdek yapı · template · CI lint · maintenance snapshot | ![done](https://img.shields.io/badge/-DONE-00FF9D?style=flat-square&labelColor=05070D) |
-| `02` | `networking/` — bağlantı testi, DNS ve port teşhis araçları | ![planned](https://img.shields.io/badge/-PLANNED-00B8D9?style=flat-square&labelColor=05070D) |
-| `03` | `security/` — sertleştirme denetimi, izin ve güvenlik duvarı raporu | ![planned](https://img.shields.io/badge/-PLANNED-00B8D9?style=flat-square&labelColor=05070D) |
-| `04` | `cross-platform/` — Python tabanlı git ve geliştirme yardımcıları | ![planned](https://img.shields.io/badge/-PLANNED-00B8D9?style=flat-square&labelColor=05070D) |
-| `05` | `tests/` — her script için otomatik doğrulama + ShellCheck/PSScriptAnalyzer | ![planned](https://img.shields.io/badge/-PLANNED-7B61FF?style=flat-square&labelColor=05070D) |
+| `01` | Çekirdek yapı · template · CI lint · maintenance snapshot | **● DONE** |
+| `02` | `networking/` — bağlantı testi, DNS ve port teşhis araçları | ○ PLANNED |
+| `03` | `security/` — sertleştirme denetimi, izin ve güvenlik duvarı raporu | ○ PLANNED |
+| `04` | `cross-platform/` — Python tabanlı git ve geliştirme yardımcıları | ○ PLANNED |
+| `05` | `tests/` — her script için otomatik doğrulama + ShellCheck/PSScriptAnalyzer | ○ PLANNED |
 
 <img src="./docs/assets/divider.svg" alt="" width="100%" />
 
