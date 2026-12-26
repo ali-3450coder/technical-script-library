@@ -5,6 +5,7 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 ## [Unreleased]
 
 ### Eklendi
+- Yeni çift-platformlu ağ/güvenlik betiği: `scripts/network/ssh-audit.{ps1,sh,md}` (salt okunur `sshd_config`/`sshd -T` denetimi, `Include`/`Match` uyumu, `.ssh` özel anahtar ACL/izin kontrolü, anahtar içeriği yazdırmama ve yetkisiz erişimde `unchecked` güvencesi, JSON ve prova kipleri).
 - Yeni çift-platformlu sistem betiği: `scripts/system/verified-backup.{ps1,sh,md}` (tarihli `.zip`/`.tar.gz` klasör yedekleme, geçici açma + SHA-256 doğrulama, atomik taşıma, üstüne yazmama/eski yedeği silmeme güvencesi, `-VerifyOnly`/`--verify-only`, JSON ve prova kipleri).
 - Yeni çift-platformlu ağ betiği: `scripts/network/net-diagnose.{ps1,sh,md}` (beş katmanlı salt okunur bağlantı teşhisi: arayüz, ağ geçidi, DNS, TCP, HTTP; milisaniye süre ölçümü, zaman sınırı, ağ geçidi `warn` devamı, JSON ve prova kipleri).
 - Yeni çift-platformlu sistem betiği: `scripts/system/large-files.{ps1,sh,md}` (özyinelemeli büyük dosya raporu, `-Top`/`--top` sınırı, boşluk/Türkçe dosya adı desteği, JSON ve prova kipleri).

@@ -169,6 +169,7 @@ Ne yapmak istediğini bul, üç terminaldeki karşılığını gör. Bir sorunun
 | [large-files](./scripts/system/large-files.md) | Verilen klasördeki en büyük dosyaları raporlar | Windows, Linux |
 | [net-diagnose](./scripts/network/net-diagnose.md) | Ağ bağlantısını beş katmanda sırayla sınar, ilk bozulan katmanı bildirir | Windows, Linux |
 | [open-ports](./scripts/network/open-ports.md) | Açık portları bulur, onayla kapatır | Windows, Linux |
+| [ssh-audit](./scripts/network/ssh-audit.md) | SSH sunucu ayarlarını ve özel anahtar izinlerini salt okunur denetler | Windows, Linux |
 | [system-health](./scripts/system/system-health.md) | Sistem ve boş disk alanını raporlar | Windows, Linux |
 | [verified-backup](./scripts/system/verified-backup.md) | Klasörü tarihli arşive alır, açıp SHA-256 ile doğrular | Windows, Linux |
 

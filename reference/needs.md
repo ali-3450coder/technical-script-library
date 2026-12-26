@@ -83,6 +83,7 @@ Sorununu bul, ilk komutu çalıştır, sonuca göre derse geç. Buradaki komutla
 - [Doğrulamalı yedekleme](../scripts/system/verified-backup.md): Bir klasörü tarihli arşive alır, geçici klasöre açıp SHA-256 özetiyle doğrular.
 - [Ağ teşhisi](../scripts/network/net-diagnose.md): Bağlantıyı beş katmanda sırayla sınar, ilk bozulan katmanı ve süresini bildirir.
 - [Açık portlar](../scripts/network/open-ports.md): Dinleyen portları süreçleriyle listeler.
+- [SSH denetimi](../scripts/network/ssh-audit.md): SSH sunucu ayarlarını ve `.ssh` özel anahtar izinlerini salt okunur denetler.
 
 Betik yazdıkça bu sayfaya kendi satırını ekle.
 

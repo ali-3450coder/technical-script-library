@@ -17,6 +17,8 @@ OPEN_PORTS_PS1 = REPO_ROOT / "scripts" / "network" / "open-ports.ps1"
 OPEN_PORTS_SH = REPO_ROOT / "scripts" / "network" / "open-ports.sh"
 NET_DIAGNOSE_PS1 = REPO_ROOT / "scripts" / "network" / "net-diagnose.ps1"
 NET_DIAGNOSE_SH = REPO_ROOT / "scripts" / "network" / "net-diagnose.sh"
+SSH_AUDIT_PS1 = REPO_ROOT / "scripts" / "network" / "ssh-audit.ps1"
+SSH_AUDIT_SH = REPO_ROOT / "scripts" / "network" / "ssh-audit.sh"
 ADMIN_REPORT_PS1 = REPO_ROOT / "scripts" / "security" / "admin-report.ps1"
 ADMIN_REPORT_SH = REPO_ROOT / "scripts" / "security" / "admin-report.sh"
 FOLDER_INTEGRITY_PS1 = REPO_ROOT / "scripts" / "security" / "folder-integrity.ps1"
@@ -1124,6 +1126,206 @@ class TestWindowsScripts(unittest.TestCase):
             self.assertEqual(mismatch_json["Status"], "failed")
             self.assertEqual(list(isolated_tmp.iterdir()), [])
 
+    def test_ssh_audit_help_dry_run_and_validation(self) -> None:
+        res_help = _run_ps_command(
+            f"(Get-Help '{SSH_AUDIT_PS1}' -Full | Out-String)"
+        )
+        self.assertEqual(res_help.returncode, 0, res_help.stderr)
+        self.assertIn("ssh-audit.md", res_help.stdout)
+        self.assertIn("Exit codes:", res_help.stdout)
+
+        res_dry = _run_ps_file(SSH_AUDIT_PS1, "-DryRun")
+        self.assertEqual(res_dry.returncode, 0, res_dry.stderr)
+        self.assertIn("Dry-Run: No system changes performed.", res_dry.stdout)
+
+        res_whatif = _run_ps_file(SSH_AUDIT_PS1, "-WhatIf")
+        self.assertEqual(res_whatif.returncode, 0, res_whatif.stderr)
+        self.assertIn("Dry-Run: No system changes performed.", res_whatif.stdout)
+
+        bad_cases = [
+            (("-Json", "-DryRun"), "Use either -Json or -DryRun."),
+            (("-Json", "-WhatIf"), "Use either -Json or -DryRun."),
+            (("-SshDir", "   "), "-SshDir cannot be empty."),
+            (("-ConfigPath", "   "), "-ConfigPath cannot be empty."),
+        ]
+        for args, expected_err in bad_cases:
+            with self.subTest(args=args):
+                res = _run_ps_file(SSH_AUDIT_PS1, *args)
+                self.assertEqual(
+                    res.returncode, 2, f"stdout={res.stdout!r} stderr={res.stderr!r}"
+                )
+                self.assertIn(expected_err, res.stderr)
+                self.assertEqual(res.stdout.strip(), "")
+
+    def test_ssh_audit_hardened_weak_missing_unchecked_and_no_secret_leak(self) -> None:
+        secret_sentinel = "SECRET_SENTINEL_DO_NOT_PRINT"
+        fake_key_body = (
+            "-----BEGIN OPENSSH PRIVATE KEY-----\n"
+            f"{secret_sentinel}\n"
+            "-----END OPENSSH PRIVATE KEY-----\n"
+        )
+
+        # Resolve current user SID for locale-independent icacls calls.
+        sid_res = _run_ps_command(
+            "[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value"
+        )
+        self.assertEqual(sid_res.returncode, 0, sid_res.stderr)
+        user_sid = sid_res.stdout.strip()
+        self.assertTrue(user_sid.startswith("S-1-"))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ssh_dir = Path(tmp) / "dot_ssh"
+            ssh_dir.mkdir()
+            priv_key = ssh_dir / "id_ed25519"
+            priv_key.write_text(fake_key_body, encoding="utf-8")
+            (ssh_dir / "id_ed25519.pub").write_text("ssh-ed25519 AAAAC3Nza test\n", encoding="utf-8")
+            (ssh_dir / "config").write_text("Host demo\n  HostName 127.0.0.1\n", encoding="utf-8")
+
+            # Tighten ACL on fake private key to current user only (removes all other ACEs).
+            tighten_cmd = (
+                f"$p = '{priv_key}'; "
+                "$sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User; "
+                "$acl = Get-Acl -LiteralPath $p; "
+                "$acl.SetAccessRuleProtection($true, $false); "
+                "foreach ($r in @($acl.Access)) { [void]$acl.RemoveAccessRuleSpecific($r) }; "
+                "$rule = New-Object System.Security.AccessControl.FileSystemAccessRule($sid, 'FullControl', 'Allow'); "
+                "$acl.AddAccessRule($rule); "
+                "Set-Acl -LiteralPath $p -AclObject $acl"
+            )
+            res_tighten = _run_ps_command(tighten_cmd)
+            self.assertEqual(res_tighten.returncode, 0, res_tighten.stderr)
+
+            hardened_cfg = Path(tmp) / "sshd_config_hardened"
+            hardened_text = (
+                "# Hardened test sshd_config\n"
+                "PasswordAuthentication no\n"
+                "PermitRootLogin no\n"
+                "PubkeyAuthentication yes\n"
+                "PasswordAuthentication yes\n"
+                "Match User fallback\n"
+                "  PermitRootLogin yes\n"
+            )
+            hardened_cfg.write_text(hardened_text, encoding="utf-8")
+
+            res_ok = _run_ps_file(
+                SSH_AUDIT_PS1,
+                "-SshDir",
+                str(ssh_dir),
+                "-ConfigPath",
+                str(hardened_cfg),
+                "-Json",
+            )
+            self.assertEqual(res_ok.returncode, 0, f"stdout={res_ok.stdout!r} stderr={res_ok.stderr!r}")
+            self.assertNotIn(secret_sentinel, res_ok.stdout)
+            self.assertNotIn(secret_sentinel, res_ok.stderr)
+            ok_data = json.loads(res_ok.stdout)
+            self.assertEqual(ok_data["Status"], "ok")
+            self.assertEqual(ok_data["WarnCount"], 0)
+            self.assertEqual(ok_data["UncheckedCount"], 0)
+            by_check = {f["Check"]: f for f in ok_data["Findings"]}
+            self.assertEqual(by_check["PasswordAuthentication"]["Status"], "ok")
+            self.assertEqual(by_check["PermitRootLogin"]["Status"], "ok")
+            self.assertEqual(by_check["PubkeyAuthentication"]["Status"], "ok")
+            self.assertEqual(by_check["Key:id_ed25519"]["Status"], "ok")
+
+            # Default output is pipeline-composable PSCustomObject rows.
+            cmd_pipe = (
+                f"$rows = @(& '{SSH_AUDIT_PS1}' -SshDir '{ssh_dir}' -ConfigPath '{hardened_cfg}'); "
+                "if ($rows.Count -lt 4) { throw ('Expected >= 4 findings, got ' + $rows.Count) }; "
+                "if (-not ($rows[0] -is [pscustomobject])) { throw 'Not a PSCustomObject' }; "
+                "$rows[0] | Select-Object Scope, Check, Status, Detail | ConvertTo-Json -Compress"
+            )
+            res_pipe = _run_ps_command(cmd_pipe)
+            self.assertEqual(res_pipe.returncode, 0, res_pipe.stderr)
+            self.assertNotIn(secret_sentinel, res_pipe.stdout)
+            first_row = json.loads(res_pipe.stdout)
+            self.assertEqual(set(first_row.keys()), {"Scope", "Check", "Status", "Detail"})
+
+            # Weak config + loose key ACL (grant BUILTIN\Users read via well-known SID).
+            weak_cfg = Path(tmp) / "sshd_config_weak"
+            weak_cfg.write_text(
+                "PasswordAuthentication yes\n"
+                "PermitRootLogin yes\n"
+                "PubkeyAuthentication no\n",
+                encoding="utf-8",
+            )
+            subprocess.run(
+                ["icacls", str(priv_key), "/grant", "*S-1-5-32-545:(R)"],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            res_warn = _run_ps_file(
+                SSH_AUDIT_PS1,
+                "-SshDir",
+                str(ssh_dir),
+                "-ConfigPath",
+                str(weak_cfg),
+                "-Json",
+            )
+            self.assertEqual(res_warn.returncode, 1, f"stdout={res_warn.stdout!r} stderr={res_warn.stderr!r}")
+            self.assertNotIn(secret_sentinel, res_warn.stdout)
+            self.assertNotIn(secret_sentinel, res_warn.stderr)
+            warn_data = json.loads(res_warn.stdout)
+            self.assertEqual(warn_data["Status"], "warn")
+            self.assertGreaterEqual(warn_data["WarnCount"], 4)
+            warn_by_check = {f["Check"]: f for f in warn_data["Findings"]}
+            self.assertEqual(warn_by_check["PasswordAuthentication"]["Status"], "warn")
+            self.assertEqual(warn_by_check["PermitRootLogin"]["Status"], "warn")
+            self.assertEqual(warn_by_check["PubkeyAuthentication"]["Status"], "warn")
+            self.assertEqual(warn_by_check["Key:id_ed25519"]["Status"], "warn")
+
+            # Read-only guarantee: config and private key were never altered.
+            self.assertEqual(hardened_cfg.read_text(encoding="utf-8"), hardened_text)
+            self.assertEqual(priv_key.read_text(encoding="utf-8"), fake_key_body)
+
+            # Missing server config + missing .ssh directory is NOT an error (exit 0).
+            res_missing = _run_ps_file(
+                SSH_AUDIT_PS1,
+                "-SshDir",
+                str(Path(tmp) / "missing_ssh"),
+                "-ConfigPath",
+                str(Path(tmp) / "missing_sshd_config"),
+                "-Json",
+            )
+            self.assertEqual(res_missing.returncode, 0, res_missing.stderr)
+            missing_data = json.loads(res_missing.stdout)
+            self.assertEqual(missing_data["Status"], "ok")
+            self.assertEqual(missing_data["WarnCount"], 0)
+            self.assertTrue(all(f["Status"] == "info" for f in missing_data["Findings"]))
+
+            # Unreadable config must be reported as 'unchecked', NEVER 'ok'.
+            unreadable_cfg = Path(tmp) / "sshd_config_denied"
+            unreadable_cfg.write_text("PasswordAuthentication no\n", encoding="utf-8")
+            subprocess.run(
+                ["icacls", str(unreadable_cfg), "/deny", f"*{user_sid}:(R)"],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            try:
+                res_un = _run_ps_file(
+                    SSH_AUDIT_PS1,
+                    "-SshDir",
+                    str(Path(tmp) / "missing_ssh"),
+                    "-ConfigPath",
+                    str(unreadable_cfg),
+                    "-Json",
+                )
+                self.assertEqual(res_un.returncode, 0, res_un.stderr)
+                un_data = json.loads(res_un.stdout)
+                self.assertGreaterEqual(un_data["UncheckedCount"], 3)
+                server_statuses = [
+                    f["Status"] for f in un_data["Findings"] if f["Scope"] == "Server"
+                ]
+                self.assertTrue(all(s == "unchecked" for s in server_statuses))
+            finally:
+                subprocess.run(
+                    ["icacls", str(unreadable_cfg), "/remove:d", f"*{user_sid}"],
+                    capture_output=True,
+                    text=True,
+                )
+
 
 @unittest.skipIf(sys.platform == "win32", "POSIX/Linux Bash tests")
 class TestPosixScripts(unittest.TestCase):
@@ -2117,6 +2319,181 @@ class TestPosixScripts(unittest.TestCase):
             self.assertFalse(mismatch_json["verified"])
             self.assertEqual(mismatch_json["status"], "failed")
             self.assertEqual(list(isolated_tmp.iterdir()), [])
+
+    def test_ssh_audit_help_dry_run_and_validation(self) -> None:
+        res_help = self._run_sh(SSH_AUDIT_SH, "--help")
+        self.assertEqual(res_help.returncode, 0, res_help.stderr)
+        self.assertIn("Exit codes:", res_help.stdout)
+
+        res_dry = self._run_sh(SSH_AUDIT_SH, "--dry-run")
+        self.assertEqual(res_dry.returncode, 0, res_dry.stderr)
+        self.assertIn("Dry-Run: No system changes performed.", res_dry.stdout)
+
+        bad_cases = [
+            (("--json", "--dry-run"), "use either --json or --dry-run"),
+            (("--ssh-dir", ""), "--ssh-dir cannot be empty"),
+            (("--config", ""), "--config cannot be empty"),
+            (("--bogus",), "unknown argument"),
+            (("--", "extra"), "unexpected positional argument"),
+        ]
+        for args, expected in bad_cases:
+            with self.subTest(args=args):
+                res = self._run_sh(SSH_AUDIT_SH, *args)
+                self.assertEqual(
+                    res.returncode, 2, f"stdout={res.stdout!r} stderr={res.stderr!r}"
+                )
+                self.assertIn(expected, res.stderr)
+                self.assertEqual(res.stdout.strip(), "")
+
+    def test_ssh_audit_hardened_weak_include_missing_unchecked_and_no_secret_leak(self) -> None:
+        secret_sentinel = "SECRET_SENTINEL_DO_NOT_PRINT"
+        fake_key_body = (
+            "-----BEGIN OPENSSH PRIVATE KEY-----\n"
+            f"{secret_sentinel}\n"
+            "-----END OPENSSH PRIVATE KEY-----\n"
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ssh_dir = Path(tmp) / "dot_ssh"
+            ssh_dir.mkdir(mode=0o700)
+            os.chmod(ssh_dir, 0o700)
+
+            priv_key = ssh_dir / "id_ed25519"
+            priv_key.write_text(fake_key_body, encoding="utf-8")
+            os.chmod(priv_key, 0o600)
+
+            custom_key = ssh_dir / "deploy_key"
+            custom_key.write_text(fake_key_body, encoding="utf-8")
+            os.chmod(custom_key, 0o600)
+
+            (ssh_dir / "id_ed25519.pub").write_text("ssh-ed25519 AAAAC3Nza test\n", encoding="utf-8")
+            (ssh_dir / "config").write_text("Host demo\n  HostName 127.0.0.1\n", encoding="utf-8")
+
+            dropin_dir = Path(tmp) / "sshd_config.d"
+            dropin_dir.mkdir()
+            (dropin_dir / "00-parola-kapali.conf").write_text(
+                "PasswordAuthentication no\n", encoding="utf-8"
+            )
+
+            hardened_cfg = Path(tmp) / "sshd_config_hardened"
+            hardened_text = (
+                "Include sshd_config.d/*.conf\n"
+                "PasswordAuthentication yes\n"
+                "PermitRootLogin no\n"
+                "PubkeyAuthentication yes\n"
+                "Match User fallback\n"
+                "  PermitRootLogin yes\n"
+            )
+            hardened_cfg.write_text(hardened_text, encoding="utf-8")
+
+            res_ok = self._run_sh(
+                SSH_AUDIT_SH,
+                "--ssh-dir",
+                str(ssh_dir),
+                "--config",
+                str(hardened_cfg),
+                "--json",
+            )
+            self.assertEqual(res_ok.returncode, 0, f"stdout={res_ok.stdout!r} stderr={res_ok.stderr!r}")
+            self.assertNotIn(secret_sentinel, res_ok.stdout)
+            self.assertNotIn(secret_sentinel, res_ok.stderr)
+            ok_data = json.loads(res_ok.stdout)
+            self.assertEqual(ok_data["status"], "ok")
+            self.assertEqual(ok_data["warn_count"], 0)
+            self.assertEqual(ok_data["unchecked_count"], 0)
+            by_check = {f["check"]: f for f in ok_data["findings"]}
+            self.assertEqual(by_check["PasswordAuthentication"]["status"], "ok")
+            self.assertEqual(by_check["PermitRootLogin"]["status"], "ok")
+            self.assertEqual(by_check["PubkeyAuthentication"]["status"], "ok")
+            self.assertEqual(by_check["ssh_dir"]["status"], "ok")
+            self.assertEqual(by_check["key:id_ed25519"]["status"], "ok")
+            self.assertEqual(by_check["key:deploy_key"]["status"], "ok")
+
+            res_text = self._run_sh(
+                SSH_AUDIT_SH,
+                "--ssh-dir",
+                str(ssh_dir),
+                "--config",
+                str(hardened_cfg),
+            )
+            self.assertEqual(res_text.returncode, 0, res_text.stderr)
+            self.assertIn("SCOPE", res_text.stdout)
+            self.assertIn("PasswordAuthentication", res_text.stdout)
+            self.assertNotIn(secret_sentinel, res_text.stdout)
+
+            # Weak config + loose permissions (644 on key, 755 on .ssh).
+            weak_cfg = Path(tmp) / "sshd_config_weak"
+            weak_cfg.write_text(
+                "PasswordAuthentication yes\n"
+                "PermitRootLogin yes\n"
+                "PubkeyAuthentication no\n",
+                encoding="utf-8",
+            )
+            os.chmod(priv_key, 0o644)
+            os.chmod(ssh_dir, 0o755)
+            res_warn = self._run_sh(
+                SSH_AUDIT_SH,
+                "--ssh-dir",
+                str(ssh_dir),
+                "--config",
+                str(weak_cfg),
+                "--json",
+            )
+            self.assertEqual(res_warn.returncode, 1, f"stdout={res_warn.stdout!r} stderr={res_warn.stderr!r}")
+            self.assertNotIn(secret_sentinel, res_warn.stdout)
+            self.assertNotIn(secret_sentinel, res_warn.stderr)
+            warn_data = json.loads(res_warn.stdout)
+            self.assertEqual(warn_data["status"], "warn")
+            self.assertGreaterEqual(warn_data["warn_count"], 5)
+            warn_by_check = {f["check"]: f for f in warn_data["findings"]}
+            self.assertEqual(warn_by_check["PasswordAuthentication"]["status"], "warn")
+            self.assertEqual(warn_by_check["PermitRootLogin"]["status"], "warn")
+            self.assertEqual(warn_by_check["PubkeyAuthentication"]["status"], "warn")
+            self.assertEqual(warn_by_check["ssh_dir"]["status"], "warn")
+            self.assertEqual(warn_by_check["key:id_ed25519"]["status"], "warn")
+
+            # Read-only guarantee.
+            self.assertEqual(hardened_cfg.read_text(encoding="utf-8"), hardened_text)
+            self.assertEqual(priv_key.read_text(encoding="utf-8"), fake_key_body)
+
+            # Missing server config + missing .ssh dir -> exit 0 (not an error).
+            res_missing = self._run_sh(
+                SSH_AUDIT_SH,
+                "--ssh-dir",
+                str(Path(tmp) / "missing_ssh"),
+                "--config",
+                str(Path(tmp) / "missing_sshd_config"),
+                "--json",
+            )
+            self.assertEqual(res_missing.returncode, 0, res_missing.stderr)
+            missing_data = json.loads(res_missing.stdout)
+            self.assertEqual(missing_data["status"], "ok")
+            self.assertEqual(missing_data["warn_count"], 0)
+            self.assertTrue(all(f["status"] == "info" for f in missing_data["findings"]))
+
+            # Unreadable config -> 'unchecked', never 'ok' (when non-root).
+            if os.geteuid() != 0:
+                unreadable_cfg = Path(tmp) / "sshd_config_denied"
+                unreadable_cfg.write_text("PasswordAuthentication no\n", encoding="utf-8")
+                os.chmod(unreadable_cfg, 0o000)
+                try:
+                    res_un = self._run_sh(
+                        SSH_AUDIT_SH,
+                        "--ssh-dir",
+                        str(Path(tmp) / "missing_ssh"),
+                        "--config",
+                        str(unreadable_cfg),
+                        "--json",
+                    )
+                    self.assertEqual(res_un.returncode, 0, res_un.stderr)
+                    un_data = json.loads(res_un.stdout)
+                    self.assertGreaterEqual(un_data["unchecked_count"], 3)
+                    server_statuses = [
+                        f["status"] for f in un_data["findings"] if f["scope"] == "server"
+                    ]
+                    self.assertTrue(all(s == "unchecked" for s in server_statuses))
+                finally:
+                    os.chmod(unreadable_cfg, 0o600)
 
 
 if __name__ == "__main__":
