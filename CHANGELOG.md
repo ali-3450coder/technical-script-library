@@ -4,7 +4,10 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-26
+
 ### Eklendi
+- Yeni çift-platformlu donanım betiği: `scripts/hardware/hardware-report.{ps1,sh,md}` (salt okunur, yönetici gerektirmeyen paylaşılabilir donanım envanteri: sanallaştırma, işlemci, bellek/yuva, disk, 4 GB üstü VRAM destekli ekran kartı, anakart ve UEFI; sıfır seri numarası/makine adı/kullanıcı adı güvencesi, kısıtlı alanlarda `unchecked`, JSON ve prova kipleri).
 - Yeni çift-platformlu ağ/güvenlik betiği: `scripts/network/ssh-audit.{ps1,sh,md}` (salt okunur `sshd_config`/`sshd -T` denetimi, `Include`/`Match` uyumu, `.ssh` özel anahtar ACL/izin kontrolü, anahtar içeriği yazdırmama ve yetkisiz erişimde `unchecked` güvencesi, JSON ve prova kipleri).
 - Yeni çift-platformlu sistem betiği: `scripts/system/verified-backup.{ps1,sh,md}` (tarihli `.zip`/`.tar.gz` klasör yedekleme, geçici açma + SHA-256 doğrulama, atomik taşıma, üstüne yazmama/eski yedeği silmeme güvencesi, `-VerifyOnly`/`--verify-only`, JSON ve prova kipleri).
 - Yeni çift-platformlu ağ betiği: `scripts/network/net-diagnose.{ps1,sh,md}` (beş katmanlı salt okunur bağlantı teşhisi: arayüz, ağ geçidi, DNS, TCP, HTTP; milisaniye süre ölçümü, zaman sınırı, ağ geçidi `warn` devamı, JSON ve prova kipleri).

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import getpass
 import json
 import os
 import socket
@@ -13,6 +14,8 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+HARDWARE_REPORT_PS1 = REPO_ROOT / "scripts" / "hardware" / "hardware-report.ps1"
+HARDWARE_REPORT_SH = REPO_ROOT / "scripts" / "hardware" / "hardware-report.sh"
 OPEN_PORTS_PS1 = REPO_ROOT / "scripts" / "network" / "open-ports.ps1"
 OPEN_PORTS_SH = REPO_ROOT / "scripts" / "network" / "open-ports.sh"
 NET_DIAGNOSE_PS1 = REPO_ROOT / "scripts" / "network" / "net-diagnose.ps1"
@@ -1326,6 +1329,144 @@ class TestWindowsScripts(unittest.TestCase):
                     text=True,
                 )
 
+    def test_hardware_report_help_dry_run_and_validation(self) -> None:
+        res_help = _run_ps_command(
+            f"(Get-Help '{HARDWARE_REPORT_PS1}' -Full | Out-String)"
+        )
+        self.assertEqual(res_help.returncode, 0, res_help.stderr)
+        self.assertIn("hardware-report.md", res_help.stdout)
+        self.assertIn("Exit codes:", res_help.stdout)
+
+        res_dry = _run_ps_file(HARDWARE_REPORT_PS1, "-DryRun")
+        self.assertEqual(res_dry.returncode, 0, res_dry.stderr)
+        self.assertIn("Dry-Run: No system changes performed.", res_dry.stdout)
+
+        res_whatif = _run_ps_file(HARDWARE_REPORT_PS1, "-WhatIf")
+        self.assertEqual(res_whatif.returncode, 0, res_whatif.stderr)
+        self.assertIn("Dry-Run: No system changes performed.", res_whatif.stdout)
+
+        for args in (("-Json", "-DryRun"), ("-Json", "-WhatIf")):
+            with self.subTest(args=args):
+                res = _run_ps_file(HARDWARE_REPORT_PS1, *args)
+                self.assertEqual(
+                    res.returncode, 2, f"stdout={res.stdout!r} stderr={res.stderr!r}"
+                )
+                self.assertIn("Use either -Json or -DryRun.", res.stderr)
+                self.assertEqual(res.stdout.strip(), "")
+
+        res_bad = _run_ps_file(HARDWARE_REPORT_PS1, "-Bogus")
+        self.assertNotEqual(res_bad.returncode, 0)
+        self.assertEqual(res_bad.stdout.strip(), "")
+
+    def test_hardware_report_live_json_pipeline_and_privacy(self) -> None:
+        res_json = _run_ps_file(HARDWARE_REPORT_PS1, "-Json")
+        self.assertEqual(
+            res_json.returncode,
+            0,
+            f"stdout={res_json.stdout!r} stderr={res_json.stderr!r}",
+        )
+        data = json.loads(res_json.stdout)
+        expected_sections = {
+            "Virtualization",
+            "CPU",
+            "Memory",
+            "Disks",
+            "GPUs",
+            "Motherboard",
+            "UEFI",
+        }
+        self.assertEqual(set(data.keys()), expected_sections)
+        self.assertEqual(
+            set(data["Virtualization"].keys()), {"IsVirtual", "Environment"}
+        )
+        self.assertEqual(
+            set(data["CPU"].keys()),
+            {"Name", "Cores", "LogicalProcessors", "MaxClockMHz"},
+        )
+        self.assertEqual(
+            set(data["Memory"].keys()),
+            {"TotalGB", "SlotsUsed", "SlotsTotal", "MaxCapacityGB", "Modules"},
+        )
+        self.assertIsInstance(data["Memory"]["Modules"], list)
+        for mod in data["Memory"]["Modules"]:
+            self.assertEqual(
+                set(mod.keys()), {"CapacityGB", "SpeedMHz", "FormFactor"}
+            )
+        if data["Disks"] != "unchecked":
+            self.assertIsInstance(data["Disks"], list)
+            for disk in data["Disks"]:
+                self.assertEqual(
+                    set(disk.keys()),
+                    {"Model", "MediaType", "SizeGB", "InterfaceType"},
+                )
+        if data["GPUs"] != "unchecked":
+            self.assertIsInstance(data["GPUs"], list)
+            for gpu in data["GPUs"]:
+                self.assertEqual(
+                    set(gpu.keys()), {"Name", "DriverVersion", "VRAM_GB"}
+                )
+        self.assertEqual(
+            set(data["Motherboard"].keys()), {"Manufacturer", "Product"}
+        )
+        self.assertEqual(
+            set(data["UEFI"].keys()), {"Vendor", "Version", "ReleaseDate"}
+        )
+
+        # Text & pipeline mode checks.
+        res_text = _run_ps_file(HARDWARE_REPORT_PS1)
+        self.assertEqual(res_text.returncode, 0, res_text.stderr)
+        self.assertTrue(res_text.stdout.strip())
+
+        cmd_pipe = (
+            f"$r = & '{HARDWARE_REPORT_PS1}'; "
+            "if (-not ($r -is [pscustomobject])) { throw 'Not PSCustomObject' }; "
+            "$r | Select-Object Virtualization, CPU, UEFI | ConvertTo-Json -Compress -Depth 3"
+        )
+        res_pipe = _run_ps_command(cmd_pipe)
+        self.assertEqual(res_pipe.returncode, 0, res_pipe.stderr)
+        pipe_obj = json.loads(res_pipe.stdout)
+        self.assertEqual(set(pipe_obj.keys()), {"Virtualization", "CPU", "UEFI"})
+
+        # Privacy assertion: zero PII / identifiers in stdout or JSON.
+        sensitive_tokens: list[str] = []
+        for candidate in (
+            os.environ.get("COMPUTERNAME", ""),
+            socket.gethostname(),
+            getpass.getuser(),
+        ):
+            tok = candidate.strip()
+            if len(tok) >= 4:
+                sensitive_tokens.append(tok)
+
+        serial_probe = _run_ps_command(
+            "$s = @(); "
+            "try { $s += (Get-CimInstance Win32_BIOS -ErrorAction Stop).SerialNumber } catch {}; "
+            "try { $s += (Get-CimInstance Win32_BaseBoard -ErrorAction Stop).SerialNumber } catch {}; "
+            "$s | Where-Object { $_ } | ForEach-Object { $_.ToString().Trim() }"
+        )
+        generic_placeholders = {
+            "none",
+            "default string",
+            "to be filled by o.e.m.",
+            "not specified",
+            "system serial number",
+            "chassis serial number",
+            "00000000",
+        }
+        if serial_probe.returncode == 0:
+            for line in serial_probe.stdout.splitlines():
+                val = line.strip()
+                if len(val) >= 4 and val.lower() not in generic_placeholders:
+                    sensitive_tokens.append(val)
+
+        combined_lower = (res_json.stdout + "\n" + res_text.stdout).lower()
+        for secret in sensitive_tokens:
+            self.assertNotIn(
+                secret.lower(),
+                combined_lower,
+                f"Sensitive identifier leaked into hardware-report.ps1 output: {secret!r}",
+            )
+
 
 @unittest.skipIf(sys.platform == "win32", "POSIX/Linux Bash tests")
 class TestPosixScripts(unittest.TestCase):
@@ -2494,6 +2635,125 @@ class TestPosixScripts(unittest.TestCase):
                     self.assertTrue(all(s == "unchecked" for s in server_statuses))
                 finally:
                     os.chmod(unreadable_cfg, 0o600)
+
+    def test_hardware_report_help_dry_run_and_validation(self) -> None:
+        res_help = self._run_sh(HARDWARE_REPORT_SH, "--help")
+        self.assertEqual(res_help.returncode, 0, res_help.stderr)
+        self.assertIn("Exit codes:", res_help.stdout)
+
+        res_dry = self._run_sh(HARDWARE_REPORT_SH, "--dry-run")
+        self.assertEqual(res_dry.returncode, 0, res_dry.stderr)
+        self.assertIn("Dry-Run: No system changes performed.", res_dry.stdout)
+
+        bad_cases = [
+            (("--json", "--dry-run"), "use either --json or --dry-run"),
+            (("--bogus",), "unknown argument"),
+            (("--", "extra"), "unexpected positional argument"),
+        ]
+        for args, expected in bad_cases:
+            with self.subTest(args=args):
+                res = self._run_sh(HARDWARE_REPORT_SH, *args)
+                self.assertEqual(
+                    res.returncode, 2, f"stdout={res.stdout!r} stderr={res.stderr!r}"
+                )
+                self.assertIn(expected, res.stderr)
+                self.assertEqual(res.stdout.strip(), "")
+
+    def test_hardware_report_live_json_text_and_privacy(self) -> None:
+        res_json = self._run_sh(HARDWARE_REPORT_SH, "--json")
+        self.assertEqual(
+            res_json.returncode,
+            0,
+            f"stdout={res_json.stdout!r} stderr={res_json.stderr!r}",
+        )
+        data = json.loads(res_json.stdout)
+        expected_sections = {
+            "virtualization",
+            "cpu",
+            "memory",
+            "disks",
+            "gpus",
+            "motherboard",
+            "uefi",
+        }
+        self.assertEqual(set(data.keys()), expected_sections)
+        self.assertEqual(
+            set(data["virtualization"].keys()), {"is_virtual", "environment"}
+        )
+        self.assertEqual(
+            set(data["cpu"].keys()), {"name", "cores", "logical_processors"}
+        )
+        self.assertEqual(
+            set(data["memory"].keys()),
+            {"total_gb", "slots_used", "slots_total", "max_capacity_gb"},
+        )
+        if isinstance(data["disks"], list):
+            for disk in data["disks"]:
+                self.assertEqual(
+                    set(disk.keys()),
+                    {"model", "media_type", "size_gb", "transport"},
+                )
+        else:
+            self.assertEqual(data["disks"], "unchecked")
+        if isinstance(data["gpus"], list):
+            for gpu in data["gpus"]:
+                self.assertEqual(set(gpu.keys()), {"name", "vram_gb"})
+        else:
+            self.assertEqual(data["gpus"], "unchecked")
+        self.assertEqual(
+            set(data["motherboard"].keys()), {"manufacturer", "product"}
+        )
+        self.assertEqual(
+            set(data["uefi"].keys()), {"vendor", "version", "release_date"}
+        )
+
+        res_text = self._run_sh(HARDWARE_REPORT_SH)
+        self.assertEqual(res_text.returncode, 0, res_text.stderr)
+        for header in (
+            "[Virtualization]",
+            "[CPU]",
+            "[Memory]",
+            "[Disks]",
+            "[GPUs]",
+            "[Motherboard]",
+            "[UEFI]",
+        ):
+            self.assertIn(header, res_text.stdout)
+
+        # Privacy assertion: zero hostname, username, or DMI serials in output.
+        sensitive_tokens: list[str] = []
+        for candidate in (socket.gethostname(), getpass.getuser()):
+            tok = candidate.strip()
+            if len(tok) >= 4:
+                sensitive_tokens.append(tok)
+
+        generic_placeholders = {
+            "none",
+            "default string",
+            "to be filled by o.e.m.",
+            "not specified",
+            "system serial number",
+        }
+        for dmi_secret in (
+            Path("/sys/class/dmi/id/board_serial"),
+            Path("/sys/class/dmi/id/product_serial"),
+            Path("/sys/class/dmi/id/product_uuid"),
+        ):
+            try:
+                if dmi_secret.is_file():
+                    val = dmi_secret.read_text(encoding="utf-8", errors="ignore").strip()
+                    if len(val) >= 4 and val.lower() not in generic_placeholders:
+                        sensitive_tokens.append(val)
+            except OSError:
+                pass
+
+        combined_lower = (res_json.stdout + "\n" + res_text.stdout).lower()
+        for secret in sensitive_tokens:
+            self.assertNotIn(
+                secret.lower(),
+                combined_lower,
+                f"Sensitive identifier leaked into hardware-report.sh output: {secret!r}",
+            )
 
 
 if __name__ == "__main__":

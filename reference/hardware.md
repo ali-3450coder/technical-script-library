@@ -111,6 +111,8 @@ Tek ölçüme güvenme, `vmstat` ve `top` ilk raporunu sayma. `Get-Counter` saya
 
 `1234` yerine kendi PID değerini, `D:\surucu-yedek` yerine önceden açtığın klasörü yaz. Windows onarımında önce DISM, sonra `sfc` çalıştır. Bölümleme ve biçimlendirme komutları bu sayfada yoktur, sanal disk üzerindeki denemesi [38. derste](../lessons/5-hardware/38-disk-sagligi-bolum.md).
 
+Paylaşılabilir, seri numarası ve makine adı içermeyen donanım envanteri raporu için hazır betik: [hardware-report](../scripts/hardware/hardware-report.md).
+
 ## Bu konunun dersleri
 
 - [36. Donanım envanteri](../lessons/5-hardware/36-donanim-envanteri.md)

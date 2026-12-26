@@ -111,6 +111,7 @@ Başkasının güvenle çalıştıracağı profesyonel betikler yazıp yayımlar
 | :--- | :--- | :--- |
 | [admin-report](scripts/security/admin-report.md) | Yönetici yetkili hesapları listeler | Windows, Linux |
 | [folder-integrity](scripts/security/folder-integrity.md) | Klasör için SHA-256 özet listesi çıkarır ve doğrular | Windows, Linux |
+| [hardware-report](scripts/hardware/hardware-report.md) | Paylaşılabilir, kimlik bilgisiz donanım envanteri raporu çıkarır | Windows, Linux |
 | [large-files](scripts/system/large-files.md) | Verilen klasördeki en büyük dosyaları raporlar | Windows, Linux |
 | [net-diagnose](scripts/network/net-diagnose.md) | Ağ bağlantısını beş katmanda sırayla sınar, ilk bozulan katmanı bildirir | Windows, Linux |
 | [open-ports](scripts/network/open-ports.md) | Açık portları bulur, onayla kapatır | Windows, Linux |
@@ -137,7 +138,6 @@ Başkasının güvenle çalıştıracağı profesyonel betikler yazıp yayımlar
 - Birleşmiş dal raporu ([Dallar, çakışma ve geçmişi düzenleme](lessons/4-workflow/31-git-dal-cakisma.md))
 - PowerShell sürüm uyumluluk denetimi ([PowerShell 7 ile 5.1 yan yana](lessons/4-workflow/33-powershell-7.md))
 - Taşınabilir `dash` sistem sağlığı sürümü ([Her yerde çalışan sh betiği](lessons/4-workflow/35-tasinabilir-sh.md))
-- Donanım envanteri raporu ([Donanım envanteri](lessons/5-hardware/36-donanim-envanteri.md))
 - Darboğaz örnekleyici ([Yavaşlığın nedenini bulma](lessons/5-hardware/37-performans-darbogaz.md))
 - Disk sağlığı raporu ([Disk sağlığı, bölüm ve bağlama](lessons/5-hardware/38-disk-sagligi-bolum.md))
 - Pil raporu ([Güç, pil ve sıcaklık](lessons/5-hardware/39-guc-pil-sicaklik.md))

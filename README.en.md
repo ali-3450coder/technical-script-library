@@ -80,6 +80,7 @@ Have a specific problem? Start with **[Find a fix by symptom](./reference/needs.
 | :--- | :--- | :--- | :--- |
 | [admin-report](./scripts/security/admin-report.md) | Report accounts with administrator privileges | [`admin-report.ps1`](./scripts/security/admin-report.ps1) | [`admin-report.sh`](./scripts/security/admin-report.sh) |
 | [folder-integrity](./scripts/security/folder-integrity.md) | Create and verify SHA-256 folder integrity manifests | [`folder-integrity.ps1`](./scripts/security/folder-integrity.ps1) | [`folder-integrity.sh`](./scripts/security/folder-integrity.sh) |
+| [hardware-report](./scripts/hardware/hardware-report.md) | Generate a shareable, privacy-safe hardware inventory report | [`hardware-report.ps1`](./scripts/hardware/hardware-report.ps1) | [`hardware-report.sh`](./scripts/hardware/hardware-report.sh) |
 | [large-files](./scripts/system/large-files.md) | Report the largest files in a directory | [`large-files.ps1`](./scripts/system/large-files.ps1) | [`large-files.sh`](./scripts/system/large-files.sh) |
 | [net-diagnose](./scripts/network/net-diagnose.md) | Run a 5-layer network diagnostic and report the first failing layer | [`net-diagnose.ps1`](./scripts/network/net-diagnose.ps1) | [`net-diagnose.sh`](./scripts/network/net-diagnose.sh) |
 | [open-ports](./scripts/network/open-ports.md) | Find open ports, close with confirmation | [`open-ports.ps1`](./scripts/network/open-ports.ps1) | [`open-ports.sh`](./scripts/network/open-ports.sh) |
