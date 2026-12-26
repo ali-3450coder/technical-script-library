@@ -170,6 +170,7 @@ Ne yapmak istediğini bul, üç terminaldeki karşılığını gör. Bir sorunun
 | [net-diagnose](./scripts/network/net-diagnose.md) | Ağ bağlantısını beş katmanda sırayla sınar, ilk bozulan katmanı bildirir | Windows, Linux |
 | [open-ports](./scripts/network/open-ports.md) | Açık portları bulur, onayla kapatır | Windows, Linux |
 | [system-health](./scripts/system/system-health.md) | Sistem ve boş disk alanını raporlar | Windows, Linux |
+| [verified-backup](./scripts/system/verified-backup.md) | Klasörü tarihli arşive alır, açıp SHA-256 ile doğrular | Windows, Linux |
 
 **Windows:** 8080 portunu kimin açtığını bul, kapatmayı önce prova et.
 

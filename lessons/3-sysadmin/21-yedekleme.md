@@ -210,6 +210,8 @@ Karşılaştırma dosya adına veya boyutuna değil içeriğe bakar. `Get-FileHa
 
 </details>
 
+Kendi denemeni tamamladıktan sonra depodaki hazır sürümle karşılaştırabilirsin: [verified-backup](../../scripts/system/verified-backup.md).
+
 ---
 
 - **Önceki:** [Ağ teşhisi](20-ag-teshisi.md)

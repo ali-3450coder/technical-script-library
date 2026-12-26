@@ -5,6 +5,7 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 ## [Unreleased]
 
 ### Eklendi
+- Yeni çift-platformlu sistem betiği: `scripts/system/verified-backup.{ps1,sh,md}` (tarihli `.zip`/`.tar.gz` klasör yedekleme, geçici açma + SHA-256 doğrulama, atomik taşıma, üstüne yazmama/eski yedeği silmeme güvencesi, `-VerifyOnly`/`--verify-only`, JSON ve prova kipleri).
 - Yeni çift-platformlu ağ betiği: `scripts/network/net-diagnose.{ps1,sh,md}` (beş katmanlı salt okunur bağlantı teşhisi: arayüz, ağ geçidi, DNS, TCP, HTTP; milisaniye süre ölçümü, zaman sınırı, ağ geçidi `warn` devamı, JSON ve prova kipleri).
 - Yeni çift-platformlu sistem betiği: `scripts/system/large-files.{ps1,sh,md}` (özyinelemeli büyük dosya raporu, `-Top`/`--top` sınırı, boşluk/Türkçe dosya adı desteği, JSON ve prova kipleri).
 - Yeni çift-platformlu güvenlik betiği: `scripts/security/folder-integrity.{ps1,sh,md}` (çapraz uyumlu SHA-256 klasör özet listesi oluşturma ve doğrulama, boşluk/Türkçe karakter desteği, `0`/`1`/`2` çıkış kodları).
