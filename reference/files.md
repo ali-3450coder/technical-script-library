@@ -40,6 +40,8 @@ Bu komutlar yalnızca bilgi verir.
 
 `robocopy` 0-7 arası çıkış kodlarını başarı sayar. Örneğin 1, dosyaların kopyalandığını söyler.
 
+Hazır klasör bütünlük denetimi: [folder-integrity](../scripts/security/folder-integrity.md).
+
 ## Bu konunun dersleri
 
 - [02. Klasörlerde yön bulma](../lessons/1-basics/02-yon-bulma.md)

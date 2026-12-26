@@ -17,6 +17,8 @@ OPEN_PORTS_PS1 = REPO_ROOT / "scripts" / "network" / "open-ports.ps1"
 OPEN_PORTS_SH = REPO_ROOT / "scripts" / "network" / "open-ports.sh"
 ADMIN_REPORT_PS1 = REPO_ROOT / "scripts" / "security" / "admin-report.ps1"
 ADMIN_REPORT_SH = REPO_ROOT / "scripts" / "security" / "admin-report.sh"
+FOLDER_INTEGRITY_PS1 = REPO_ROOT / "scripts" / "security" / "folder-integrity.ps1"
+FOLDER_INTEGRITY_SH = REPO_ROOT / "scripts" / "security" / "folder-integrity.sh"
 SYSTEM_HEALTH_PS1 = REPO_ROOT / "scripts" / "system" / "system-health.ps1"
 SYSTEM_HEALTH_SH = REPO_ROOT / "scripts" / "system" / "system-health.sh"
 TEMPLATE_PS1 = REPO_ROOT / "templates" / "script.ps1"
@@ -421,6 +423,201 @@ class TestWindowsScripts(unittest.TestCase):
                 self.assertIn("Use either -Json or -DryRun.", res.stderr)
                 self.assertEqual(res.stdout.strip(), "")
 
+    def test_folder_integrity_validation_and_help(self) -> None:
+        res_help = _run_ps_command(
+            f"(Get-Help '{FOLDER_INTEGRITY_PS1}' -Full | Out-String)"
+        )
+        self.assertEqual(res_help.returncode, 0, res_help.stderr)
+        self.assertIn("folder-integrity.md", res_help.stdout)
+        self.assertIn("Exit codes:", res_help.stdout)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "hedef klasor"
+            root.mkdir()
+            manifest_ok = Path(tmp) / "ozet.sha256"
+            manifest_inside = root / "ozet.sha256"
+
+            cases = [
+                (("-Manifest", str(manifest_ok)), "-Path is required"),
+                (("-Path", str(root)), "-Manifest is required"),
+                (
+                    ("-Path", str(Path(tmp) / "yok"), "-Manifest", str(manifest_ok)),
+                    "target directory not found",
+                ),
+                (
+                    ("-Path", str(root), "-Manifest", str(manifest_inside), "-Mode", "Create"),
+                    "outside the target directory",
+                ),
+                (
+                    ("-Path", str(root), "-Manifest", str(manifest_ok), "-Mode", "Verify", "-Force"),
+                    "-Force is only valid",
+                ),
+                (
+                    ("-Path", str(root), "-Manifest", str(manifest_ok), "-Json", "-DryRun"),
+                    "Use either -Json or -DryRun.",
+                ),
+                (
+                    ("-Path", str(root), "-Manifest", str(manifest_ok), "-Json", "-WhatIf"),
+                    "Use either -Json or -DryRun.",
+                ),
+            ]
+            for args, expected_err in cases:
+                with self.subTest(args=args):
+                    res = _run_ps_file(FOLDER_INTEGRITY_PS1, *args)
+                    self.assertEqual(
+                        res.returncode, 2, f"stdout={res.stdout!r} stderr={res.stderr!r}"
+                    )
+                    self.assertIn(expected_err, res.stderr)
+                    self.assertEqual(res.stdout.strip(), "")
+
+    def test_folder_integrity_create_verify_diff_turkish_and_spaces(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "deneme klasor"
+            root.mkdir()
+            f_tr = root / "rapor örneği.txt"
+            f_sp = root / "ikinci dosya.txt"
+            f_del = root / "silinecek.txt"
+            f_tr.write_text("ilk icerik\n", encoding="utf-8")
+            f_sp.write_text("ikinci icerik\n", encoding="utf-8")
+            f_del.write_text("silinecek icerik\n", encoding="utf-8")
+            manifest = Path(tmp) / "manifest.sha256"
+
+            res_dry = _run_ps_file(
+                FOLDER_INTEGRITY_PS1,
+                "-Path",
+                str(root),
+                "-Manifest",
+                str(manifest),
+                "-Mode",
+                "Create",
+                "-DryRun",
+            )
+            self.assertEqual(res_dry.returncode, 0, res_dry.stderr)
+            self.assertIn("Dry-Run: would hash 3 file(s)", res_dry.stdout)
+            self.assertFalse(manifest.exists())
+
+            res_create = _run_ps_file(
+                FOLDER_INTEGRITY_PS1,
+                "-Path",
+                str(root),
+                "-Manifest",
+                str(manifest),
+                "-Mode",
+                "Create",
+                "-Json",
+            )
+            self.assertEqual(res_create.returncode, 0, res_create.stderr)
+            created = json.loads(res_create.stdout)
+            self.assertEqual(created["Mode"], "Create")
+            self.assertEqual(created["FileCount"], 3)
+            self.assertTrue(manifest.is_file())
+            self.assertFalse(manifest.read_bytes().startswith(b"\xef\xbb\xbf"))
+
+            res_no_force = _run_ps_file(
+                FOLDER_INTEGRITY_PS1,
+                "-Path",
+                str(root),
+                "-Manifest",
+                str(manifest),
+                "-Mode",
+                "Create",
+            )
+            self.assertEqual(res_no_force.returncode, 2, res_no_force.stderr)
+            self.assertIn("-Force", res_no_force.stderr)
+
+            res_force = _run_ps_file(
+                FOLDER_INTEGRITY_PS1,
+                "-Path",
+                str(root),
+                "-Manifest",
+                str(manifest),
+                "-Mode",
+                "Create",
+                "-Force",
+                "-Json",
+            )
+            self.assertEqual(res_force.returncode, 0, res_force.stderr)
+            self.assertEqual(json.loads(res_force.stdout)["FileCount"], 3)
+
+            res_clean_json = _run_ps_file(
+                FOLDER_INTEGRITY_PS1,
+                "-Path",
+                str(root),
+                "-Manifest",
+                str(manifest),
+                "-Mode",
+                "Verify",
+                "-Json",
+            )
+            self.assertEqual(res_clean_json.returncode, 0, res_clean_json.stderr)
+            clean = json.loads(res_clean_json.stdout)
+            self.assertEqual(clean["Mode"], "Verify")
+            self.assertEqual(clean["Status"], "ok")
+            self.assertEqual(clean["Modified"], [])
+            self.assertEqual(clean["Added"], [])
+            self.assertEqual(clean["Removed"], [])
+
+            res_clean_text = _run_ps_file(
+                FOLDER_INTEGRITY_PS1,
+                "-Path",
+                str(root),
+                "-Manifest",
+                str(manifest),
+                "-Mode",
+                "Verify",
+            )
+            self.assertEqual(res_clean_text.returncode, 0, res_clean_text.stderr)
+            self.assertIn("OK: All 3 files match the manifest.", res_clean_text.stdout)
+
+            # Mutate: modify 1, delete 1, add 1.
+            f_tr.write_text("degisen icerik\n", encoding="utf-8")
+            f_del.unlink()
+            f_add = root / "yeni dosya ş.txt"
+            f_add.write_text("eklenen icerik\n", encoding="utf-8")
+
+            res_diff_json = _run_ps_file(
+                FOLDER_INTEGRITY_PS1,
+                "-Path",
+                str(root),
+                "-Manifest",
+                str(manifest),
+                "-Mode",
+                "Verify",
+                "-Json",
+            )
+            self.assertEqual(res_diff_json.returncode, 1, res_diff_json.stderr)
+            diff = json.loads(res_diff_json.stdout)
+            self.assertEqual(diff["Status"], "changed")
+            self.assertEqual(diff["Modified"], ["rapor örneği.txt"])
+            self.assertEqual(diff["Added"], ["yeni dosya ş.txt"])
+            self.assertEqual(diff["Removed"], ["silinecek.txt"])
+
+            cmd_pipe = (
+                f"$rows = @(& '{FOLDER_INTEGRITY_PS1}' -Path '{root}' -Manifest '{manifest}' -Mode Verify); "
+                "$rc = $LASTEXITCODE; "
+                "if ($rc -ne 1) { throw ('Expected exit 1, got ' + $rc) }; "
+                "if ($rows.Count -ne 3) { throw ('Expected 3 rows, got ' + $rows.Count) }; "
+                "if (-not ($rows[0] -is [pscustomobject])) { throw 'Not a PSCustomObject' }; "
+                "$rows | ForEach-Object { $_.Status } | ConvertTo-Json -Compress"
+            )
+            res_pipe = _run_ps_command(cmd_pipe)
+            self.assertEqual(res_pipe.returncode, 0, res_pipe.stderr)
+            self.assertEqual(json.loads(res_pipe.stdout), ["Modified", "Added", "Removed"])
+
+            bad_manifest = Path(tmp) / "bad.sha256"
+            bad_manifest.write_text("not-a-sha256  foo.txt\n", encoding="utf-8")
+            res_bad = _run_ps_file(
+                FOLDER_INTEGRITY_PS1,
+                "-Path",
+                str(root),
+                "-Manifest",
+                str(bad_manifest),
+                "-Mode",
+                "Verify",
+            )
+            self.assertEqual(res_bad.returncode, 2, res_bad.stderr)
+            self.assertIn("malformed manifest", res_bad.stderr)
+
 
 @unittest.skipIf(sys.platform == "win32", "POSIX/Linux Bash tests")
 class TestPosixScripts(unittest.TestCase):
@@ -703,6 +900,189 @@ class TestPosixScripts(unittest.TestCase):
             self.assertIn("NAME", res_table.stdout)
             self.assertIn("sudo,wheel", res_table.stdout)
             self.assertIn("unknown", res_table.stdout)
+
+    def test_folder_integrity_help_and_flag_validation(self) -> None:
+        res_help = self._run_sh(FOLDER_INTEGRITY_SH, "--help")
+        self.assertEqual(res_help.returncode, 0, res_help.stderr)
+        self.assertIn("Exit codes:", res_help.stdout)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "hedef klasor"
+            root.mkdir()
+            manifest_ok = Path(tmp) / "ozet.sha256"
+            manifest_inside = root / "ozet.sha256"
+
+            bad_cases = [
+                (("--path", str(root), "--manifest", str(manifest_ok)), "specify either --create or --verify"),
+                (
+                    ("--path", str(root), "--manifest", str(manifest_ok), "--create", "--verify"),
+                    "use either --create or --verify",
+                ),
+                (
+                    ("--path", str(root), "--manifest", str(manifest_ok), "--create", "--json", "--dry-run"),
+                    "use either --json or --dry-run",
+                ),
+                (
+                    ("--path", str(root), "--manifest", str(manifest_ok), "--verify", "--force"),
+                    "--force is only valid",
+                ),
+                (("--manifest", str(manifest_ok), "--create"), "--path is required"),
+                (("--path", str(root), "--create"), "--manifest is required"),
+                (
+                    ("--path", str(root), "--manifest", str(manifest_inside), "--create"),
+                    "outside the target directory",
+                ),
+                (("--bogus",), "unknown argument"),
+                (("--", "extra"), "unexpected positional argument"),
+            ]
+            for args, expected in bad_cases:
+                with self.subTest(args=args):
+                    res = self._run_sh(FOLDER_INTEGRITY_SH, *args)
+                    self.assertEqual(
+                        res.returncode, 2, f"stdout={res.stdout!r} stderr={res.stderr!r}"
+                    )
+                    self.assertIn(expected, res.stderr)
+
+    def test_folder_integrity_create_verify_diff_turkish_and_spaces(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "deneme klasor"
+            root.mkdir()
+            f_tr = root / "rapor örneği.txt"
+            f_sp = root / "ikinci dosya.txt"
+            f_del = root / "silinecek.txt"
+            f_tr.write_text("ilk icerik\n", encoding="utf-8")
+            f_sp.write_text("ikinci icerik\n", encoding="utf-8")
+            f_del.write_text("silinecek icerik\n", encoding="utf-8")
+            manifest = Path(tmp) / "manifest.sha256"
+
+            res_dry = self._run_sh(
+                FOLDER_INTEGRITY_SH,
+                "--path",
+                str(root),
+                "--manifest",
+                str(manifest),
+                "--create",
+                "--dry-run",
+            )
+            self.assertEqual(res_dry.returncode, 0, res_dry.stderr)
+            self.assertIn("Dry-Run: would hash 3 file(s)", res_dry.stdout)
+            self.assertFalse(manifest.exists())
+
+            res_create = self._run_sh(
+                FOLDER_INTEGRITY_SH,
+                "--path",
+                str(root),
+                "--manifest",
+                str(manifest),
+                "--create",
+                "--json",
+            )
+            self.assertEqual(res_create.returncode, 0, res_create.stderr)
+            created = json.loads(res_create.stdout)
+            self.assertEqual(created["mode"], "create")
+            self.assertEqual(created["file_count"], 3)
+            self.assertTrue(manifest.is_file())
+
+            res_no_force = self._run_sh(
+                FOLDER_INTEGRITY_SH,
+                "--path",
+                str(root),
+                "--manifest",
+                str(manifest),
+                "--create",
+            )
+            self.assertEqual(res_no_force.returncode, 2, res_no_force.stderr)
+            self.assertIn("--force", res_no_force.stderr)
+
+            res_force = self._run_sh(
+                FOLDER_INTEGRITY_SH,
+                "--path",
+                str(root),
+                "--manifest",
+                str(manifest),
+                "--create",
+                "--force",
+                "--json",
+            )
+            self.assertEqual(res_force.returncode, 0, res_force.stderr)
+            self.assertEqual(json.loads(res_force.stdout)["file_count"], 3)
+
+            res_clean_json = self._run_sh(
+                FOLDER_INTEGRITY_SH,
+                "--path",
+                str(root),
+                "--manifest",
+                str(manifest),
+                "--verify",
+                "--json",
+            )
+            self.assertEqual(res_clean_json.returncode, 0, res_clean_json.stderr)
+            clean = json.loads(res_clean_json.stdout)
+            self.assertEqual(clean["mode"], "verify")
+            self.assertEqual(clean["status"], "ok")
+            self.assertEqual(clean["modified"], [])
+            self.assertEqual(clean["added"], [])
+            self.assertEqual(clean["removed"], [])
+
+            res_clean_text = self._run_sh(
+                FOLDER_INTEGRITY_SH,
+                "--path",
+                str(root),
+                "--manifest",
+                str(manifest),
+                "--verify",
+            )
+            self.assertEqual(res_clean_text.returncode, 0, res_clean_text.stderr)
+            self.assertIn("OK: All 3 files match the manifest.", res_clean_text.stdout)
+
+            # Mutate: modify 1, delete 1, add 1.
+            f_tr.write_text("degisen icerik\n", encoding="utf-8")
+            f_del.unlink()
+            f_add = root / "yeni dosya ş.txt"
+            f_add.write_text("eklenen icerik\n", encoding="utf-8")
+
+            res_diff_json = self._run_sh(
+                FOLDER_INTEGRITY_SH,
+                "--path",
+                str(root),
+                "--manifest",
+                str(manifest),
+                "--verify",
+                "--json",
+            )
+            self.assertEqual(res_diff_json.returncode, 1, res_diff_json.stderr)
+            diff = json.loads(res_diff_json.stdout)
+            self.assertEqual(diff["status"], "changed")
+            self.assertEqual(diff["modified"], ["rapor örneği.txt"])
+            self.assertEqual(diff["added"], ["yeni dosya ş.txt"])
+            self.assertEqual(diff["removed"], ["silinecek.txt"])
+
+            res_diff_table = self._run_sh(
+                FOLDER_INTEGRITY_SH,
+                "--path",
+                str(root),
+                "--manifest",
+                str(manifest),
+                "--verify",
+            )
+            self.assertEqual(res_diff_table.returncode, 1, res_diff_table.stderr)
+            self.assertIn("STATUS", res_diff_table.stdout)
+            self.assertIn("modified", res_diff_table.stdout)
+            self.assertIn("added", res_diff_table.stdout)
+            self.assertIn("removed", res_diff_table.stdout)
+
+            bad_manifest = Path(tmp) / "bad.sha256"
+            bad_manifest.write_text("not-a-sha256  foo.txt\n", encoding="utf-8")
+            res_bad = self._run_sh(
+                FOLDER_INTEGRITY_SH,
+                "--path",
+                str(root),
+                "--manifest",
+                str(bad_manifest),
+                "--verify",
+            )
+            self.assertEqual(res_bad.returncode, 2, res_bad.stderr)
+            self.assertIn("malformed manifest", res_bad.stderr)
 
 
 if __name__ == "__main__":

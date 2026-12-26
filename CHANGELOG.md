@@ -5,6 +5,7 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 ## [Unreleased]
 
 ### Eklendi
+- Yeni çift-platformlu güvenlik betiği: `scripts/security/folder-integrity.{ps1,sh,md}` (çapraz uyumlu SHA-256 klasör özet listesi oluşturma ve doğrulama, boşluk/Türkçe karakter desteği, `0`/`1`/`2` çıkış kodları).
 - Yeni çift-platformlu güvenlik betiği: `scripts/security/admin-report.{ps1,sh,md}` (SID tabanlı Windows yönetici grubu + Linux UID 0 / `sudo`/`wheel`/`admin` denetimi).
 - Topluluk ve açık kaynak yönetim altyapısı: [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [CHANGELOG.md](CHANGELOG.md), yapılandırılmış GitHub Issue formları ve PR şablonu.
 
