@@ -114,6 +114,7 @@ Başkasının güvenle çalıştıracağı profesyonel betikler yazıp yayımlar
 | [large-files](scripts/system/large-files.md) | Verilen klasördeki en büyük dosyaları raporlar | Windows, Linux |
 | [net-diagnose](scripts/network/net-diagnose.md) | Ağ bağlantısını beş katmanda sırayla sınar, ilk bozulan katmanı bildirir | Windows, Linux |
 | [open-ports](scripts/network/open-ports.md) | Açık portları bulur, onayla kapatır | Windows, Linux |
+| [ssh-audit](scripts/network/ssh-audit.md) | SSH sunucu ayarlarını ve özel anahtar izinlerini salt okunur denetler | Windows, Linux |
 | [system-health](scripts/system/system-health.md) | Sistem ve boş disk alanını raporlar | Windows, Linux |
 | [verified-backup](scripts/system/verified-backup.md) | Klasörü tarihli arşive alır, açıp SHA-256 ile doğrular | Windows, Linux |
 
@@ -129,7 +130,6 @@ Başkasının güvenle çalıştıracağı profesyonel betikler yazıp yayımlar
 - Geçici dosya temizliği ([Disk ve depolama](lessons/3-sysadmin/18-disk-depolama.md))
 - Güncelleme denetimi ([Program kurma ve güncelleme](lessons/3-sysadmin/19-paket-yonetimi.md))
 - Görev kurma ve kaldırma yardımcısı ([Zamanlanmış görevler](lessons/3-sysadmin/22-zamanlanmis-gorev.md))
-- SSH ayar denetimi ([SSH ile uzak yönetim](lessons/3-sysadmin/23-uzak-yonetim.md))
 - Taşınabilir profil örnekleri ([Terminalini hızlandırma](lessons/4-workflow/26-terminal-ayarlari.md))
 - Toplu yeniden adlandırma ([İleri metin işleme](lessons/4-workflow/27-metin-isleme.md))
 - Servis durum denetimi ([JSON ve web servisleri](lessons/4-workflow/28-json-api.md))

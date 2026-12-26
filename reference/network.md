@@ -32,7 +32,7 @@ Bu komutlar yalnızca bilgi verir.
 | DNS önbelleğini temizle | `ipconfig /flushdns` | `Clear-DnsClientCache` | `sudo resolvectl flush-caches` |
 | Dosya indir | `curl -LO https://example.com/a.zip` | `Invoke-WebRequest https://example.com/a.zip -OutFile a.zip` | `curl -LO https://example.com/a.zip` |
 
-Portu programıyla listeleyip onayla kapatmak için hazır betik: [open-ports](../scripts/network/open-ports.md). Bağlantıyı beş katmanda sırayla sınamak için: [net-diagnose](../scripts/network/net-diagnose.md).
+Portu programıyla listeleyip onayla kapatmak için hazır betik: [open-ports](../scripts/network/open-ports.md). Bağlantıyı beş katmanda sırayla sınamak için: [net-diagnose](../scripts/network/net-diagnose.md). SSH sunucu ayarlarını ve özel anahtar izinlerini salt okunur denetlemek için: [ssh-audit](../scripts/network/ssh-audit.md).
 
 Bash'te `tracepath` kurulu değilse: `sudo apt install iputils-tracepath`.
 

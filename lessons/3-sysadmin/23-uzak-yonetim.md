@@ -242,6 +242,8 @@ tmux bağlantı kopmasına dayanır, makinenin yeniden başlamasına dayanmaz. H
 
 </details>
 
+Kendi denemeni tamamladıktan sonra depodaki hazır sürümle karşılaştırabilirsin: [ssh-audit](../../scripts/network/ssh-audit.md).
+
 ---
 
 - **Önceki:** [Zamanlanmış görevler](22-zamanlanmis-gorev.md)
