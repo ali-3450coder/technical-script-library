@@ -80,6 +80,7 @@ Have a specific problem? Start with **[Find a fix by symptom](./reference/needs.
 | :--- | :--- | :--- | :--- |
 | [admin-report](./scripts/security/admin-report.md) | Report accounts with administrator privileges | [`admin-report.ps1`](./scripts/security/admin-report.ps1) | [`admin-report.sh`](./scripts/security/admin-report.sh) |
 | [folder-integrity](./scripts/security/folder-integrity.md) | Create and verify SHA-256 folder integrity manifests | [`folder-integrity.ps1`](./scripts/security/folder-integrity.ps1) | [`folder-integrity.sh`](./scripts/security/folder-integrity.sh) |
+| [large-files](./scripts/system/large-files.md) | Report the largest files in a directory | [`large-files.ps1`](./scripts/system/large-files.ps1) | [`large-files.sh`](./scripts/system/large-files.sh) |
 | [open-ports](./scripts/network/open-ports.md) | Find open ports, close with confirmation | [`open-ports.ps1`](./scripts/network/open-ports.ps1) | [`open-ports.sh`](./scripts/network/open-ports.sh) |
 | [system-health](./scripts/system/system-health.md) | System and free disk space report | [`system-health.ps1`](./scripts/system/system-health.ps1) | [`system-health.sh`](./scripts/system/system-health.sh) |
 

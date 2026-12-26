@@ -19,6 +19,8 @@ ADMIN_REPORT_PS1 = REPO_ROOT / "scripts" / "security" / "admin-report.ps1"
 ADMIN_REPORT_SH = REPO_ROOT / "scripts" / "security" / "admin-report.sh"
 FOLDER_INTEGRITY_PS1 = REPO_ROOT / "scripts" / "security" / "folder-integrity.ps1"
 FOLDER_INTEGRITY_SH = REPO_ROOT / "scripts" / "security" / "folder-integrity.sh"
+LARGE_FILES_PS1 = REPO_ROOT / "scripts" / "system" / "large-files.ps1"
+LARGE_FILES_SH = REPO_ROOT / "scripts" / "system" / "large-files.sh"
 SYSTEM_HEALTH_PS1 = REPO_ROOT / "scripts" / "system" / "system-health.ps1"
 SYSTEM_HEALTH_SH = REPO_ROOT / "scripts" / "system" / "system-health.sh"
 TEMPLATE_PS1 = REPO_ROOT / "templates" / "script.ps1"
@@ -618,6 +620,127 @@ class TestWindowsScripts(unittest.TestCase):
             self.assertEqual(res_bad.returncode, 2, res_bad.stderr)
             self.assertIn("malformed manifest", res_bad.stderr)
 
+    def test_large_files_validation_dry_run_and_help(self) -> None:
+        res_help = _run_ps_command(
+            f"(Get-Help '{LARGE_FILES_PS1}' -Full | Out-String)"
+        )
+        self.assertEqual(res_help.returncode, 0, res_help.stderr)
+        self.assertIn("large-files.md", res_help.stdout)
+        self.assertIn("Exit codes:", res_help.stdout)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "deneme klasor"
+            root.mkdir()
+            not_a_dir = Path(tmp) / "dosya.txt"
+            not_a_dir.write_text("merhaba\n", encoding="utf-8")
+
+            res_dry = _run_ps_file(LARGE_FILES_PS1, "-Path", str(root), "-DryRun")
+            self.assertEqual(res_dry.returncode, 0, res_dry.stderr)
+            self.assertIn("Dry-Run: No system changes performed.", res_dry.stdout)
+
+            res_whatif = _run_ps_file(LARGE_FILES_PS1, "-Path", str(root), "-WhatIf")
+            self.assertEqual(res_whatif.returncode, 0, res_whatif.stderr)
+            self.assertIn("Dry-Run: No system changes performed.", res_whatif.stdout)
+
+            bad_cases = [
+                (("-Path", str(Path(tmp) / "olmayan")), "target directory not found"),
+                (("-Path", str(not_a_dir)), "target directory not found"),
+                (("-Path", str(root), "-Top", "0"), "-Top must be a positive integer"),
+                (("-Path", str(root), "-Top", "-5"), "-Top must be a positive integer"),
+                (("-Path", str(root), "-Json", "-DryRun"), "Use either -Json or -DryRun."),
+                (("-Path", str(root), "-Json", "-WhatIf"), "Use either -Json or -DryRun."),
+            ]
+            for args, expected_err in bad_cases:
+                with self.subTest(args=args):
+                    res = _run_ps_file(LARGE_FILES_PS1, *args)
+                    self.assertEqual(
+                        res.returncode, 2, f"stdout={res.stdout!r} stderr={res.stderr!r}"
+                    )
+                    self.assertIn(expected_err, res.stderr)
+                    self.assertEqual(res.stdout.strip(), "")
+
+    def test_large_files_ranking_turkish_spaces_empty_and_pipeline(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            empty_dir = Path(tmp) / "bos klasor"
+            empty_dir.mkdir()
+
+            res_empty_json = _run_ps_file(LARGE_FILES_PS1, "-Path", str(empty_dir), "-Json")
+            self.assertEqual(res_empty_json.returncode, 0, res_empty_json.stderr)
+            self.assertEqual(json.loads(res_empty_json.stdout), [])
+
+            res_empty_text = _run_ps_file(LARGE_FILES_PS1, "-Path", str(empty_dir))
+            self.assertEqual(res_empty_text.returncode, 0, res_empty_text.stderr)
+            self.assertIn("No files found.", res_empty_text.stdout)
+
+            root = Path(tmp) / "veri klasörü"
+            sub = root / "alt klasör"
+            sub.mkdir(parents=True)
+            (root / "büyük rapor.bin").write_bytes(b"a" * 1_572_864)
+            (sub / "orta dosya.txt").write_bytes(b"b" * 524_288)
+            (root / "küçük.txt").write_bytes(b"c" * 4_096)
+            (root / "b-esit.txt").write_bytes(b"d" * 4_096)
+            (root / "a-esit.txt").write_bytes(b"e" * 4_096)
+
+            res_all = _run_ps_file(LARGE_FILES_PS1, "-Path", str(root), "-Json")
+            self.assertEqual(res_all.returncode, 0, res_all.stderr)
+            items = json.loads(res_all.stdout)
+            self.assertEqual(len(items), 5)
+            self.assertEqual(
+                [item["Path"] for item in items],
+                [
+                    "büyük rapor.bin",
+                    "alt klasör/orta dosya.txt",
+                    "a-esit.txt",
+                    "b-esit.txt",
+                    "küçük.txt",
+                ],
+            )
+            self.assertEqual(items[0]["SizeBytes"], 1_572_864)
+            self.assertEqual(items[0]["SizeMB"], 1.5)
+            self.assertEqual(items[1]["SizeBytes"], 524_288)
+            self.assertEqual(items[1]["SizeMB"], 0.5)
+            self.assertEqual(items[2]["SizeBytes"], 4_096)
+            self.assertEqual(items[2]["SizeMB"], 0.0)
+
+            res_top2 = _run_ps_file(
+                LARGE_FILES_PS1, "-Path", str(root), "-Top", "2", "-Json"
+            )
+            self.assertEqual(res_top2.returncode, 0, res_top2.stderr)
+            top2 = json.loads(res_top2.stdout)
+            self.assertEqual(len(top2), 2)
+            self.assertEqual(
+                [item["Path"] for item in top2],
+                ["büyük rapor.bin", "alt klasör/orta dosya.txt"],
+            )
+
+            res_top1 = _run_ps_file(
+                LARGE_FILES_PS1, "-Path", str(root), "-Top", "1", "-Json"
+            )
+            self.assertEqual(res_top1.returncode, 0, res_top1.stderr)
+            top1 = json.loads(res_top1.stdout)
+            self.assertIsInstance(top1, list)
+            self.assertEqual(len(top1), 1)
+            self.assertEqual(top1[0]["Path"], "büyük rapor.bin")
+
+            cmd_pipe = (
+                f"$rows = @(& '{LARGE_FILES_PS1}' -Path '{root}' -Top 2); "
+                "if ($rows.Count -ne 2) { throw ('Expected 2 rows, got ' + $rows.Count) }; "
+                "if (-not ($rows[0] -is [pscustomobject])) { throw 'Not a PSCustomObject' }; "
+                "if (-not ($rows[0].SizeBytes -is [int64])) { throw 'SizeBytes is not int64' }; "
+                "if (-not ($rows[0].SizeMB -is [double])) { throw 'SizeMB is not double' }; "
+                "$rows | Select-Object SizeBytes, SizeMB | ConvertTo-Json -Compress"
+            )
+            res_pipe = _run_ps_command(cmd_pipe)
+            self.assertEqual(res_pipe.returncode, 0, res_pipe.stderr)
+            piped = json.loads(res_pipe.stdout)
+            self.assertEqual(
+                piped,
+                [
+                    {"SizeBytes": 1_572_864, "SizeMB": 1.5},
+                    {"SizeBytes": 524_288, "SizeMB": 0.5},
+                ],
+            )
+
 
 @unittest.skipIf(sys.platform == "win32", "POSIX/Linux Bash tests")
 class TestPosixScripts(unittest.TestCase):
@@ -1083,6 +1206,110 @@ class TestPosixScripts(unittest.TestCase):
             )
             self.assertEqual(res_bad.returncode, 2, res_bad.stderr)
             self.assertIn("malformed manifest", res_bad.stderr)
+
+    def test_large_files_help_validation_and_dry_run(self) -> None:
+        res_help = self._run_sh(LARGE_FILES_SH, "--help")
+        self.assertEqual(res_help.returncode, 0, res_help.stderr)
+        self.assertIn("Exit codes:", res_help.stdout)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "deneme klasor"
+            root.mkdir()
+            not_a_dir = Path(tmp) / "dosya.txt"
+            not_a_dir.write_text("merhaba\n", encoding="utf-8")
+
+            res_dry = self._run_sh(LARGE_FILES_SH, "--path", str(root), "--dry-run")
+            self.assertEqual(res_dry.returncode, 0, res_dry.stderr)
+            self.assertIn("Dry-Run: No system changes performed.", res_dry.stdout)
+
+            bad_cases = [
+                (("--path", str(Path(tmp) / "olmayan")), "target directory not found"),
+                (("--path", str(not_a_dir)), "target directory not found"),
+                (("--path", str(root), "--top", "0"), "invalid --top value"),
+                (("--path", str(root), "--top", "-5"), "invalid --top value"),
+                (("--path", str(root), "--top", "abc"), "invalid --top value"),
+                (("--path", str(root), "--json", "--dry-run"), "use either --json or --dry-run"),
+                (("--bogus",), "unknown argument"),
+                (("--", "extra"), "unexpected positional argument"),
+            ]
+            for args, expected in bad_cases:
+                with self.subTest(args=args):
+                    res = self._run_sh(LARGE_FILES_SH, *args)
+                    self.assertEqual(
+                        res.returncode, 2, f"stdout={res.stdout!r} stderr={res.stderr!r}"
+                    )
+                    self.assertIn(expected, res.stderr)
+
+    def test_large_files_ranking_turkish_spaces_empty_and_table(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            empty_dir = Path(tmp) / "bos klasor"
+            empty_dir.mkdir()
+
+            res_empty_json = self._run_sh(LARGE_FILES_SH, "--path", str(empty_dir), "--json")
+            self.assertEqual(res_empty_json.returncode, 0, res_empty_json.stderr)
+            self.assertEqual(json.loads(res_empty_json.stdout), [])
+
+            res_empty_text = self._run_sh(LARGE_FILES_SH, "--path", str(empty_dir))
+            self.assertEqual(res_empty_text.returncode, 0, res_empty_text.stderr)
+            self.assertIn("No files found.", res_empty_text.stdout)
+
+            root = Path(tmp) / "veri klasörü"
+            sub = root / "alt klasör"
+            sub.mkdir(parents=True)
+            (root / "büyük rapor.bin").write_bytes(b"a" * 1_572_864)
+            (sub / "orta dosya.txt").write_bytes(b"b" * 524_288)
+            (root / "küçük.txt").write_bytes(b"c" * 4_096)
+            (root / "b-esit.txt").write_bytes(b"d" * 4_096)
+            (root / "a-esit.txt").write_bytes(b"e" * 4_096)
+
+            res_all = self._run_sh(LARGE_FILES_SH, "--path", str(root), "--json")
+            self.assertEqual(res_all.returncode, 0, res_all.stderr)
+            items = json.loads(res_all.stdout)
+            self.assertEqual(len(items), 5)
+            self.assertEqual(
+                [item["path"] for item in items],
+                [
+                    "büyük rapor.bin",
+                    "alt klasör/orta dosya.txt",
+                    "a-esit.txt",
+                    "b-esit.txt",
+                    "küçük.txt",
+                ],
+            )
+            self.assertEqual(items[0]["size_bytes"], 1_572_864)
+            self.assertEqual(items[0]["size_mb"], 1.5)
+            self.assertEqual(items[1]["size_bytes"], 524_288)
+            self.assertEqual(items[1]["size_mb"], 0.5)
+            self.assertEqual(items[2]["size_bytes"], 4_096)
+            self.assertEqual(items[2]["size_mb"], 0.0)
+
+            res_top2 = self._run_sh(
+                LARGE_FILES_SH, "--path", str(root), "--top", "2", "--json"
+            )
+            self.assertEqual(res_top2.returncode, 0, res_top2.stderr)
+            top2 = json.loads(res_top2.stdout)
+            self.assertEqual(len(top2), 2)
+            self.assertEqual(
+                [item["path"] for item in top2],
+                ["büyük rapor.bin", "alt klasör/orta dosya.txt"],
+            )
+
+            res_top1 = self._run_sh(
+                LARGE_FILES_SH, "--path", str(root), "--top", "1", "--json"
+            )
+            self.assertEqual(res_top1.returncode, 0, res_top1.stderr)
+            top1 = json.loads(res_top1.stdout)
+            self.assertIsInstance(top1, list)
+            self.assertEqual(len(top1), 1)
+            self.assertEqual(top1[0]["path"], "büyük rapor.bin")
+
+            res_table = self._run_sh(LARGE_FILES_SH, "--path", str(root), "--top", "2")
+            self.assertEqual(res_table.returncode, 0, res_table.stderr)
+            self.assertIn("SIZE_BYTES", res_table.stdout)
+            self.assertIn("SIZE_MB", res_table.stdout)
+            self.assertIn("PATH", res_table.stdout)
+            self.assertIn("büyük rapor.bin", res_table.stdout)
+            self.assertIn("alt klasör/orta dosya.txt", res_table.stdout)
 
 
 if __name__ == "__main__":

@@ -34,7 +34,7 @@ Bu komutlar yalnızca bilgi verir.
 | Program kur | `winget install Git.Git` | `winget install Git.Git` | `sudo apt install git` |
 | Programları güncelle | `winget upgrade --all` | `winget upgrade --all` | `sudo apt update && sudo apt upgrade` |
 
-Hazır sağlık raporu: [system-health](../scripts/system/system-health.md).
+Hazır betikler: [system-health](../scripts/system/system-health.md) · [large-files](../scripts/system/large-files.md).
 
 ## Bu konunun dersleri
 
