@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Soru sor / Yardım al (GitHub Discussions Q&A)
+    url: https://github.com/ali-3450coder/technical-script-library/discussions
+    about: Dersler, terminal komutları veya betik görevleriyle ilgili sorularını Discussions Q&A bölümünde sor.
+  - name: Güvenlik açığı bildir
+    url: https://github.com/ali-3450coder/technical-script-library/security/advisories/new
+    about: Güvenlik riski içeren bulguları herkese açık Issue yerine özel güvenlik bildirimiyle ilet.

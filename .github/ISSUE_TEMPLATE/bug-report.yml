@@ -1,0 +1,55 @@
+name: Hata Bildirimi (Betik / Araç)
+description: Depodaki bir betikte veya CI/denetim aracında beklenmeyen bir hata bildir.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sorunu yeniden üretebilmemiz için lütfen aşağıdaki alanları somut çıktılarla doldur.
+        Güvenlik açığı bildiriyorsan Issue açmak yerine **Security Advisories** kullan.
+  - type: input
+    id: file
+    attributes:
+      label: Etkilenen dosya
+      description: Hangi betik veya araçta sorun var?
+      placeholder: "scripts/network/open-ports.ps1"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: İşletim sistemi ve kabuk
+      options:
+        - Windows PowerShell 5.1
+        - PowerShell 7 (Windows)
+        - CMD (Windows)
+        - Linux Bash
+        - WSL Bash
+        - macOS / Zsh
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Çalıştırılan komut ve adımlar
+      description: Sorunu en küçük adımla yeniden üreten komutu yaz.
+      placeholder: |
+        powershell -ep Bypass -File .\scripts\network\open-ports.ps1 -Port 8080 -Json
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Gözlenen çıktı ve çıkış kodu
+      description: Gerçek hata iletisini ve çıkış kodunu ($LASTEXITCODE / $?) ekle. Kişisel bilgi veya parola paylaşma.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Beklenen davranış
+      description: Komutun ne yapmasını bekliyordun?
+    validations:
+      required: true

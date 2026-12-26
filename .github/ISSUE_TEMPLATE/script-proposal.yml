@@ -1,0 +1,36 @@
+name: Yeni Betik Önerisi
+description: Kütüphaneye eklenecek yeni bir çift-platformlu (PowerShell + Bash) betik öner.
+title: "[Betik]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Öneri açmadan önce [MAP.md](https://github.com/ali-3450coder/technical-script-library/blob/main/MAP.md#betikler) içindeki **Sıradaki betikler** listesini kontrol et.
+  - type: input
+    id: script_name
+    attributes:
+      label: Betik adı ve konumu
+      placeholder: "scripts/security/admin-audit.{ps1,sh,md}"
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: Amaç ve çözdüğü gerçek sorun
+      description: Bu betik hangi günlük yönetim, teşhis veya güvenlik işini tek komuta indiriyor?
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Manifesto güvenlik ve kalite kontrolü
+      options:
+        - label: Windows (.ps1) ve Linux (.sh) sürümleri planlandı
+          required: true
+        - label: Sistemi değiştiriyorsa prova modu (-DryRun / --dry-run) ve onay akışı var
+          required: true
+        - label: JSON çıktısı ve belgelenmiş çıkış kodları (0/1/2) içeriyor
+          required: true
+        - label: İlgili ders ve hızlı rehberle bağlantılı olacak
+          required: true

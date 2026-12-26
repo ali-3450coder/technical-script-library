@@ -1,0 +1,33 @@
+# Değişiklik Günlüğü (Changelog)
+
+Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [SemVer](https://semver.org/) sürümleme ilkelerini izler.
+
+## [Unreleased]
+
+### Eklendi
+- Topluluk ve açık kaynak yönetim altyapısı: [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [CHANGELOG.md](CHANGELOG.md), yapılandırılmış GitHub Issue formları ve PR şablonu.
+
+## [0.9.0] - 2026-12-26
+
+### Eklendi
+- Sıfırdan üretici seviyesine 6 seviye, **55 derslik** uygulamalı CMD, PowerShell ve Bash müfredatı.
+- 10 hızlı komut rehberi (`reference/`), belirti odaklı ihtiyaç kataloğu (`reference/needs.md`) ve kapsamlı terimler sözlüğü (`reference/terms.md`).
+- Çapraz platform, sıfır dış bağımlılıklı otomatik test paketi (`tests/test_scripts.py`).
+- GitHub Actions üzerinde çift işletim sistemli (`ubuntu-latest` + `windows-latest` PowerShell 5.1) sürekli doğrulama hattı (`.github/workflows/lint.yml`).
+- `open-ports.ps1` için `-File` uyumlu `-Yes` anahtarı ve etkileşimsiz oturum koruması; `system-health.sh` için `-h`/`--help` desteği.
+
+### Değiştirildi
+- `open-ports.{ps1,sh}` ve `system-health.{ps1,sh}`: PowerShell nesne boru hattı uyumu (`Format-Table` kaldırıldı), saf Bash JSON kaçış fonksiyonu, LVM satır kırılmasına dayanıklı `LC_ALL=C df -P -h /`, `DriveInfo` ile WMI-bağımsız disk ölçümü (%37–52 daha hızlı PS çalışması).
+- `.github/check_lessons.py`: Windows uyumlu `bash` keşfi, tek alt süreçte toplu doğrulama (~38× hızlanma: `40.1 sn → 1.04 sn`), durum makinesi kod bloğu ayrıştırıcısı, ders dışı 19 belge kapsaması.
+- `.github/check_links.py`: Harf-duyarlı yol doğrulaması, kod bloğu soyulmuş `anchors()`, başlık/referans/`srcset` desteği ve `scripts/` zorunlu üstbilgi denetimi.
+- Bilgi grafiği: 55/55 ders ve 10/10 rehber arasında %100 çift yönlü bağlantı, `0` yetim sayfa.
+- Görsel varlıklar (`assets/*.svg`): 12/12 SVG'de `@media (prefers-reduced-motion: reduce)`, WCAG 2.1 AA kontrast düzeltmeleri, `README*.md` çift `<source>` açık tema fallback ve kayıpsız hero keyframe tekilleştirme (−153.7 KB / −%38.1).
+
+### Düzeltildi
+- 47 derste teknik, güvenlik, Türkçe yerel ayar (`findstr /i`, `gpg`, `driverquery`) ve şablon uyumu düzeltmeleri.
+- `lessons/6-production/52-guvenli-betik.md` içinde Bash yol sınırı fonksiyonunun mutlak yolları reddetmesi.
+- `open-ports.ps1` non-TTY `-Close` çökmesi ve reddetme iletilerinin stderr'e yönlendirilmesi.
+
+---
+
+[Harita](MAP.md) · [README](README.md) · [Katkı](docs/contributing.md)
