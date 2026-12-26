@@ -1,6 +1,7 @@
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg">
-  <img src="./assets/hero-dark.svg" alt="Technical Script Library: Terminali sıfırdan öğren, her gün kullan" width="100%">
+  <img src="./assets/hero-light.svg" alt="Technical Script Library: Terminali sıfırdan öğren, her gün kullan" width="100%">
 </picture>
 
 <p align="center">
@@ -24,8 +25,9 @@
 | Projenin neyi savunduğunu merak ediyorum | [Manifesto](./MANIFESTO.md) |
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/terminal-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./assets/terminal-light.svg">
-  <img src="./assets/terminal-dark.svg" alt="Root terminalinde 8080 portunu kullanan süreç bulunuyor, kapatma prova ediliyor ve JSON sistem özeti alınıyor" width="100%">
+  <img src="./assets/terminal-light.svg" alt="Root terminalinde 8080 portunu kullanan süreç bulunuyor, kapatma prova ediliyor ve JSON sistem özeti alınıyor" width="100%">
 </picture>
 
 ```bash
@@ -34,8 +36,9 @@ cd technical-script-library
 ```
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/divider-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./assets/divider-light.svg">
-  <img src="./assets/divider-dark.svg" alt="" width="100%">
+  <img src="./assets/divider-light.svg" alt="" width="100%">
 </picture>
 
 ## Eğitim yolu
@@ -154,8 +157,9 @@ Ne yapmak istediğini bul, üç terminaldeki karşılığını gör. Bir sorunun
 ## Betikler
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/code-strip-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./assets/code-strip-light.svg">
-  <img src="./assets/code-strip-dark.svg" alt="Depodaki Bash ve PowerShell betiklerinden akan kaynak satırları" width="100%">
+  <img src="./assets/code-strip-light.svg" alt="" width="100%">
 </picture>
 
 | Betik | Görev | Platform |
@@ -182,8 +186,9 @@ powershell -ep Bypass -File .\scripts\network\open-ports.ps1 -Port 8080 -Close -
 Yedekleme, ağ teşhisi, disk raporu ve güvenlik denetimi betikleri geliştirilme sürecinde, her birinin görevi ilgili dersin sonunda. Tam liste [Harita](./MAP.md#betikler) sayfasında.
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/divider-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./assets/divider-light.svg">
-  <img src="./assets/divider-dark.svg" alt="" width="100%">
+  <img src="./assets/divider-light.svg" alt="" width="100%">
 </picture>
 
 ## Güvenlik
@@ -221,6 +226,7 @@ Proje açık ve sürekli gelişiyor. Yeni ders, betik veya düzeltme için [katk
 [MIT](./LICENSE)
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/footer-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./assets/footer-light.svg">
-  <img src="./assets/footer-dark.svg" alt="Technical Script Library: Önce dene, incele, sonra çalıştır." width="100%">
+  <img src="./assets/footer-light.svg" alt="Technical Script Library: Önce dene, incele, sonra çalıştır." width="100%">
 </picture>

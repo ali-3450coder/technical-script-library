@@ -1,6 +1,7 @@
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-en-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./assets/hero-en-light.svg">
-  <img src="./assets/hero-en-dark.svg" alt="Technical Script Library: Learn the terminal from zero, use it every day" width="100%">
+  <img src="./assets/hero-en-light.svg" alt="Technical Script Library: Learn the terminal from zero, use it every day" width="100%">
 </picture>
 
 <p align="center">
@@ -8,6 +9,7 @@
   <a href="#learning-path">Learning path</a> &nbsp;&nbsp;&nbsp;
   <a href="#quick-reference">Quick reference</a> &nbsp;&nbsp;&nbsp;
   <a href="#scripts">Scripts</a> &nbsp;&nbsp;&nbsp;
+  <a href="./MAP.md">Map</a> &nbsp;&nbsp;&nbsp;
   <a href="./README.md">Türkçe</a>
 </p>
 
@@ -22,6 +24,9 @@ The lessons and reference pages are written in Turkish. Commands, tables and scr
 | Never opened a terminal | [First lesson](./lessons/1-basics/01-terminal-nedir.md) |
 | Forgot a command | [Quick reference](#quick-reference) |
 | Need a job done now | [Scripts](#scripts) |
+| Want to know the project principles | [Manifesto](./MANIFESTO.md) |
+
+Study guide and setup: [Learning path & level exams](./docs/learning-path.md) · [Installation & Obsidian](./docs/installation.md)
 
 ```bash
 git clone https://github.com/ali-3450coder/technical-script-library.git
@@ -29,8 +34,9 @@ cd technical-script-library
 ```
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/divider-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./assets/divider-light.svg">
-  <img src="./assets/divider-dark.svg" alt="" width="100%">
+  <img src="./assets/divider-light.svg" alt="" width="100%">
 </picture>
 
 ## Learning path
@@ -50,6 +56,8 @@ The full list is on the [map page](./MAP.md).
 
 ## Quick reference
 
+Have a specific problem? Start with **[Find a fix by symptom](./reference/needs.md)**.
+
 - [Files and folders](./reference/files.md)
 - [Text and search](./reference/text.md)
 - [Processes and services](./reference/processes.md)
@@ -57,21 +65,21 @@ The full list is on the [map page](./MAP.md).
 - [System information](./reference/system.md)
 - [Hardware](./reference/hardware.md)
 - [Git and GitHub](./reference/git.md)
-- [Find a fix by symptom](./reference/needs.md)
 - [Script syntax](./reference/scripting.md)
 - [Glossary (Turkish and English terms)](./reference/terms.md)
 
 ## Scripts
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/code-strip-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./assets/code-strip-light.svg">
-  <img src="./assets/code-strip-dark.svg" alt="Source lines from the Bash and PowerShell scripts in this repository" width="100%">
+  <img src="./assets/code-strip-light.svg" alt="" width="100%">
 </picture>
 
-| Job | Windows | Linux |
-| :--- | :--- | :--- |
-| Find open ports, close with confirmation | [`open-ports.ps1`](./scripts/network/open-ports.ps1) | [`open-ports.sh`](./scripts/network/open-ports.sh) |
-| System health report | [`system-health.ps1`](./scripts/system/system-health.ps1) | [`system-health.sh`](./scripts/system/system-health.sh) |
+| Script | Job | Windows | Linux |
+| :--- | :--- | :--- | :--- |
+| [open-ports](./scripts/network/open-ports.md) | Find open ports, close with confirmation | [`open-ports.ps1`](./scripts/network/open-ports.ps1) | [`open-ports.sh`](./scripts/network/open-ports.sh) |
+| [system-health](./scripts/system/system-health.md) | System and free disk space report | [`system-health.ps1`](./scripts/system/system-health.ps1) | [`system-health.sh`](./scripts/system/system-health.sh) |
 
 ```powershell
 powershell -ep Bypass -File .\scripts\network\open-ports.ps1 -Port 8080 -Close -DryRun
