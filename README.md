@@ -164,6 +164,7 @@ Ne yapmak istediğini bul, üç terminaldeki karşılığını gör. Bir sorunun
 
 | Betik | Görev | Platform |
 | :--- | :--- | :--- |
+| [admin-report](./scripts/security/admin-report.md) | Yönetici yetkili hesapları listeler | Windows, Linux |
 | [open-ports](./scripts/network/open-ports.md) | Açık portları bulur, onayla kapatır | Windows, Linux |
 | [system-health](./scripts/system/system-health.md) | Sistem ve boş disk alanını raporlar | Windows, Linux |
 

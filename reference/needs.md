@@ -76,6 +76,7 @@ Sorununu bul, ilk komutu çalıştır, sonuca göre derse geç. Buradaki komutla
 
 ## Hazır betikler
 
+- [Yönetici hesapları](../scripts/security/admin-report.md): Yönetici yetkisine sahip hesapları ve etkin durumlarını listeler.
 - [Sistem sağlığı](../scripts/system/system-health.md): İşletim sistemini ve sistem diskindeki boş alanı tek seferde özetler.
 - [Açık portlar](../scripts/network/open-ports.md): Dinleyen portları süreçleriyle listeler.
 

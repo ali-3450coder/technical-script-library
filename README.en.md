@@ -78,6 +78,7 @@ Have a specific problem? Start with **[Find a fix by symptom](./reference/needs.
 
 | Script | Job | Windows | Linux |
 | :--- | :--- | :--- | :--- |
+| [admin-report](./scripts/security/admin-report.md) | Report accounts with administrator privileges | [`admin-report.ps1`](./scripts/security/admin-report.ps1) | [`admin-report.sh`](./scripts/security/admin-report.sh) |
 | [open-ports](./scripts/network/open-ports.md) | Find open ports, close with confirmation | [`open-ports.ps1`](./scripts/network/open-ports.ps1) | [`open-ports.sh`](./scripts/network/open-ports.sh) |
 | [system-health](./scripts/system/system-health.md) | System and free disk space report | [`system-health.ps1`](./scripts/system/system-health.ps1) | [`system-health.sh`](./scripts/system/system-health.sh) |
 

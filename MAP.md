@@ -109,6 +109,7 @@ Başkasının güvenle çalıştıracağı profesyonel betikler yazıp yayımlar
 
 | Betik | Görev | Platform |
 | :--- | :--- | :--- |
+| [admin-report](scripts/security/admin-report.md) | Yönetici yetkili hesapları listeler | Windows, Linux |
 | [open-ports](scripts/network/open-ports.md) | Açık portları bulur, onayla kapatır | Windows, Linux |
 | [system-health](scripts/system/system-health.md) | Sistem ve boş disk alanını raporlar | Windows, Linux |
 
@@ -117,7 +118,6 @@ Başkasının güvenle çalıştıracağı profesyonel betikler yazıp yayımlar
 42 dersin sonunda bir **Betik görevin** bölümü vardır. Aşağıda depoya eklenecek betik, şablon, kütüphane ve iyileştirme görevleri yer alır; ilk iki başlangıç alıştırması ([08](lessons/1-basics/08-ilk-betik.md), [09](lessons/1-basics/09-kosul-dongu.md)) kendi çalışma klasöründe, arayüz ve sağlamlaştırma görevleri ([48](lessons/6-production/48-komut-arayuzu.md), [49](lessons/6-production/49-saglam-betik.md)) ise daha önce yazdığın betikler üzerinde yapılır. Yazıldıkça tabloya eklenir.
 
 - Bash betik şablonu (`templates/script.sh`) ([Fonksiyon, parametre ve hata yönetimi](lessons/1-basics/10-fonksiyon-hata.md))
-- Yönetici hesapları raporu ([Kullanıcılar ve izinler](lessons/2-security/11-kullanici-izin.md))
 - Açılışta çalışan programlar raporu ([Süreçler ve servisler](lessons/2-security/12-surec-servis.md))
 - Etkin kurallar raporu ([Güvenlik duvarı](lessons/2-security/14-guvenlik-duvari.md))
 - Başarısız oturum açma raporu ([Günlük kayıtlarını okuma](lessons/2-security/15-gunluk-kayitlari.md))

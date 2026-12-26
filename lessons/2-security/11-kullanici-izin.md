@@ -231,6 +231,8 @@ Listedeki her hesabı tanıyor musun? Tanımadığını hemen silme. Önce ne za
 
 </details>
 
+Kendi denemeni tamamladıktan sonra depodaki hazır sürümle karşılaştırabilirsin: [admin-report](../../scripts/security/admin-report.md).
+
 ---
 
 - **Önceki:** [Fonksiyon, parametre ve hata yönetimi](../1-basics/10-fonksiyon-hata.md)
