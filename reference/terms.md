@@ -4,7 +4,7 @@ tags: [rehber]
 
 # Terimler sözlüğü
 
-Derslerde geçen teknik terimlerin tek kaynağı. İngilizce karşılığı yardım sayfalarında ararken işine yarar.
+Derslerde geçen teknik terimlerin tek kaynağı. Hızlı bulabilmen için terimler alfabetik yerine konuya göre kavramsal olarak gruplanmıştır; İngilizce karşılığı yardım sayfalarında ararken işine yarar.
 
 ## Terminal ve kabuk
 
@@ -25,7 +25,9 @@ Derslerde geçen teknik terimlerin tek kaynağı. İngilizce karşılığı yard
 | POSIX | POSIX | Unix benzeri sistemlerin ortak kabuk ve araç standardı. |
 | Bashism | bashism | Bash'te çalışan ancak POSIX `/bin/sh` içinde olmayan yazım. |
 | .NET | .NET | PowerShell'in üzerinde çalıştığı çalışma zamanı altyapısı. |
+| WSL | Windows Subsystem for Linux | Windows içinde tam bir Linux ortamı ve Bash çalıştırmayı sağlayan alt sistem. |
 | LTS | long-term support | Uzun süre güvenlik güncellemesi alan sürüm. |
+| UTF-8 | UTF-8 | Türkçe harfler dâhil tüm karakterleri destekleyen standart metin kodlaması. |
 | BOM | byte order mark | Dosya başında metin kodlamasını bildiren baytlar. |
 
 ## Komutun parçaları
@@ -48,8 +50,11 @@ Derslerde geçen teknik terimlerin tek kaynağı. İngilizce karşılığı yard
 | Betik | script | Kabuğun baştan sona çalıştırdığı komut dosyası. |
 | Değişken | variable | Ad verilmiş değer. |
 | Ortam değişkeni | environment variable | Kabuktan başlattığı programlara da geçen değişken: `PATH`. |
+| PATH | PATH | Kabuğun adını yazdığın programları sırayla aradığı klasör listesi. |
 | Dizi | array | Sıra numarasıyla erişilen değer listesi. |
 | Karma tablo | hashtable, associative array | Adla erişilen değerler. Bash'teki adı ilişkisel dizidir. |
+| JSON | JavaScript Object Notation | Anahtar-değer ve listelerle yapılandırılmış, web servislerinin yaygın veri biçimi. |
+| CSV | comma-separated values | Sütunları virgülle ayrılmış düz metin tablo biçimi. |
 | Nesne | object | Özellikleri ve yöntemleri olan veri. PowerShell çıktısı nesnedir. |
 | Özellik, yöntem | property, method | Nesnenin taşıdığı bilgi (`.Length`) ve yapabildiği iş (`.ToUpper()`). |
 | Tırnaklama | quoting | Metni tek parça tutma. Tek tırnak olduğu gibi bırakır, çift tırnak değişkeni açar. |
@@ -82,12 +87,16 @@ Derslerde geçen teknik terimlerin tek kaynağı. İngilizce karşılığı yard
 | Terim | İngilizcesi | Anlamı |
 | :--- | :--- | :--- |
 | Süreç | process | Çalışan program. Numarasına PID denir. |
+| PID | process ID | İşletim sisteminin çalışan her sürece verdiği benzersiz numara. |
 | Servis | service, daemon | Arka planda çalışan, sistemin yönettiği program. |
+| systemd | systemd | Modern Linux dağıtımlarında açılışı, servisleri ve zamanlayıcıları yöneten sistem yöneticisi. |
 | Arka plan işi | job | Kabuğun beklemeden yürüttüğü komut. |
 | Zamanlanmış görev | scheduled task, cron job, timer | Sistemin belirli saatte ya da olayda başlattığı iş. |
 | Port | port | Bir makinede ağ trafiğinin hangi programa gideceğini belirten numara. |
 | Dinleyen port | listening port | Bir programın bağlantı beklediği port. |
 | Kurulu bağlantı | established connection | İki ucu belli, o an süren ağ bağlantısı. |
+| SSH | Secure Shell | Uzak makineye şifreli bağlanıp komut çalıştırma ve dosya aktarma protokolü. |
+| HTTP / HTTPS | Hypertext Transfer Protocol (Secure) | Web sayfaları ve API'ler için istek-yanıt protokolü; HTTPS trafiği TLS ile şifreler. |
 | Güvenlik duvarı | firewall | Ağ trafiğine kurala göre izin veren ya da engelleyen katman. |
 | Bağlama noktası | mount point | Linux'ta bir diskin klasör olarak göründüğü yer. |
 | Bağ | link | Dosyayı kopyalamadan ona ikinci yol ya da ad açma. |
@@ -102,6 +111,8 @@ Derslerde geçen teknik terimlerin tek kaynağı. İngilizce karşılığı yard
 | Kimlik doğrulama | authentication | Kim olduğunu kanıtlama. |
 | Yetkilendirme | authorization | Neye iznin olduğunu belirleme. |
 | En az yetki | least privilege | İşe yeten en düşük yetkiyle çalışma. |
+| root | root | Linux ve Unix sistemlerde sınırsız yetkiye sahip en üst yönetici hesabı. |
+| sudo | superuser do | Linux'ta tek bir komutu geçici olarak yönetici (`root`) yetkisiyle çalıştırma aracı. |
 | Özet | hash, digest | Veriden hesaplanan sabit uzunlukta değer. Şifreleme değildir, geri çevrilmez. |
 | Dijital imza | digital signature | Dosyanın kimden geldiğini ve değişmediğini gösteren kanıt. |
 | Açık anahtar, özel anahtar | public, private key | Açık olan imzayı doğrular, özel olan imzayı üretir ve gizli tutulur. |

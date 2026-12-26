@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, production]
 ---
 
@@ -33,6 +33,8 @@ Günlük yazan fonksiyonu altı betiğe kopyaladın. Birinde tarih hatasını d�
 1. **Klasör:** `source lib/gunluk.sh`, betiğin klasörüne değil bulunduğun klasöre bakar. `${BASH_SOURCE[0]}` okunan dosyanın yoludur, tam klasörü ondan bul.
 2. **Ad çakışması:** Bütün adlar ortaktır. Kütüphanedeki her ada aynı ön eki ver: `gunluk_yaz`, `gunluk_hata`.
 3. **Ana betik mi?** Çalıştırılan dosyada `${BASH_SOURCE[0]}` ile `$0` aynıdır, `source` ile yüklenende farklıdır. Denetim, dosyayı hem araç hem kütüphane yapar ve fonksiyonlarını iş başlamadan test etmeni sağlar.
+
+**Okumadan önce sor:** `rapor.sh` dosyası `source` edildiğinde `main` fonksiyonunun çalışmasını hangi satır engeller?
 
 ```bash
 d="$(mktemp -d)" && mkdir "$d/lib"
@@ -70,10 +72,12 @@ Kütüphane yüklenince iş yapmasın, `exit` kullanmasın, kabuk ayarını değ
 - **Bildirim dosyası** (`.psd1`) modülün kimliğidir: sürüm, yazar, desteklediği PowerShell, dışa açtıkları. `New-ModuleManifest` oluşturur. `RootModule` yazmazsan `.psm1` dosyan yüklenmez. 5.1 bu dosyayı UTF-16 yazar, Git de onu ikili sayıp farkını göstermez. Depoya eklemeden önce çevir: `(Get-Content a.psd1) | Set-Content a.psd1 -Encoding ASCII`.
 - Klasör ve `.psd1` adı aynı olmalıdır, yoksa modül klasör yoluyla bulunmaz. `.psm1` adını `RootModule` belirler, onu da aynı tutmak okumayı kolaylaştırır.
 
+**Okumadan önce sor:** Modül yüklendikten sonra `Format-Row` fonksiyonunun dışarıdan gizli kalmasını hangi satır sağlar?
+
 ```powershell
 $d = Join-Path $env:TEMP 'ders53'
 $m = Join-Path $d 'TslGunluk'
-$null = New-Item -ItemType Directory $m
+$null = New-Item -ItemType Directory -Force $m
 @'
 $script:Sayac = 0
 function Format-Row([string]$Metin) { '{0:HH:mm:ss} {1}' -f (Get-Date), $Metin }
@@ -84,7 +88,7 @@ function Write-TslLog {
   Format-Row "[$script:Sayac] $Metin"
 }
 Export-ModuleMember -Function Write-TslLog
-'@ | Set-Content (Join-Path $m 'TslGunluk.psm1')
+'@ | Set-Content (Join-Path $m 'TslGunluk.psm1') -Encoding UTF8
 $bilgi = @{
   Path              = Join-Path $m 'TslGunluk.psd1'
   RootModule        = 'TslGunluk.psm1'

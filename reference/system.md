@@ -41,7 +41,6 @@ Hazır sağlık raporu: [system-health](../scripts/system/system-health.md).
 - [01. Terminal nedir, nasıl açılır?](../lessons/1-basics/01-terminal-nedir.md)
 - [04. Komut yapısı ve yardım alma](../lessons/1-basics/04-yardim-alma.md)
 - [07. Değişkenler ve ortam](../lessons/1-basics/07-degiskenler.md)
-- [08. İlk betiğin](../lessons/1-basics/08-ilk-betik.md)
 - [17. Sistem bilgisi ve sağlık](../lessons/3-sysadmin/17-sistem-sagligi.md)
 - [18. Disk ve depolama](../lessons/3-sysadmin/18-disk-depolama.md)
 - [19. Program kurma ve güncelleme](../lessons/3-sysadmin/19-paket-yonetimi.md)

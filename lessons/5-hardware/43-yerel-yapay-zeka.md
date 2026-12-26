@@ -100,7 +100,7 @@ winget install --id Ollama.Ollama -e
 Linux için belgedeki yol, indirilen betiği doğrudan kabuğa vermektir. Sen önce indir ve oku:
 
 ```bash
-# Yönetici gerekir
+# Yönetici gerekir, sistemi değiştirir
 curl -fsSL https://ollama.com/install.sh -o ollama-kur.sh
 less ollama-kur.sh
 sh ollama-kur.sh
@@ -151,7 +151,7 @@ $govde = [Text.Encoding]::UTF8.GetBytes($istek)
 try {
     $y = Invoke-RestMethod http://127.0.0.1:11434/api/generate -Method Post -ContentType 'application/json' -Body $govde -TimeoutSec 120
     $y.response
-    'Hız: {0:N1} belirteç/sn' -f ($y.eval_count / ($y.eval_duration / 1e9))
+    if ($y.eval_duration -gt 0) { 'Hız: {0:N1} belirteç/sn' -f ($y.eval_count / ($y.eval_duration / 1e9)) }
 } catch { 'Ollama yanıt vermedi: ' + $_.Exception.Message }
 ```
 
@@ -159,8 +159,8 @@ try {
 
 ```bash
 govde='{"model":"gemma3:1b","stream":false,"prompt":"Tek sözcükle: Türkiye başkenti?","options":{"num_predict":100}}'
-if yanit=$(printf '%s' "$govde" | curl -fsS --max-time 120 http://127.0.0.1:11434/api/generate -d @-); then
-  printf '%s' "$yanit" | jq -r '.response, "Hız: \(.eval_count / (.eval_duration / 1e9)) belirteç/sn"'
+if yanit=$(printf '%s' "$govde" | curl -fsS --max-time 120 -H 'Content-Type: application/json' http://127.0.0.1:11434/api/generate -d @-); then
+  printf '%s' "$yanit" | jq -r '.response, (if (.eval_duration // 0) > 0 then "Hız: \(.eval_count / (.eval_duration / 1e9)) belirteç/sn" else "Hız: hesaplanamadı" end)'
 else
   echo 'Ollama yanıt vermedi.'
 fi

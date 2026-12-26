@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, production]
 ---
 
@@ -198,5 +198,5 @@ Buradan sonra iki yol var. Kendi işinde her hafta tekrarladığın bir şeyi se
 ---
 
 - **Önceki:** [Depo yönetimi ve güvenli CI](54-depo-yonetimi.md)
-- **Hızlı rehber:** [Betik yazma](../../reference/scripting.md) · [Terimler](../../reference/terms.md)
+- **Hızlı rehber:** [Betik yazma](../../reference/scripting.md) · [Git ve GitHub](../../reference/git.md) · [Terimler](../../reference/terms.md)
 - **Tüm konular:** [Harita](../../MAP.md)

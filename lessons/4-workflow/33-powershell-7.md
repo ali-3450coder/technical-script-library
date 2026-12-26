@@ -77,7 +77,7 @@ Windows PowerShell 5.1'in desteği Windows'unkine bağlıdır. Bu tarihler deği
 | Koşula göre değer | `$x -gt 5 ? 'çok' : 'az'` | `if ($x -gt 5) { 'çok' } else { 'az' }` |
 | Paralel döngü | `1..5 \| ForEach-Object -Parallel { $_ }` | `Start-Job`, ayrıntısı 51. derste |
 
-`??` yalnız `$null` değerine bakar, boş metin (`''`) dolu sayılır.
+`??` yalnız `$null` değerine bakar, boş metin (`''`) dolu sayılır. `git`, `npm` gibi dış programlarda 5.1 karşılığında `$LASTEXITCODE -eq 0` denetimi `$?` değerinden daha güvenilirdir; çünkü bazı hatalarda ya da yönlendirmelerde `$?` yanlışlıkla `True` kalabilir.
 
 ### Tahmin et: sürüm koşulu betiği korur mu?
 
@@ -132,7 +132,7 @@ utf8.txt    239 187 191
 
 `255 254` UTF-16, `239 187 191` BOM'lu UTF-8 işaretidir. `set.txt` Windows'un eski Türkçe kod sayfasıyla yazılmıştır. İki sürümde aynı dosya gerekiyorsa ya `-Encoding` ver ya da son yoldaki gibi BOM'suz yaz. `-Encoding UTF8` 5.1'de BOM ekler, 7'de eklemez.
 
-Betik dosyasında durum terstir: Türkçe harf içeren `.ps1` dosyasını **BOM'lu** UTF-8 kaydet. 7 ikisini de okur, 5.1 BOM olmadan harfleri bozar.
+Betik dosyasında durum terstir: Windows PowerShell 5.1, içinde ASCII dışı karakter (Türkçe harf gibi) geçen `.ps1` dosyasını BOM'suz UTF-8 ise bozuk okur; bu yüzden 5.1 için Türkçe metin taşıyan yerel `.ps1` dosyaları BOM'lu UTF-8 kaydedilir (7 ikisini de okur). Ancak bu deponun CI denetimi (`.github/workflows/lint.yml`) UTF-8 BOM'u reddeder; bu nedenle depoya eklenen `.ps1` betikleri BOM'suz kaydedilir ve çıktı iletilerinde ASCII karakterler kullanılır (ayrıntısı [53. derste](../6-production/53-modul-kutuphane.md)).
 
 ### JSON
 

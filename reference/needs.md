@@ -24,10 +24,10 @@ Sorununu bul, ilk komutu çalıştır, sonuca göre derse geç. Buradaki komutla
 | Belirti | Windows (PowerShell) | Linux (Bash) | Neye bakacaksın? | Ders |
 | :--- | :--- | :--- | :--- | :--- |
 | Disk doldu | `Get-Volume` | `df -h` | Boş alanı yüzde 10'un altına inen birim. | [18](../lessons/3-sysadmin/18-disk-depolama.md) |
-| Hangi klasör şişti? | `Get-ChildItem -File -Recurse -ErrorAction SilentlyContinue \| Sort-Object Length -Descending \| Select-Object -First 10` | `du -xh --max-depth=1 . \| sort -rh \| head` | En büyük dosya ya da klasör. Silmeden önce ne olduğunu öğren. | [18](../lessons/3-sysadmin/18-disk-depolama.md) |
+| Hangi klasör şişti? | `Get-ChildItem -File -Recurse -ErrorAction SilentlyContinue \| Sort-Object Length -Descending \| Select-Object -First 10` | `du -xh --max-depth=1 . \| sort -rh \| head` | Windows en büyük 10 dosyayı, Linux ise alt klasör toplamlarını listeler. Silmeden önce ne olduğunu öğren. | [18](../lessons/3-sysadmin/18-disk-depolama.md) |
 | Disk bozuluyor mu? | `Get-PhysicalDisk` | `sudo smartctl -H /dev/sda` | `HealthStatus` iyi görünse de yedeğini al. Linux komutu yönetici yetkisi ve `smartmontools` ister; NVMe diskte `/dev/nvme0` yaz (önce `sudo smartctl --scan`). | [38](../lessons/5-hardware/38-disk-sagligi-bolum.md), [21](../lessons/3-sysadmin/21-yedekleme.md) |
 | Taktığım disk görünmüyor | `Get-Disk` | `lsblk -f` | Disk listede var ama harf ya da bağlama noktası yoksa sorun donanımda değildir. | [38](../lessons/5-hardware/38-disk-sagligi-bolum.md) |
-| Dosyamı bulamıyorum | `Get-ChildItem -Recurse -Filter *rapor* -ErrorAction SilentlyContinue` | `find . -iname '*rapor*'` | Aramaya en dar klasörden başla. | [5](../lessons/1-basics/05-metin-okuma.md) |
+| Dosyamı bulamıyorum | `Get-ChildItem -Recurse -Filter *rapor* -ErrorAction SilentlyContinue` | `find . -iname '*rapor*'` | Aramaya en dar klasörden başla. | [5](../lessons/1-basics/05-metin-okuma.md), [Dosya ve klasör](files.md) |
 
 ## Ağ
 
@@ -61,7 +61,7 @@ Sorununu bul, ilk komutu çalıştır, sonuca göre derse geç. Buradaki komutla
 | Video çevirmek uzun sürüyor | `ffmpeg -hide_banner -encoders` | `ffmpeg -hide_banner -encoders` | Listede `nvenc`, `qsv` ya da `amf` varsa kartın yardım edebilir. | [42](../lessons/5-hardware/42-gpu-medya.md) |
 | Aniden kapandı | `Get-WinEvent -FilterHashtable @{LogName='System'; Id=41,6008} -MaxEvents 5` | `journalctl -b -1 -p err` | Kapanma saati ve hemen öncesindeki kayıtlar. Kayıt yoksa PowerShell bunu hata olarak yazar. | [15](../lessons/2-security/15-gunluk-kayitlari.md), [41](../lessons/5-hardware/41-sistem-onarimi.md) |
 | Sistem dosyaları ya da paketler bozuk olabilir | `sfc /verifyonly` (yönetici) | `dpkg --audit` | Windows komutu yönetici ister; Linux komutu Debian/Ubuntu içindir. Bu adım yalnız denetler, onarmaz. | [41](../lessons/5-hardware/41-sistem-onarimi.md) |
-| Güncellemeden sonra bozuldu | `Get-HotFix \| Where-Object InstalledOn \| Sort-Object InstalledOn -Descending` | `tail /var/log/apt/history.log` | Sorunun başladığı günkü güncelleme. | [41](../lessons/5-hardware/41-sistem-onarimi.md) |
+| Güncellemeden sonra bozuldu | `Get-HotFix \| Where-Object InstalledOn \| Sort-Object InstalledOn -Descending` | `journalctl -p err -b` | Sorunun başladığı günkü güncelleme ya da mevcut açılış hataları; Debian/Ubuntu güncelleme geçmişi `/var/log/apt/history.log` dosyasındadır. | [19](../lessons/3-sysadmin/19-paket-yonetimi.md), [41](../lessons/5-hardware/41-sistem-onarimi.md) |
 
 ## Komut, betik ve Git
 
@@ -76,11 +76,11 @@ Sorununu bul, ilk komutu çalıştır, sonuca göre derse geç. Buradaki komutla
 
 ## Hazır betikler
 
-- [Sistem sağlığı](../scripts/system/system-health.md): Disk, bellek ve çalışma süresini tek seferde özetler.
+- [Sistem sağlığı](../scripts/system/system-health.md): İşletim sistemini ve sistem diskindeki boş alanı tek seferde özetler.
 - [Açık portlar](../scripts/network/open-ports.md): Dinleyen portları süreçleriyle listeler.
 
 Betik yazdıkça bu sayfaya kendi satırını ekle.
 
 ---
 
-**Diğer rehberler:** [Dosya](files.md) · [Metin](text.md) · [Süreç ve servis](processes.md) · [Ağ](network.md) · [Sistem](system.md) · [Donanım](hardware.md) · [Git ve GitHub](git.md) · [Betik yazma](scripting.md) · [Terimler](terms.md)
+**Diğer rehberler:** [Donanım](hardware.md) · [Git ve GitHub](git.md) · [Terimler sözlüğü](terms.md) · [Betik yazma](scripting.md) · [Dosya ve klasör](files.md) · [Metin ve arama](text.md) · [Süreç ve servis](processes.md) · [Ağ ve port](network.md) · [Sistem bilgisi](system.md) · [Harita](../MAP.md)

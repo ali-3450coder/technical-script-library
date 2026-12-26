@@ -9,7 +9,7 @@ Hiç terminal açmamış birini, kendi betiklerini yazıp yayımlayan bir üreti
 | 1. Temel | 01-10 | Üç terminalde rahatça gezer, ilk betiklerini yazarsın. |
 | 2. Güvenlik | 11-16 | Makinende ne çalıştığını, kimin yetkili olduğunu, neyin açık olduğunu bulursun. |
 | 3. Sistem yönetimi | 17-23 | Bakım, yedek, ağ ve uzak makine işlerini terminalden yürütürsün. |
-| 4. Geliştirici | 24-35 | Projeni Git ve GitHub'da yönetir, kaybolan işi geri getirir, betiğini otomatik test edersin. |
+| 4. Geliştirici iş akışı | 24-35 | Projeni Git ve GitHub'da yönetir, kaybolan işi geri getirir, betiğini otomatik test edersin. |
 | 5. Donanım | 36-44 | Bilgisayarının parçalarını tanır, darboğazı bulur, sistemi onarır, ekran kartını çalıştırırsın. |
 | 6. Üretici | 45-55 | Başkasının güvenle çalıştıracağı profesyonel betik yazıp yayımlarsın. |
 
@@ -53,7 +53,7 @@ Bir klasörü yedekle, bilerek bir dosyayı sil ve yedekten geri getir.
 - [ ] İş zamanlanmış görev olarak çalışır, kaydı günlükte görünür.
 - [ ] Görevi iz bırakmadan kaldırırsın.
 
-### 4. Geliştirici
+### 4. Geliştirici iş akışı
 
 Web servisinden JSON alan bir betiği dal, commit ve pull request ile kendi GitHub deposuna ekle. Sonra deneme kopyasında işini bilerek kaybet ve geri getir.
 

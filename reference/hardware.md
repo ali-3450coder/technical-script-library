@@ -40,7 +40,7 @@ Tek ölçüme güvenme, `vmstat` ve `top` ilk raporunu sayma. `Get-Counter` saya
 | :--- | :--- | :--- | :--- |
 | Tür ve sağlık özeti | Yok | `Get-PhysicalDisk` | `lsblk -d -o NAME,SIZE,ROTA,TRAN,MODEL` |
 | Bölümler | Yok | `Get-Partition` | `lsblk -f` |
-| Bağlama noktası | `mountvol C: /L` | `Get-Volume` | `findmnt` |
+| Bağlama noktası | `mountvol` | `Get-Volume` | `findmnt` |
 | Aşınma ve sıcaklık | Yok | `Get-PhysicalDisk \| Get-StorageReliabilityCounter` (Y) | `sudo smartctl -a /dev/nvme0` |
 | Dosya sistemi denetimi, onarmadan | `chkdsk C:` (Y) | `Repair-Volume -DriveLetter C -Scan` (Y) | `sudo fsck -n /dev/sdb1` |
 

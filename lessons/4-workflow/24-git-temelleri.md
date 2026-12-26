@@ -65,12 +65,12 @@ Kabuklar yalnız dosya yazmada ayrılır. Adımlarda "yaz", "ekle", "oku" görd�
 
 | İş | CMD | PowerShell | Bash |
 | :--- | :--- | :--- | :--- |
-| Klasörü aç | `mkdir "%TEMP%\ders24"` | `mkdir $env:TEMP\ders24` | `mkdir /tmp/ders24` |
-| İçine gir | `cd /d "%TEMP%\ders24"` | `cd $env:TEMP\ders24` | `cd /tmp/ders24` |
+| Klasörü aç | `mkdir "%TEMP%\ders24"` | `mkdir $env:TEMP\ders24` | `d=$(mktemp -d)` |
+| İçine gir | `cd /d "%TEMP%\ders24"` | `cd $env:TEMP\ders24` | `cd "$d"` |
 | Yaz (eskisi silinir) | `echo metin>not.txt` | `Set-Content not.txt 'metin'` | `echo 'metin' > not.txt` |
 | Sona ekle | `echo metin>>not.txt` | `Add-Content not.txt 'metin'` | `echo 'metin' >> not.txt` |
 | Oku | `type not.txt` | `Get-Content not.txt` | `cat not.txt` |
-| Klasörü sil | `rmdir /s /q ad` | `Remove-Item ad -Recurse -Force` | `rm -rf ad` |
+| Klasörü sil | `rmdir /s /q ad` | `Remove-Item ad -Recurse -Force` | `rm -rf -- "$d"` |
 
 Önce klasörü aç ve içine gir. Bütün adımları aynı terminalde sırayla yap. Kısa kimlikler (`3f2a9c1`) sende farklı çıkar.
 
@@ -105,7 +105,7 @@ git log --oneline
 
 Kaydetmez. `??`, "bu dosyayı görüyorum ama izlemiyorum" demektir. Buradaki kimlik yalnız deneme deposunda geçerlidir.
 
-**Farklıysa:** `not a git repository` yazıyorsa `ders24` klasöründe değilsin.
+**Farklıysa:** `not a git repository` yazıyorsa deneme klasöründe değilsin.
 
 </details>
 
@@ -246,7 +246,7 @@ git check-ignore -v hata.log
 
 </details>
 
-Bitince üst klasöre çık (`cd ..`) ve `ders24` klasörünü tablodaki komutla sil.
+Bitince üst klasöre çık (`cd ..`) ve açtığın deneme klasörünü (`ders24` ya da `"$d"`) tablodaki komutla sil.
 
 ## İyi commit
 

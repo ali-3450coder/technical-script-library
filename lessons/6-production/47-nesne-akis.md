@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, production]
 ---
 
@@ -149,7 +149,7 @@ function Measure-Satir {
 satir_say() {
   local n=0 s
   echo 'Okunuyor' >&2
-  while IFS= read -r s || [[ -n $s ]]; do [[ -n $s ]] && n=$((n + 1)); done < "${1:-/dev/stdin}"
+  while IFS= read -r s || [[ -n $s ]]; do [[ $s == *[^[:space:]]* ]] && n=$((n + 1)); done < "${1:-/dev/stdin}"
   printf '{"Dolu":%d}\n' "$n"
 }
 printf 'bir\n\niki' | satir_say 2> /dev/null

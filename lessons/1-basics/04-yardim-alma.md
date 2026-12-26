@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, basics]
 ---
 
@@ -117,7 +117,7 @@ PowerShell'de `Tab` parametre adlarını da tamamlar: `Get-ChildItem -` yazıp `
 ## Sık karşılaşılan sorunlar
 
 - **`Get-Help` çok az bilgi veriyor:** Tam yardım dosyaları indirilmemiştir. `Get-Help Get-Item -Online` sayfayı tarayıcıda açar. `Update-Help` dosyaları indirir, yönetici penceresi ister.
-- **PowerShell'de `where notepad` hiçbir şey yazmıyor:** `where` orada `Where-Object` komutunun kısaltmasıdır. `where.exe notepad` yaz.
+- **PowerShell'de `where notepad` hiçbir şey yazmıyor:** `where` orada `Where-Object` komutunun takma adıdır. `where.exe notepad` yaz.
 - **`type` iki yerde farklı iş yapıyor:** Bash'te komutun türünü söyler, CMD'de dosya okur. Örneği hangi kabuk için bulduğuna bak.
 - **Aramada sonuç çıkmıyor:** CMD yardımı Windows'un dilindedir. Türkçe Windows'ta `help | findstr /i "dosya"` dene.
 - **`man: command not found`:** Küçük kurulumlarda `man` yoktur. `--help` kullan.

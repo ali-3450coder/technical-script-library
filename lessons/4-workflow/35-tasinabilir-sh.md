@@ -122,7 +122,7 @@ Kabuk doğru olsa bile araçlar değişir. Linux'ta GNU, macOS'ta BSD sürümler
 | Bağın son hedefi | `readlink -f f` | `readlink -f f`, macOS 12.3'ten beri | `cd -P` ve `pwd -P` ile klasörü bul |
 | Boş alan | `df -h` | `df -h` | `df -kP`, sütunları sabittir |
 
-`sed -i` tuzağı incedir: GNU'da eki `-i` harfine bitişik verirsin, BSD'de ayrı argüman beklenir. Mac'te `sed -i 's/a/b/' f` yazınca `s/a/b/` yedek eki sanılır. `sed -i.yedek 's/a/b/' f` ise ikisinde de çalışır ve yedek bırakır. `mv` ile taşınan yeni dosyanın izni eskisinden farklı olabilir. İzin önemliyse içeriği geri yaz: `cat f.yeni > f && rm f.yeni`.
+`sed -i` tuzağı incedir: GNU'da eki `-i` harfine bitişik verirsin, BSD'de ayrı argüman beklenir. Mac'te `sed -i 's/a/b/' f` yazınca `s/a/b/` yedek eki sanılır. `sed -i.yedek 's/a/b/' f` ise ikisinde de çalışır ve yedek bırakır. `mv` ile taşınan yeni dosyanın izni eskisinden farklı olabilir. `cat f.yeni > f && rm f.yeni` izni korur ama **atomik değildir**: işlem ortada kesilirse `f` yarım ya da boş kalır. Hem izni koruyup hem atomik kalmak için önce `chmod` ile izni yeni dosyaya verip sonra `mv` ile taşımak gerekir ([49. derste](../6-production/49-saglam-betik.md)).
 
 ## Uygulama: taşınabilir betik
 
@@ -154,10 +154,9 @@ Eşleşme yoksa `sh`, kalıbı olduğu gibi bırakır. `[ -f ]` satırı `*.txt`
 mkdir -p 'deneme alanı'
 printf 'bir\niki\n' > 'deneme alanı/ders notu.txt'
 printf 'uc\n' > 'deneme alanı/plan.txt'
-for kabuk in dash bash 'bash --posix'; do
-  echo "--- $kabuk"
-  $kabuk satir-say.sh 'deneme alanı'
-done
+echo '--- dash'; dash satir-say.sh 'deneme alanı'
+echo '--- bash'; bash satir-say.sh 'deneme alanı'
+echo '--- bash --posix'; bash --posix satir-say.sh 'deneme alanı'
 dash satir-say.sh yok || echo "Kod: $?"
 ```
 

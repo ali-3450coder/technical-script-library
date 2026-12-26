@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, production]
 ---
 
@@ -98,10 +98,10 @@ d="$(mktemp -d)"
 sinir=3 suren=0
 for no in 1 2 3 4 5 6 7 8; do
   if (( suren >= sinir )); then wait -n || true; suren=$((suren - 1)); fi
-  { denetle "$no"; echo "$?" > "$d/$no"; } & suren=$((suren + 1))
+  { kod=0; denetle "$no" || kod=$?; echo "$kod" > "$d/$no"; } & suren=$((suren + 1))
 done
 wait
-echo "Hata sayısı: $(grep -Lx 0 "$d"/* | wc -l)"
+echo "Hata sayısı: $( { grep -Lx 0 "$d"/* || true; } | wc -l )"
 rm -r -- "$d"
 ```
 

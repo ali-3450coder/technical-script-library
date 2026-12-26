@@ -98,7 +98,7 @@ Linux'ta araç `smartctl`, paketi `smartmontools`'tur ve yönetici ister. `sudo 
 
 ## Uygulama 2: Dosyadan disk yap (Bash)
 
-Linux'ta dosya sistemi bir dosyanın içine de kurulur. Bu dosyaya **disk imajı** denir. Adımları sırayla yap, hiçbiri yönetici istemez.
+Linux'ta dosya sistemi bir dosyanın içine de kurulur. Bu dosyaya **disk imajı** denir. Adımları aynı terminalde sırayla yap, hiçbiri yönetici istemez.
 
 ### 1. İmajı oluştur, içine dosya koy
 
@@ -106,7 +106,7 @@ Linux'ta dosya sistemi bir dosyanın içine de kurulur. Bu dosyaya **disk imajı
 
 ```bash
 PATH="$PATH:/usr/sbin"
-rm -rf /tmp/ders38 && mkdir -p /tmp/ders38 && cd /tmp/ders38
+d="$(mktemp -d)" && cd "$d"
 truncate -s 64M disk.img && mkfs.ext4 -q -L deneme disk.img
 echo 'merhaba' > not.txt && debugfs -w -R 'write not.txt not.txt' disk.img 2> /dev/null
 ls -lsh disk.img
@@ -134,7 +134,7 @@ Block size:               4096
 
 ```bash
 PATH="$PATH:/usr/sbin"
-cd /tmp/ders38
+cd "$d"
 debugfs -w -R 'clri /not.txt' disk.img 2> /dev/null
 e2fsck -fn disk.img 2> /dev/null; echo "Denetim: $?"
 e2fsck -fy disk.img > /dev/null 2>&1; echo "Onarım: $?"
@@ -162,10 +162,10 @@ Son durum: 0
 
 ```bash
 PATH="$PATH:/usr/sbin"
-cd /tmp/ders38 && truncate -s 128M bolumlu.img
+cd "$d" && truncate -s 128M bolumlu.img
 printf 'label: gpt\nsize=64M, name=veri\nname=yedek\n' | sfdisk -q bolumlu.img
 sfdisk -l bolumlu.img | tail -3
-cd / && rm -r /tmp/ders38
+cd / && rm -r -- "$d"
 ```
 
 <details><summary>Beklenen çıktı</summary>
@@ -179,7 +179,8 @@ Hayır. `Start` sütununa bak: ilk bölüm 2048. sektörden, yani 1 MB'tan başl
 İmajı gerçekten bağlamak yönetici ister. Blok kendi imajını kurar, bağlar ve ayırır:
 
 ```bash
-# Yönetici gerekir
+# Yönetici gerekir, sistemi değiştirir
+PATH="$PATH:/usr/sbin"
 d="$(mktemp -d)" && mkdir "$d/yer"
 truncate -s 64M "$d/disk.img" && mkfs.ext4 -q "$d/disk.img"
 sudo mount -o loop,ro "$d/disk.img" "$d/yer"
@@ -202,7 +203,7 @@ Alanlar aygıt, yer, tür, seçenekler, `dump` ve denetim sırasıdır. Aygıtı
 VHDX, Windows'un disk imajıdır. Blok disk numarasını sana yazdırmaz, imajdan alır ve sanal olduğunu denetler:
 
 ```powershell
-# Yönetici gerekir
+# Yönetici gerekir, sistemi değiştirir
 $ErrorActionPreference = 'Stop'; $vhd = "$env:TEMP\ders38.vhdx"; $komut = "$env:TEMP\ders38.txt"
 if (Test-Path $vhd) { throw "$vhd zaten var." }
 Set-Content $komut "create vdisk file=`"$vhd`" maximum=128 type=expandable"

@@ -218,7 +218,7 @@ steps:
 
 ## Kendini dene
 
-1. Bu deponun [lint.yml](../../.github/workflows/lint.yml) dosyasını oku. Hangi işin `GITHUB_TOKEN` yetkisi açıkça yazılmamış, hangi eylem SHA ile sabitlenmemiş?
+1. Bu deponun [lint.yml](../../.github/workflows/lint.yml) dosyasını oku. `permissions` ve `persist-credentials` nasıl ayarlanmış; hangi eylem hâlâ commit SHA yerine sürüm etiketiyle duruyor?
 2. `sonuc` işinden `if: always()` satırını silersen Windows testi kaldığında ne olur?
 3. Bir PR'ın dal adını dosya adı olarak kullanan adımı güvenli yaz. `env` yeterli mi, [52. dersteki](52-guvenli-betik.md) hangi denetim de gerekir?
 

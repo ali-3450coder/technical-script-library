@@ -30,7 +30,7 @@ Bir servisin sürecini öldürmek servisi durdurmaz. Sistem onu yeniden başlata
 | Servisin durumu | `sc query Spooler` | `Get-Service Spooler` | `systemctl status cron` |
 | Başlangıç ayarı | `sc qc Spooler` | `(Get-Service Spooler).StartType` | `systemctl is-enabled cron` |
 
-`1234` yerine kendi listendeki PID değerini yaz. PowerShell 5.1'de `sc` başka bir komutun kısa adıdır ve dosya yazar. Orada `sc.exe` yaz.
+`1234` yerine kendi listendeki PID değerini yaz. PowerShell 5.1'de `sc` başka bir komutun takma adıdır ve dosya yazar. Orada `sc.exe` yaz.
 
 ## Kaynak kullanımı
 
@@ -81,12 +81,12 @@ $p.WaitForExit()
 nice -n 10 sleep 30 &
 p=$!
 sleep 1
-renice -n 15 -p "$p"
+renice 15 -p "$p"
 ps -o pid,ni,comm -p "$p"
 kill "$p"
 ```
 
-Bash'te `NI` sütunu `15` olur. CMD'de `start /belownormal program.exe` düşük öncelikle başlatır. Linux'ta yetkisiz kullanıcı önceliği düşürebilir ama genelde geri yükseltemez. Önceliği yükseltmek yavaş programı hızlandırmaz, `RealTime` ise bütün sistemi dondurabilir. Yavaşlığın asıl nedenini 37. derste ölçeceksin.
+Bash'te `NI` sütunu `15` olur. Modern `util-linux` sürümlerinde `renice -n` önceliği mutlak değer yerine göreli olarak (ekleyerek) değiştirir; kesin değer atamak için `-n` olmadan yaz. CMD'de `start /belownormal program.exe` düşük öncelikle başlatır. Linux'ta yetkisiz kullanıcı önceliği düşürebilir ama genelde geri yükseltemez. Önceliği yükseltmek yavaş programı hızlandırmaz, `RealTime` ise bütün sistemi dondurabilir. Yavaşlığın asıl nedenini 37. derste ölçeceksin.
 
 ## Terminal kapanınca süren iş
 
@@ -154,7 +154,7 @@ Yazdırma takıldığında işe yarar. Önce `Get-Service Spooler -DependentServ
 **PowerShell**
 
 ```powershell
-# Yönetici gerekir
+# Yönetici gerekir, sistemi değiştirir
 Restart-Service Spooler -Confirm
 Get-Service Spooler
 ```
@@ -162,12 +162,12 @@ Get-Service Spooler
 **Bash**
 
 ```bash
-# Yönetici gerekir
+# Yönetici gerekir, sistemi değiştirir
 sudo systemctl restart cron
 systemctl is-active cron
 ```
 
-Geri alma: Servis kapalı kaldıysa `Start-Service Spooler` ya da `sudo systemctl start cron` ile yeniden aç.
+Geri alma: Servis kapalı kaldıysa `Start-Service Spooler` ya da `sudo systemctl start cron` ile yeniden aç. Fedora ve RHEL tabanlı dağıtımlarda servis adı `crond` olur.
 
 ## Açılışta çalışanlar
 

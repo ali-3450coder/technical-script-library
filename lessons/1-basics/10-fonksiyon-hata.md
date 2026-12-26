@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, basics]
 ---
 
@@ -235,5 +235,5 @@ Betiği sen yazacaksın.
 
 - **Önceki:** [Koşullar ve döngüler](09-kosul-dongu.md)
 - **Sonraki:** [Kullanıcılar ve izinler](../2-security/11-kullanici-izin.md)
-- **Hızlı rehber:** [Süreç ve servis](../../reference/processes.md)
+- **Hızlı rehber:** [Betik yazma](../../reference/scripting.md)
 - **Tüm konular:** [Harita](../../MAP.md)

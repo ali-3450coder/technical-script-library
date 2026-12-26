@@ -140,7 +140,7 @@ ls; cd / && rm -r -- "$d"
 function Set-Atomik([string]$Hedef, $Deger) {
   $gecici = "$Hedef.$([guid]::NewGuid()).tmp"
   try {
-    Set-Content -LiteralPath $gecici $Deger -ErrorAction Stop
+    Set-Content -LiteralPath $gecici $Deger -Encoding UTF8 -ErrorAction Stop
     if (Test-Path -LiteralPath $Hedef) { [IO.File]::Replace($gecici, $Hedef, [NullString]::Value) }
     else { [IO.File]::Move($gecici, $Hedef) }
   } finally { if (Test-Path -LiteralPath $gecici) { Remove-Item -LiteralPath $gecici } }
@@ -191,10 +191,12 @@ Yeniden deneme yalnız **geçici** sorunu çözer. Bekleme her seferinde iki kat
 
 ```bash
 yeniden_dene() {
-  local en_cok="$1" deneme=1 bekle=1; shift
-  until "$@"; do
-    [[ $deneme -lt $en_cok ]] || return 1
-    echo "Deneme $deneme olmadı, $bekle sn bekleniyor." >&2; sleep "$bekle"
+  local en_cok="$1" deneme=1 bekle=1 kod; shift
+  while true; do
+    kod=0; "$@" || kod=$?
+    [[ $kod -eq 0 ]] && return 0
+    [[ $deneme -lt $en_cok ]] || return "$kod"
+    echo "Deneme $deneme olmadı (kod $kod), $bekle sn bekleniyor." >&2; sleep "$bekle"
     deneme=$((deneme + 1)) bekle=$((bekle * 2))
   done
 }
@@ -203,7 +205,7 @@ yeniden_dene 4 kararsiz && echo 'Üçüncü denemede oldu.'; rm -- "$kayit"
 timeout 1 sleep 5 || echo "Kod: $?"
 ```
 
-Bir ve iki, toplam üç saniye. PowerShell'de aynı döngüyü `for`, `try` ve `Start-Sleep` ile kurarsın. Çok sayıda makine aynı anda deniyorsa beklemeye rastgele bir pay ekle: `$((RANDOM % 3))`, `Get-Random -Maximum 3`.
+Bir ve iki, toplam üç saniye. `kod=0; "$@" || kod=$?` gerçek çıkış kodunu saklar; ancak baştaki kuralı unutma: `||` ve `until` içinde çağrılan Bash fonksiyonlarının gövdesinde `set -e` devre dışıdır, fonksiyon kendi adımlarını açıkça denetlemelidir. PowerShell'de aynı döngüyü `for`, `try` ve `Start-Sleep` ile kurarsın. Çok sayıda makine aynı anda deniyorsa beklemeye rastgele bir pay ekle: `$((RANDOM % 3))`, `Get-Random -Maximum 3`.
 
 ## Hız kazandıran kullanım
 

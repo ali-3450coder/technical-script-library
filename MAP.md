@@ -114,13 +114,15 @@ Başkasının güvenle çalıştıracağı profesyonel betikler yazıp yayımlar
 
 **Sıradaki betikler**
 
-Bunlar ilgili dersin sonunda görev olarak duruyor. Yazıldıkça tabloya eklenir.
+42 dersin sonunda bir **Betik görevin** bölümü vardır. Aşağıda depoya eklenecek betik, şablon, kütüphane ve iyileştirme görevleri yer alır; ilk iki başlangıç alıştırması ([08](lessons/1-basics/08-ilk-betik.md), [09](lessons/1-basics/09-kosul-dongu.md)) kendi çalışma klasöründe, arayüz ve sağlamlaştırma görevleri ([48](lessons/6-production/48-komut-arayuzu.md), [49](lessons/6-production/49-saglam-betik.md)) ise daha önce yazdığın betikler üzerinde yapılır. Yazıldıkça tabloya eklenir.
 
+- Bash betik şablonu (`templates/script.sh`) ([Fonksiyon, parametre ve hata yönetimi](lessons/1-basics/10-fonksiyon-hata.md))
 - Yönetici hesapları raporu ([Kullanıcılar ve izinler](lessons/2-security/11-kullanici-izin.md))
 - Açılışta çalışan programlar raporu ([Süreçler ve servisler](lessons/2-security/12-surec-servis.md))
 - Etkin kurallar raporu ([Güvenlik duvarı](lessons/2-security/14-guvenlik-duvari.md))
 - Başarısız oturum açma raporu ([Günlük kayıtlarını okuma](lessons/2-security/15-gunluk-kayitlari.md))
 - Klasör bütünlük denetimi ([Dosya doğrulama ve betik güvenliği](lessons/2-security/16-dosya-dogrulama.md))
+- Sistem sağlığına bellek alanları ekleme (`system-health`) ([Sistem bilgisi ve sağlık](lessons/3-sysadmin/17-sistem-sagligi.md))
 - Büyük dosya raporu ve geçici dosya temizliği ([Disk ve depolama](lessons/3-sysadmin/18-disk-depolama.md))
 - Güncelleme denetimi ([Program kurma ve güncelleme](lessons/3-sysadmin/19-paket-yonetimi.md))
 - Adım adım bağlantı teşhisi ([Ağ teşhisi](lessons/3-sysadmin/20-ag-teshisi.md))
@@ -130,6 +132,7 @@ Bunlar ilgili dersin sonunda görev olarak duruyor. Yazıldıkça tabloya ekleni
 - Taşınabilir profil örnekleri ([Terminalini hızlandırma](lessons/4-workflow/26-terminal-ayarlari.md))
 - Toplu yeniden adlandırma ([İleri metin işleme](lessons/4-workflow/27-metin-isleme.md))
 - Servis durum denetimi ([JSON ve web servisleri](lessons/4-workflow/28-json-api.md))
+- CI iş akışına ShellCheck adımı (`lint.yml`) ([Betikleri test etme ve CI](lessons/4-workflow/30-test-ci.md))
 - Birleşmiş dal raporu ([Dallar, çakışma ve geçmişi düzenleme](lessons/4-workflow/31-git-dal-cakisma.md))
 - PowerShell sürüm uyumluluk denetimi ([PowerShell 7 ile 5.1 yan yana](lessons/4-workflow/33-powershell-7.md))
 - Taşınabilir `dash` sistem sağlığı sürümü ([Her yerde çalışan sh betiği](lessons/4-workflow/35-tasinabilir-sh.md))
@@ -145,14 +148,16 @@ Bunlar ilgili dersin sonunda görev olarak duruyor. Yazıldıkça tabloya ekleni
 - Sorunlu dosya adı raporu ([Tırnak, kaçış ve genişletme](lessons/6-production/45-tirnak-genisletme.md))
 - Envanter karşılaştırma ([Diziler ve karma tablolar](lessons/6-production/46-veri-yapilari.md))
 - Günlük özeti ([Nesne ve metin akışıyla çalışma](lessons/6-production/47-nesne-akis.md))
+- Ortak günlük fonksiyonu (`scripts/lib/gunluk`) ([Hata ayıklama ve günlük tutma](lessons/6-production/50-hata-ayiklama.md))
 - Toplu adres denetimi ([Performans ve paralel çalışma](lessons/6-production/51-paralel-performans.md))
 - Riskli kalıp denetimi ([Güvenli betik yazma](lessons/6-production/52-guvenli-betik.md))
 - Ortak günlük ve onay kütüphanesi ([Modül ve ortak kütüphane](lessons/6-production/53-modul-kutuphane.md))
 - İki işletim sistemli CI iş akışı ([Depo yönetimi ve güvenli CI](lessons/6-production/54-depo-yonetimi.md))
-- Bakım raporu ([Bitirme projesi](lessons/6-production/55-bitirme-projesi.md))
+- Bakım raporu ([Bitirme projesi: betiğini yayımla](lessons/6-production/55-bitirme-projesi.md))
 
 ## Proje
 
+- [README (Türkçe)](README.md) · [README (English)](README.en.md)
 - [Öğrenme yolu ve seviye sınavları](docs/learning-path.md)
 - [Manifesto](MANIFESTO.md)
 - [Kurulum ve Obsidian](docs/installation.md)

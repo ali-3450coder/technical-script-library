@@ -19,7 +19,7 @@ Her sabah aynı dört komutu yazıyorsan bir gün birini unutursun. Komutları d
 | Dosya uzantısı | `.bat` | `.ps1` | `.sh` |
 | İlk satır | `@echo off` | Gerekmez | `#!/usr/bin/env bash` |
 | Açıklama satırı | `rem açıklama` | `# açıklama` | `# açıklama` |
-| Çalıştırma izni | Gerekmez | `ExecutionPolicy` izin vermeli | `chmod +x merhaba.sh` |
+| Çalıştırma izni | Gerekmez | Çalıştırma ilkesi (`ExecutionPolicy`) izin vermeli | `chmod +x merhaba.sh` |
 | Çalıştır | `.\merhaba.bat` | `.\merhaba.ps1` | `./merhaba.sh` |
 | Çıkış kodu ver | `exit /b 0` | `exit 0` | `exit 0` |
 | Son kodu oku | `echo %ERRORLEVEL%` | `$LASTEXITCODE` | `echo $?` |
@@ -35,7 +35,7 @@ Her program ve betik biterken bir sayı bırakır. `0` başarı, başka sayılar
 
 ## PowerShell izin vermiyorsa
 
-Windows, `.ps1` dosyalarını varsayılan olarak çalıştırmaz. Bu kurala **ExecutionPolicy** denir. Amacı, yanlışlıkla betik başlatmanı önlemektir. Durumu gör:
+Windows, `.ps1` dosyalarını varsayılan olarak çalıştırmaz. Bu kurala **çalıştırma ilkesi** (`ExecutionPolicy`) denir. Amacı, yanlışlıkla betik başlatmanı önlemektir. Durumu gör:
 
 ```powershell
 Get-ExecutionPolicy -List
@@ -183,5 +183,5 @@ Betiği sen yazacaksın. Bu bir alıştırmadır, dosyaları kendi çalışma kl
 
 - **Önceki:** [Değişkenler ve ortam](07-degiskenler.md)
 - **Sonraki:** [Koşullar ve döngüler](09-kosul-dongu.md)
-- **Hızlı rehber:** [Sistem bilgisi](../../reference/system.md)
+- **Hızlı rehber:** [Betik yazma](../../reference/scripting.md)
 - **Tüm konular:** [Harita](../../MAP.md)

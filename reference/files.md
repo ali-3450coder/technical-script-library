@@ -30,9 +30,11 @@ Bu komutlar yalnızca bilgi verir.
 | Klasör oluştur | `mkdir yeni` | `New-Item -ItemType Directory yeni` | `mkdir -p yeni` |
 | Klasörü kopyala | `robocopy kaynak hedef /e` | `Copy-Item kaynak hedef -Recurse` | `cp -r kaynak hedef` |
 | Taşı, adını değiştir | `move a.txt b.txt` | `Move-Item a.txt b.txt` | `mv -i a.txt b.txt` |
-| Zip oluştur | `tar -a -cf a.zip klasor` | `Compress-Archive klasor a.zip` | `tar -czf a.tar.gz klasor` |
+| Arşiv oluştur (.zip / .tar.gz) | `tar -a -cf a.zip klasor` | `Compress-Archive klasor a.zip` | `tar -czf a.tar.gz klasor` |
 | Arşivi aç | `tar -xf a.zip` | `Expand-Archive a.zip hedef` | `tar -xzf a.tar.gz` |
 | Sorarak sil | `del /p *.tmp` | `Remove-Item *.tmp -Confirm` | `rm -i *.tmp` |
+
+`tar -xf` ve `tar -xzf` arşivi bulunduğun klasöre açar (var olan başka bir klasör için `-C hedef` eklenir); `Expand-Archive` hedef klasörü kendisi oluşturur.
 
 `robocopy kaynak hedef /e /l` ve `Remove-Item *.tmp -WhatIf` hiçbir şeyi değiştirmeden ne olacağını gösterir. Bash'te silmeden önce aynı kalıbı `ls` ile listele.
 
@@ -42,11 +44,9 @@ Bu komutlar yalnızca bilgi verir.
 
 - [02. Klasörlerde yön bulma](../lessons/1-basics/02-yon-bulma.md)
 - [03. Dosya oluşturma, kopyalama, silme](../lessons/1-basics/03-dosya-islemleri.md)
-- [09. Koşullar ve döngüler](../lessons/1-basics/09-kosul-dongu.md)
 - [16. Dosya doğrulama ve betik güvenliği](../lessons/2-security/16-dosya-dogrulama.md)
+- [18. Disk ve depolama](../lessons/3-sysadmin/18-disk-depolama.md)
 - [21. Yedekleme ve geri yükleme](../lessons/3-sysadmin/21-yedekleme.md)
-- [24. Git temelleri](../lessons/4-workflow/24-git-temelleri.md)
-- [25. GitHub ve pull request](../lessons/4-workflow/25-github-pr.md)
 - [29. WSL ile iki dünyayı birleştirme](../lessons/4-workflow/29-wsl.md)
 
 ---

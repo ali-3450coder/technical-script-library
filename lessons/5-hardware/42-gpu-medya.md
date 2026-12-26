@@ -83,7 +83,7 @@ winget install --id Gyan.FFmpeg -e
 ```
 
 ```bash
-# Yönetici gerekir
+# Yönetici gerekir, sistemi değiştirir
 sudo apt install ffmpeg
 ```
 
@@ -95,8 +95,8 @@ Kendi videon gerekmez, ffmpeg yapay görüntü üretir. Boş bir klasör aç. Ad
 
 | İş | CMD | PowerShell | Bash |
 | :--- | :--- | :--- | :--- |
-| Aç | `mkdir "%TEMP%\ders42" && cd /d "%TEMP%\ders42"` | `Set-Location (New-Item -ItemType Directory "$env:TEMP\ders42")` | `mkdir /tmp/ders42 && cd /tmp/ders42` |
-| En sonda sil | `cd /d "%TEMP%" && rmdir /s /q ders42` | `Set-Location $env:TEMP; Remove-Item ders42 -Recurse` | `cd /tmp && rm -r ders42` |
+| Aç | `mkdir "%TEMP%\ders42" && cd /d "%TEMP%\ders42"` | `Set-Location (New-Item -ItemType Directory -Force "$env:TEMP\ders42")` | `d=$(mktemp -d) && cd "$d"` |
+| En sonda sil | `cd /d "%TEMP%" && rmdir /s /q ders42` | `Set-Location $env:TEMP; Remove-Item ders42 -Recurse` | `cd / && rm -r -- "$d"` |
 
 Bundan sonraki `ffmpeg` ve `ffprobe` satırları üç kabukta aynıdır.
 

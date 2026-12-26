@@ -200,7 +200,7 @@ wait
 ## Kendini dene
 
 1. 2. adımdaki yükü iki kopya başlat. Toplam kullanım kaç puan arttı? İkisini de kapattığını kanıtla.
-2. `d="$(mktemp -d)"` ile açtığın klasöre girip (`cd "$d"`) `timeout 5 dd if=/dev/zero of=yuk.bin bs=64k count=20000 oflag=dsync` ile yaz, aynı anda `vmstat 1 4` çalıştır, sonra çıkıp klasörü sil (`cd / && rm -r -- "$d"`). `oflag=dsync` her parçanın diske inmesini bekletir. `b` ve `wa` ne gösterdi?
+2. Önce `findmnt -T "$HOME"` ile ev klasörünün gerçekten diske bağlı olduğunu doğrula (`/tmp` çoğu sistemde `tmpfs` olarak bellekte durur). Ardından `d="$(mktemp -d "$HOME/ders37.XXXXXX")"` ile açtığın klasöre girip (`cd "$d"`) `timeout 5 dd if=/dev/zero of=yuk.bin bs=64k count=4000 oflag=dsync` ile yaz, aynı anda `vmstat 1 4` çalıştır, sonra çıkıp klasörü sil (`cd / && rm -r -- "$d"`). `oflag=dsync` her parçanın diske inmesini bekletir. `b` ve `wa` ne gösterdi?
 3. Yük ortalaması 8 olan iki makineden biri 4, diğeri 32 işlemcili. Hangisi rahat, neden?
 
 ## Betik görevin

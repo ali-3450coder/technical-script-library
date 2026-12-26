@@ -20,7 +20,7 @@ Bu dersin sonunda bir makinenin işlemci, bellek, disk ve çalışma süresini b
 | İşlemci | `echo %NUMBER_OF_PROCESSORS%` | `Get-CimInstance Win32_Processor` | `lscpu` |
 | Bellek | `systeminfo \| findstr /i "memory bellek"` | `Get-CimInstance Win32_OperatingSystem` | `free -h` |
 | Disk | `dir C:\` | `Get-Volume` | `df -h` |
-| Son açılış | `systeminfo \| findstr /i "boot önyükleme"` | `(Get-CimInstance Win32_OperatingSystem).LastBootUpTime` | `uptime -s` |
+| Son açılış | `systeminfo \| findstr /i "boot Önyükleme"` | `(Get-CimInstance Win32_OperatingSystem).LastBootUpTime` | `uptime -s` |
 
 `Get-CimInstance`, Windows'un kendisi ve donanım hakkında tuttuğu kayıtları nesne olarak getirir. `Win32_OperatingSystem` gibi adlara **sınıf** denir.
 

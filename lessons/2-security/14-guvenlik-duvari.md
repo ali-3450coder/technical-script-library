@@ -83,7 +83,7 @@ Boş bir deneme klasöründe başlat, çünkü sunucu bulunduğu klasörün içe
 2. `python -m http.server 8080` çalıştır. Linux'ta `python3` yaz. Windows izin penceresi açarsa **İptal** de. "İzin ver" Python için kalıcı izin kuralı oluşturur, deneme anlamını yitirir. İptal ise engel kuralı oluşturur. Engel izni yendiği için onu kaldır:
 
    ```powershell
-   # Yönetici gerekir
+   # Yönetici gerekir, sistemi değiştirir
    Get-NetFirewallRule -DisplayName '*python*' | Where-Object Action -eq 'Block' | Format-List Name, DisplayName, Profile
    # Yalnız az önce oluşan kuralların Name değerini yaz:
    Remove-NetFirewallRule -Name 'KURALIN_NAME_DEĞERİ' -WhatIf
@@ -160,7 +160,12 @@ Get-NetFirewallProfile -PolicyStore ActiveStore | Select-Object Name, LogBlocked
 ```powershell
 # Yönetici gerekir, sistemi değiştirir
 Set-NetFirewallProfile -Name Private -LogBlocked True
-# Denemeyi yap, sonra oku:
+```
+
+Denemeyi yapıp engellenen bir bağlantı oluşturduktan sonra kayıt dosyasının son satırlarını oku:
+
+```powershell
+# Yönetici gerekir (yalnızca okur)
 Get-Content "$env:windir\System32\LogFiles\Firewall\pfirewall.log" -Tail 20
 ```
 

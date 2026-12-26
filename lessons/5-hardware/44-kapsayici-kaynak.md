@@ -99,6 +99,7 @@ Arka planda çalışan bir web sunucusu için sıra budur:
 # Sistemi değiştirir
 docker run -d --rm --name web --memory 256m --cpus 1 -p 127.0.0.1:8080:80 nginx
 docker ps
+sleep 1
 curl -sI http://127.0.0.1:8080
 docker logs --tail 5 web
 docker exec web nginx -v

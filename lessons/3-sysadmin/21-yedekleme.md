@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, sysadmin]
 ---
 
@@ -80,13 +80,16 @@ rmdir /s /q yedek-prova
 **Bash**
 
 ```bash
-cd "$(mktemp -d)"
-mkdir kaynak hedef
-echo a > kaynak/a.txt
-echo b > hedef/fazla.txt
-rsync -a --delete --dry-run -v kaynak/ hedef/
-ls hedef
-rm -r kaynak hedef
+d="$(mktemp -d)"
+(
+  cd "$d"
+  mkdir kaynak hedef
+  echo a > kaynak/a.txt
+  echo b > hedef/fazla.txt
+  rsync -a --delete --dry-run -v kaynak/ hedef/
+  ls hedef
+)
+rm -r "$d"
 ```
 
 `robocopy` çıktısında `*EXTRA File`, `rsync` çıktısında `deleting` satırı silinecek dosyadır. `rsync` çıktısının ilgili satırları:
@@ -123,6 +126,8 @@ rmdir /s /q yedek-deneme
 
 **PowerShell**
 
+Önce klasördeki dosyaların SHA-256 özetini çıkaran yardımcı fonksiyonu tanımla:
+
 ```powershell
 function Get-Ozet($yol) {
   $kok = (Get-Item $yol).FullName
@@ -130,6 +135,11 @@ function Get-Ozet($yol) {
     (Get-FileHash -LiteralPath $_.FullName).Hash + ' ' + $_.FullName.Substring($kok.Length)
   }
 }
+```
+
+Ardından aynı oturumda yedeği al, ayrı klasöre aç ve özetleri karşılaştır:
+
+```powershell
 Set-Location $env:TEMP
 New-Item -ItemType Directory yedek-deneme\kaynak\alt | Out-Null
 Set-Location yedek-deneme
@@ -146,14 +156,17 @@ Remove-Item yedek-deneme -Recurse
 **Bash**
 
 ```bash
-cd "$(mktemp -d)"
-mkdir -p kaynak/alt geri
-echo rapor > kaynak/rapor.txt
-echo not > kaynak/alt/not.txt
-tar -czf yedek.tar.gz kaynak
-tar -xzf yedek.tar.gz -C geri
-diff -r kaynak geri/kaynak && echo 'Aynı: yedek geri yüklenebiliyor.'
-rm -r kaynak geri yedek.tar.gz
+d="$(mktemp -d)"
+(
+  cd "$d"
+  mkdir -p kaynak/alt geri
+  echo rapor > kaynak/rapor.txt
+  echo not > kaynak/alt/not.txt
+  tar -czf yedek.tar.gz kaynak
+  tar -xzf yedek.tar.gz -C geri
+  diff -r kaynak geri/kaynak && echo 'Aynı: yedek geri yüklenebiliyor.'
+)
+rm -r "$d"
 ```
 
 Karşılaştırma dosya adına veya boyutuna değil içeriğe bakar. `Get-FileHash` 16. derste gördüğün özettir. Bir dosyayı elle değiştirip karşılaştırmayı yinele, farkı yakaladığını gör.
@@ -161,7 +174,7 @@ Karşılaştırma dosya adına veya boyutuna değil içeriğe bakar. `Get-FileHa
 ## Hız kazandıran kullanım
 
 - Tarihli ad: PowerShell'de `Compress-Archive kaynak "yedek-$(Get-Date -Format yyyy-MM-dd).zip"`, Bash'te `tar -czf "yedek-$(date +%F).tar.gz" kaynak`
-- İçeriğe bakarak eşitleme provası: `rsync -aci --delete --dry-run kaynak/ hedef/`. Çıktı boşsa iki klasör aynıdır.
+- İçeriğe bakarak eşitleme provası: `rsync -aci --delete --dry-run kaynak/ hedef/`. Çıktıda dosya satırı yoksa içerikler aynıdır.
 
 ## Sık karşılaşılan sorunlar
 

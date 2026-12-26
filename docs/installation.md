@@ -25,7 +25,7 @@ Bash yeterlidir. Port betiği `ss` komutunu kullanır, çoğu dağıtımda `ipro
 2. [Harita](../MAP.md) sayfasını aç.
 3. Grafik görünümünü aç. Dersler, rehberler ve betik kartları Harita'nın çevresinde bağlı görünür.
 
-Bağlantılar standart Markdown'dur, bu yüzden GitHub'da da çalışır. Grafikte renk vermek için `tag:#ders`, `tag:#rehber` ve `tag:#betik` gruplarını ekleyebilirsin.
+Bağlantılar standart Markdown'dur, bu yüzden GitHub'da da çalışır. Grafikte renk vermek için `tag:#ders`, `tag:#rehber` ve `tag:#betik` gruplarını ekleyebilirsin; boş şablonu `#ders` grubunun dışında bırakmak için grafik filtresine `-path:templates` ekle.
 
 ---
 

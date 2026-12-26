@@ -20,7 +20,7 @@ Bu komutlar yalnızca bilgi verir.
 | Uzak port açık mı? | Yok | `Test-NetConnection example.com -Port 443` | `nc -zv example.com 443` |
 | Bende hangi portlar açık? | `netstat -ano \| findstr LISTENING` | `Get-NetTCPConnection -State Listen` | `ss -tlnp` |
 | 8080 portunu kim açtı? | `netstat -ano \| findstr :8080` | `Get-Process -Id (Get-NetTCPConnection -LocalPort 8080 -State Listen).OwningProcess` | `sudo ss -tlnp "sport = :8080"` |
-| Web yanıtının başlıkları | `curl -I https://example.com` | `(Invoke-WebRequest https://example.com -UseBasicParsing).Headers` | `curl -I https://example.com` |
+| Web yanıtının başlıkları | `curl -I https://example.com` | `(Invoke-WebRequest https://example.com -Method Head -UseBasicParsing).Headers` | `curl -I https://example.com` |
 
 ## Değiştirme
 

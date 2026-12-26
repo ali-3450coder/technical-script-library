@@ -170,7 +170,7 @@ sembolik bağ   not.txt --> veri 1      kisayol.txt --> "not.txt" adı
 | PowerShell | `New-Item -ItemType HardLink ikinci.txt -Target not.txt` | `New-Item -ItemType SymbolicLink kisayol.txt -Target not.txt` |
 | Bash | `ln not.txt ikinci.txt` | `ln -s not.txt kisayol.txt` |
 
-Sıraya dikkat: Bash'te önce var olan dosya, Windows'ta önce **yeni** ad yazılır. Windows'ta sembolik bağ yönetici terminali ister. Geliştirici Modu açıksa `mklink` ve PowerShell 7 normal terminalde de yapar. Sabit bağ ikisini de istemez.
+Sıraya dikkat: Bash'te önce var olan dosya, Windows'ta önce **yeni** ad yazılır. Windows'ta sembolik bağ yönetici terminali ister. Geliştirici Modu açıksa `mklink` ve PowerShell 7 normal terminalde de yapar. Sabit bağ ikisini de istemez. Git Bash'te `ln -s` varsayılan olarak sembolik bağ yerine dosyanın kopyasını oluşturur; gerçek sembolik bağ için WSL kullan veya `MSYS=winsymlinks:nativestrict` ayarla.
 
 Bir adla yaz, öteki adla oku. Asıl adı silince ne olur?
 
@@ -188,6 +188,8 @@ type ikinci.txt
 cd ..
 rmdir /s /q ders03bag
 ```
+
+`rmdir /s /q` komutundaki `/q` (sessiz) onay sormadan siler; yalnızca kendi deneme klasöründe kullan.
 
 **PowerShell**
 

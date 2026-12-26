@@ -41,7 +41,7 @@ Geri alma: `sudo apt remove zsh`. Kurulum varsayılan kabuğunu değiştirmez. `
 Zsh'te jokerin sonuna parantez içinde süzgeç yazılır: `*.log(.Lm+1)`. Buna **niteleyici** denir. Önce `zsh -f` yazıp temiz bir Zsh aç, `-f` ayar dosyalarını okutmaz. Sonra deneme alanını kur:
 
 ```zsh
-d=$(mktemp -d) && cd $d
+d=$(mktemp -d) && cd "$d"
 mkdir -p a/b
 print kisa > a/kisa.log
 head -c 2000000 /dev/zero > a/b/buyuk.log
@@ -111,7 +111,7 @@ Tırnaksız yazma alışkanlığı seni Bash'te yakar, iki kabukta da `"$v"` yaz
 Denemeyi temizle ve temiz Zsh'ten çık:
 
 ```zsh
-cd / && rm -r $d
+cd / && rm -r "$d"
 exit
 ```
 

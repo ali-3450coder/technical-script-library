@@ -22,6 +22,8 @@ Bu komutlar yalnızca bilgi verir.
 | Tekrarları say | Yok | `Get-Content a.txt \| Group-Object \| Sort-Object Count -Descending` | `sort a.txt \| uniq -c \| sort -rn` |
 | CSV sütunu seç | Yok | `Import-Csv a.csv \| Select-Object ad` | `cut -d, -f1 a.csv` |
 
+`cut -d, -f1` başlık satırını da yazar ve tırnak içindeki virgülleri ayırmaz; başlık ve tırnaklı alanları doğru işlemek için `Import-Csv` ya da CSV destekli bir araç kullan.
+
 ## Değiştirme
 
 > [!WARNING]

@@ -98,11 +98,11 @@ df -h / && df -i /
 Önce yalnız bak. Son satır, az sonra göreceğin kurtarma ortamının (WinRE) hazır olup olmadığını yazar:
 
 ```bat
-rem Yönetici gerekir (onarmaz; chkdsk bulduğu bozulmayı /spotfix için işaretler)
+rem Yönetici gerekir (yalnızca okur, onarmaz)
 sfc /verifyonly
 DISM /Online /Cleanup-Image /CheckHealth
 DISM /Online /Cleanup-Image /ScanHealth
-chkdsk C: /scan /forceofflinefix
+chkdsk C:
 reagentc /info
 ```
 
@@ -117,7 +117,7 @@ sfc /scannow
 sfc /verifyonly
 ```
 
-`chkdsk /scan` diski kullanımdayken tarar. `/forceofflinefix` bulduğunu hemen onarmaz, sonraya bırakır. Onarmak için `chkdsk C: /spotfix`, C diski kullanımda olduğundan yeniden başlatma ister. `/r` bütün yüzeyi okur, saatler sürer ve ölmekte olan diski zorlar. Önce yedek al, 38. dersteki disk sağlığına bak.
+`chkdsk C:` salt okunur tarar; kullanımdaki diskte geçici yanlış uyarılar verebilir. Gerçek bir dosya sistemi hatası gördüğünde onarım aşamasında `chkdsk C: /scan /forceofflinefix` çalıştırabilirsin — bu komut **sistemi değiştirir**: bulduğu bozulmayı sonradan düzeltilmek üzere işaretler. Ardından `chkdsk C: /spotfix` işaretli yerleri onarır (C diski kullanımda olduğundan yeniden başlatma ister). `/r` bütün yüzeyi okur, saatler sürer ve ölmekte olan diski zorlar. Önce yedek al, 38. dersteki disk sağlığına bak.
 
 ## Bozuk dosya sistemini güvenle dene
 

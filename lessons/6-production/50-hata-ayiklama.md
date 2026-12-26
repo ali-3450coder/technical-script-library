@@ -191,13 +191,13 @@ Bu yazım, saat farkı (`+03:00`) aynı kaldıkça metin olarak da doğru sıral
 
 | Parça | PowerShell | Bash |
 | :--- | :--- | :--- |
-| Zaman damgası | `Get-Date -Format 'yyyy-MM-ddTHH:mm:sszzz'` | `date +%Y-%m-%dT%H:%M:%S%:z` |
+| Zaman damgası | `Get-Date -Format 'yyyy-MM-ddTHH:mm:sszzz'` | `date +%Y-%m-%dT%H:%M:%S%:z` (GNU) |
 | Dosyaya ekle | `Add-Content -Encoding UTF8` | `>> dosya` |
 | Ayrıca ekrana | `[Console]::Error.WriteLine()` | `tee -a dosya >&2` |
 | Sistem günlüğüne | `Write-EventLog` (yalnız 5.1, kaynak kaydı yönetici ister) | `logger -t yedek -p user.err 'ileti'` |
 | Oturumun tamamı | `Start-Transcript`, `Stop-Transcript` | `script` |
 
-`logger` kaydını `journalctl -t yedek` ile okursun. `Start-Transcript` yazdığın komutları ve ekrandakileri kaydeder. 5.1'de `git` gibi bir programın doğrudan ekrana yazdığı satır eksik kalabilir, `git status | Out-Host` yazınca kaydolur.
+macOS/BSD `date` komutu `%:z` yerine iki noktasız `%z` (`+0300`) destekler; her yerde aynı yazım için UTC (`date -u +%Y-%m-%dT%H:%M:%SZ`) kullan. `logger` kaydını `journalctl -t yedek` ile okursun. `Start-Transcript` yazdığın komutları ve ekrandakileri kaydeder. 5.1'de `git` gibi bir programın doğrudan ekrana yazdığı satır eksik kalabilir, `git status | Out-Host` yazınca kaydolur.
 
 - **Sır yazma.** Parola, anahtar ve kişisel veriyi günlüğe koyma. `set -x`, `Set-PSDebug` ve transcript değerleri açıkça yazar. Sır kullanan bölümden önce izlemeyi kapat.
 - **Büyümeyi sınırla.** Her gün eklenen dosya sonunda diski doldurur. Linux'ta `logrotate` kullan ya da betik başlarken boyuta bak, sınırı aştıysa dosyayı `gunluk.1` yap ve yenisine başla.

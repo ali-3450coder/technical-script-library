@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, workflow]
 ---
 
@@ -48,7 +48,7 @@ JSON, veriyi ad ve değer çiftleriyle yazar. Süslü parantez nesne, köşeli p
 `jq`, JSON ayıklayan küçük bir programdır ve kurulu olmayabilir. `jq --version` hata verirse Ubuntu'da:
 
 ```bash
-# Yönetici gerekir
+# Yönetici gerekir, sistemi değiştirir
 sudo apt install jq
 ```
 
@@ -134,7 +134,10 @@ $gizli = Read-Host 'Anahtar' -AsSecureString
 $env:API_ANAHTARI = (New-Object Net.NetworkCredential('', $gizli)).Password
 $baslik = @{ Authorization = "Bearer $env:API_ANAHTARI" }
 try { (Invoke-RestMethod https://api.github.com/user -Headers $baslik).login }
-catch { 'Durum: ' + [int]$_.Exception.Response.StatusCode }
+catch {
+    if ($_.Exception.Response) { 'Durum: ' + [int]$_.Exception.Response.StatusCode }
+    else { 'Baglanti hatasi: ' + $_.Exception.Message }
+}
 Remove-Item Env:\API_ANAHTARI
 Remove-Variable gizli, baslik
 ```
@@ -143,9 +146,8 @@ Remove-Variable gizli, baslik
 
 ```bash
 read -rsp 'Anahtar: ' API_ANAHTARI; echo
-export API_ANAHTARI
 printf 'header = "Authorization: Bearer %s"\n' "$API_ANAHTARI" |
-    curl -s -o /dev/null -w 'Durum: %{http_code}\n' --config - https://api.github.com/user
+    curl -sS -o /dev/null -w 'Durum: %{http_code}\n' --config - https://api.github.com/user
 unset API_ANAHTARI
 ```
 

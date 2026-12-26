@@ -132,7 +132,12 @@ Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 7045 } -MaxEvents 3 |
     Select-Object TimeCreated, @{ n = 'Servis'; e = { $_.Properties[0].Value } }, @{ n = 'Yol'; e = { $_.Properties[1].Value } } | Format-List
 ```
 
-`Properties`, kaydın alanlarını sırayla tutar. Mesaj metni Windows'un diline göre değişir, bu sıra değişmez. "No events were found" çıkarsa günlükte böyle bir kayıt kalmamıştır.
+<details><summary>Beklenen</summary>
+
+Son kurulan en fazla üç servisin kurulum zamanı, adı (`Servis`) ve çalıştırılabilir dosya yolu (`Yol`) listelenir; yakın zamanda kurduğun bir uygulama, sürücü ya da güncelleme aracı görünür. **Farklıysa:** `No events were found` çıkarsa günlük dolup eski 7045 kayıtları silinmiş olabilir; tanımadığın bir yol görürsen 16. dersteki gibi imzasına bak.
+</details>
+
+`Properties`, kaydın alanlarını sırayla tutar. Mesaj metni Windows'un diline göre değişir, bu sıra değişmez.
 
 **PowerShell izi.** `4104`, çalışan kod parçasını yazar. Tam kayıt ilkesi (Script Block Logging) ayarlanmamışsa yalnız PowerShell'in kuşkulu saydığı parçalar yazılır, liste eksiktir. `Level` 3 (uyarı) zararlı demek değildir, sıradan betikler de takılır. Kodun kendisi `$_.Properties[2].Value` içindedir. Betikte açık yazılmış parola orada da görünür, çıktıyı paylaşma.
 

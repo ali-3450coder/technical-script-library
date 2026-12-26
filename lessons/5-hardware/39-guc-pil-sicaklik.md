@@ -76,20 +76,20 @@ Tahmin et: Pilin kaç döngü görmüş, yüzde kaçı gitmiş?
 
 ```powershell
 $dosya = Join-Path $env:TEMP 'ders39-pil.xml'
-powercfg /batteryreport /xml /output $dosya | Out-Null
-if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $dosya)) {
-    'Pil bulunamadı.'
-} else {
-    $piller = @(([xml](Get-Content -LiteralPath $dosya -Raw)).BatteryReport.Batteries.Battery | Where-Object { $_ })
-    if (-not $piller) { 'Pil bulunamadı.' }
-    foreach ($p in $piller) {
-        $tasarim = [double]$p.DesignCapacity; $dolu = [double]$p.FullChargeCapacity
-        if ($tasarim -le 0) { 'Yıpranma denetlenemedi: tasarım değeri yok.'; continue }
-        'Tasarım {0} mWh, tam şarj {1} mWh, döngü {2}' -f $tasarim, $dolu, $p.CycleCount
-        'Yıpranma: %{0:N1}' -f ((1 - $dolu / $tasarim) * 100)
+try {
+    powercfg /batteryreport /xml /output $dosya | Out-Null
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $dosya)) { 'Pil bulunamadı.' }
+    else {
+        $piller = @(([xml](Get-Content -LiteralPath $dosya -Raw)).BatteryReport.Batteries.Battery | Where-Object { $_ })
+        if (-not $piller) { 'Pil bulunamadı.' }
+        foreach ($p in $piller) {
+            $tasarim = [double]$p.DesignCapacity; $dolu = [double]$p.FullChargeCapacity
+            if ($tasarim -le 0) { 'Yıpranma denetlenemedi: tasarım değeri yok.'; continue }
+            'Tasarım {0} mWh, tam şarj {1} mWh, döngü {2}' -f $tasarim, $dolu, $p.CycleCount
+            'Yıpranma: %{0:N1}' -f ((1 - $dolu / $tasarim) * 100)
+        }
     }
-    Remove-Item -LiteralPath $dosya
-}
+} finally { Remove-Item -LiteralPath $dosya -ErrorAction SilentlyContinue }
 ```
 
 <details>
@@ -172,11 +172,15 @@ Blok etkin planı saklar, yüksek başarım planına geçer, sen Enter'a basınc
 ```powershell
 # Sistemi değiştirir
 $eski = [regex]::Match((powercfg /getactivescheme), '[0-9a-f-]{36}').Value
-powercfg /setactive SCHEME_MIN
-powercfg /getactivescheme
-Read-Host 'İşini dene, geri almak için Enter'
-powercfg /setactive $eski
-powercfg /getactivescheme
+if (-not $eski) { throw 'Etkin güç planı okunamadı.' }
+try {
+    powercfg /setactive SCHEME_MIN
+    powercfg /getactivescheme
+    Read-Host 'İşini dene, geri almak için Enter'
+} finally {
+    powercfg /setactive $eski
+    powercfg /getactivescheme
+}
 ```
 
 `SCHEME_MIN` "en az tasarruf" demektir. Listende o plan yoksa komut hata verebilir, etkin plana bak. Pencere yarıda kapandıysa ve önceki planın Dengeli idiyse `powercfg /setactive SCHEME_BALANCED` geri döndürür. Yüksek başarım tıkalı fanı düzeltmez, daha çok ısı üretir.

@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, basics]
 ---
 
@@ -88,13 +88,14 @@ fsutil file createnew c.txt 700 > NUL
 fsutil file createnew d.txt 5000 > NUL
 fsutil file createnew e.txt 1200 > NUL
 fsutil file createnew f.txt 30 > NUL
-dir /b /a-d /o-s | findstr /n "^" | findstr /b "1: 2: 3: 4: 5:" > rapor.txt
-type rapor.txt
+dir /b /a-d /o-s | findstr /n "^" | findstr /b "1: 2: 3: 4: 5:" > ..\rapor.txt
+type ..\rapor.txt
 cd ..
+del rapor.txt
 rmdir /s /q ders06
 ```
 
-`dir /o-s` büyükten küçüğe sıralar. `findstr /n "^"` her satıra numara koyar, sonuncusu 1 ile 5 arasını seçer.
+`dir /o-s` büyükten küçüğe sıralar. `findstr /n "^"` her satıra numara koyar, sonuncusu 1 ile 5 arasını seçer. Rapor dosyasını bir üst klasöre yazıyoruz ki kendi kendini listeye katmasın.
 
 **PowerShell**
 
@@ -123,9 +124,9 @@ head -c 700 /dev/zero > c.txt
 head -c 5000 /dev/zero > d.txt
 head -c 1200 /dev/zero > e.txt
 head -c 30 /dev/zero > f.txt
-find . -type f -printf '%s %p\n' | sort -rn | head -n 5 | tee rapor.txt
+find . -type f -printf '%s %p\n' | sort -rn | head -n 5 | tee ../rapor.txt
 cd ..
-rm -r ders06
+rm -r ders06 rapor.txt
 ```
 
 `-printf '%s %p\n'` her dosya için boyut ve yol yazar. Bash çıktısı:

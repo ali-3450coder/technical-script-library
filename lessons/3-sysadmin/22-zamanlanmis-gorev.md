@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, sysadmin]
 ---
 
@@ -147,13 +147,19 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 EOF
+```
+
+`<<EOF`, `EOF` satırına kadar yazılanı dosyaya koyar. Tırnaksız yazımda `$PWD` o anki klasörün yoluyla değişir, bu yüzden bloğu depo klasöründe çalıştır. `'EOF'` yazımında hiçbir şey değiştirilmez.
+
+Birim dosyalarını oluşturduktan sonra zamanlayıcıyı etkinleştir, servisi hemen dene ve kaydına bak:
+
+```bash
+# Sistemi değiştirir
 systemctl --user daemon-reload
 systemctl --user enable --now saglik.timer
 systemctl --user start saglik.service
 journalctl --user -u saglik.service -n 5 --no-pager
 ```
-
-`<<EOF`, `EOF` satırına kadar yazılanı dosyaya koyar. Tırnaksız yazımda `$PWD` o anki klasörün yoluyla değişir, bu yüzden bloğu depo klasöründe çalıştır. `'EOF'` yazımında hiçbir şey değiştirilmez.
 
 ```bash
 # Sistemi değiştirir (geri alma)

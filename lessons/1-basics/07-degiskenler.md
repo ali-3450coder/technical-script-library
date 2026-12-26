@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, basics]
 ---
 
@@ -126,21 +126,33 @@ Bash'te şuna benzer bir liste görürsün:
 
 Yukarıdaki tanımların hepsi geçicidir, pencereyi kapatınca silinir. Denemeleri böyle yap. Kalıcı ayar yeni açılan bütün pencereleri etkiler.
 
-**CMD**
+**CMD: ekle**
 
 ```bat
 rem Sistemi değiştirir
 setx RENK mavi
-rem Geri al:
+```
+
+**CMD: geri al**
+
+```bat
+rem Sistemi değiştirir
 reg delete HKCU\Environment /v RENK /f
 ```
 
-**PowerShell**
+`reg delete` kaydı siler ama açık uygulamalara değişiklik bildirimi (`WM_SETTINGCHANGE`) göndermez; Gezgin veya bazı pencereler eski değeri oturumu kapatıp açana kadar görebilir.
+
+**PowerShell: ekle**
 
 ```powershell
 # Sistemi değiştirir
 [Environment]::SetEnvironmentVariable('RENK', 'mavi', 'User')
-# Geri al:
+```
+
+**PowerShell: geri al**
+
+```powershell
+# Sistemi değiştirir
 [Environment]::SetEnvironmentVariable('RENK', $null, 'User')
 ```
 

@@ -171,6 +171,7 @@ Sonda yalnızca `yeni.tmp` kalır. CMD'de eski dosyaları `forfiles /p "%TEMP%" 
 - **`df` dolu diyor, `du` küçük gösteriyor:** Silinmiş ama hâlâ bir programın açık tuttuğu dosya olabilir. `sudo lsof +L1` ile bul, programı yeniden başlat.
 - **Yer var ama "No space left on device" çıkıyor:** Dosya kaydı (inode) bitmiş olabilir. `df -i` ile bak. Çok sayıda küçük dosya buna yol açar.
 - **Geçici dosya silinmiyor:** Bir program kullanıyordur. Atla, zorlama.
+- **CMD'de `forfiles` / `if @fsize GEQ` 2 GiB üstü dosyalarda yanlış sonuç veriyor:** CMD sayısal karşılaştırması 32 bit işaretli tam sayı (en fazla ~2 GiB) ile sınırlıdır; büyük dosyalar için PowerShell `Where-Object Length -gt ...` kullan.
 
 ## Kendini dene
 

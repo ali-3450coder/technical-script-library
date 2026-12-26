@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, workflow]
 ---
 
@@ -39,7 +39,7 @@ Geçmiş diske de yazılır. Komut satırına yazdığın parola orada kalır, b
 | :--- | :--- | :--- | :--- |
 | Kısa ad ver | `doskey ll=dir /a $*` | `Set-Alias yaz Write-Output` | `alias ll='ls -la'` |
 | Olanları listele | `doskey /macros` | `Get-Alias` | `alias` |
-| Bir adın ne olduğunu gör | `doskey /macros` | `Get-Command ll` | `type ll` |
+| Bir adın ne olduğunu gör | `doskey /macros` | `Get-Command yaz` | `type ll` |
 | Kaldır | `doskey ll=` | `Remove-Item Alias:\yaz` | `unalias ll` |
 
 - CMD'de `$*` kısayoldan sonra yazdığın her şeyi komuta ekler.
@@ -136,7 +136,7 @@ notepad $PROFILE
 
 ```bash
 # Sistemi değiştirir
-cp ~/.bashrc ~/.bashrc."$(date +%Y%m%d-%H%M%S)".yedek
+[ -f ~/.bashrc ] && cp ~/.bashrc ~/.bashrc."$(date +%Y%m%d-%H%M%S)".yedek
 nano ~/.bashrc
 ```
 

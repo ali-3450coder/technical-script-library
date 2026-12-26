@@ -61,9 +61,9 @@ export GNUPGHOME="$(mktemp -d)"; cd "$GNUPGHOME"
 gpg -q --batch --passphrase '' --quick-gen-key 'Ders 16 <ders16@example.com>' default default 1d 2>/dev/null
 echo merhaba > a.txt
 gpg -q --armor --detach-sign a.txt
-gpg --verify a.txt.asc a.txt 2>&1 | grep signature
+LC_ALL=C gpg --verify a.txt.asc a.txt 2>&1 | grep signature
 echo ek >> a.txt
-gpg --verify a.txt.asc a.txt 2>&1 | grep signature
+LC_ALL=C gpg --verify a.txt.asc a.txt 2>&1 | grep signature
 gpgconf --kill all
 cd / && rm -r "$GNUPGHOME"; unset GNUPGHOME
 ```
@@ -82,7 +82,8 @@ Gerçek indirmede açık anahtarın parmak izini yayıncının resmî sayfasıyl
 **CMD**
 
 ```bat
-mkdir "%TEMP%\ders16" && cd /d "%TEMP%\ders16"
+if not exist "%TEMP%\ders16" mkdir "%TEMP%\ders16"
+cd /d "%TEMP%\ders16"
 echo merhaba > not.txt
 certutil -hashfile not.txt SHA256
 echo ek satir >> not.txt
@@ -131,7 +132,7 @@ Gerçek bir indirmede yayıncının verdiği değeri kendin hesaplama, kaynağı
 
 `curl ... | bash` ya da `irm ... | iex` kalıbı, okumadığın kodu doğrudan çalıştırır. Bunun yerine:
 
-1. Dosyaya indir: `curl -fLo kur.sh https://example.com/kur.sh`. PowerShell'de `curl` başka bir komutun kısa adıdır, `curl.exe -fLo kur.ps1 https://example.com/kur.ps1` yaz.
+1. Dosyaya indir: `curl -fLo kur.sh https://example.com/kur.sh`. PowerShell'de `curl` başka bir komutun takma adıdır, `curl.exe -fLo kur.ps1 https://example.com/kur.ps1` yaz.
 2. Varsa özetini ve imzasını doğrula.
 3. Metin olarak aç ve oku: `less kur.sh`, PowerShell'de `Get-Content kur.ps1`.
 4. Şunları ara: silme komutları, yetki yükseltme, yeni indirme, gizlenmiş metin (`base64`, `-EncodedCommand`), başlangıca kayıt.

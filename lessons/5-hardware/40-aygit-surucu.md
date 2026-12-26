@@ -183,7 +183,7 @@ Bozulan paketi yedekten kurmak sistemi değiştirir ve yönetici ister: `pnputil
 
 - Yalnız 28 kodlular, kimlikleriyle: `pnputil /enum-devices /problem 28 /deviceids`
 - Sürücü ne zaman değişti? `Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Microsoft-Windows-UserPnp'} -MaxEvents 10`
-- İmzasız sürücü var mı? `driverquery /si /fo csv | ConvertFrom-Csv | Where-Object IsSigned -eq 'FALSE'`
+- İmzasız sürücü var mı? `Get-CimInstance Win32_PnPSignedDriver | Where-Object { $_.IsSigned -eq $false } | Select-Object DeviceName, DriverVersion, InfName`
 
 ## Sık karşılaşılan sorunlar
 

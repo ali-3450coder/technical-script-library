@@ -30,19 +30,17 @@ Bu komutlar yalnızca bilgi verir.
 | :--- | :--- | :--- | :--- |
 | Süreci nazikçe durdur | `taskkill /pid 1234` | `(Get-Process -Id 1234).CloseMainWindow()` | `kill 1234` |
 | Süreci zorla durdur | `taskkill /pid 1234 /f` | `Stop-Process -Id 1234 -Confirm` | `kill -9 1234` |
-| Servisi yeniden başlat | `net stop Spooler && net start Spooler` | `Restart-Service Spooler -Confirm` | `sudo systemctl restart ssh` |
+| Servisi yeniden başlat | `net stop Spooler && net start Spooler` (Y) | `Restart-Service Spooler -Confirm` (Y) | `sudo systemctl restart ssh` |
 
-Önce nazikçe durdur, yanıt vermezse zorla. Zorla durdurulan programda kaydedilmemiş veri kaybolur. `1234` yerine kendi listendeki PID değerini yaz.
+**(Y)** işaretli komutlar Windows'ta yönetici terminali ister. Önce nazikçe durdur, yanıt vermezse zorla. Zorla durdurulan programda kaydedilmemiş veri kaybolur. `1234` yerine kendi listendeki PID değerini yaz.
 
 PowerShell 5.1'de `sc`, `Set-Content` komutunun kısa adıdır. Servis komutu için `sc.exe` yaz.
 
 ## Bu konunun dersleri
 
-- [10. Fonksiyon, parametre ve hata yönetimi](../lessons/1-basics/10-fonksiyon-hata.md)
 - [11. Kullanıcılar ve izinler](../lessons/2-security/11-kullanici-izin.md)
 - [12. Süreçler ve servisler](../lessons/2-security/12-surec-servis.md)
 - [22. Zamanlanmış görevler](../lessons/3-sysadmin/22-zamanlanmis-gorev.md)
-- [30. Betikleri test etme ve CI](../lessons/4-workflow/30-test-ci.md)
 
 ---
 

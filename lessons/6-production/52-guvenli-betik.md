@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, production]
 ---
 
@@ -86,11 +86,12 @@ Betik yalnız `veri` klasörüne dokunmalıysa `../gizli.txt` adını kabul etme
 d="$(mktemp -d)" && mkdir "$d/veri" "$d/veri2"
 icinde_mi() {
   local kok hedef
+  [[ $2 != /* ]] || return 1
   kok="$(realpath -- "$1")" || return 2
   hedef="$(realpath -m -- "$kok/$2")" || return 2
-  [[ $hedef == "$kok"/* ]]
+  [[ $hedef != "$kok" && $hedef == "${kok%/}"/* ]]
 }
-for ad in 'a.txt' '../gizli.txt' '../veri2/a.txt'; do
+for ad in 'a.txt' '../gizli.txt' '../veri2/a.txt' '/etc/passwd'; do
   if icinde_mi "$d/veri" "$ad"; then echo "izin: $ad"; else echo "ret: $ad"; fi
 done
 rm -r -- "$d"

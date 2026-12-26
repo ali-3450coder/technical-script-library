@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, production]
 ---
 
@@ -139,6 +139,7 @@ Dosyaları uzantısına göre tek geçişte say. Uzantıları önceden bilmen ge
 $sayi = @{}
 foreach ($ad in 'a.txt', 'iki kelime.txt', 'b.log') {
   $uzanti = [IO.Path]::GetExtension($ad)
+  if (-not $uzanti) { $uzanti = '(yok)' }
   $sayi[$uzanti] = $sayi[$uzanti] + 1
 }
 foreach ($k in $sayi.Keys | Sort-Object) { "$k $($sayi[$k])" }
@@ -147,13 +148,13 @@ foreach ($k in $sayi.Keys | Sort-Object) { "$k $($sayi[$k])" }
 ```bash
 declare -A sayi
 for ad in 'a.txt' 'iki kelime.txt' 'b.log'; do
-  uzanti=".${ad##*.}"
-  sayi[$uzanti]=$(( ${sayi[$uzanti]:-0} + 1 ))
+  if [[ $ad == *.* ]]; then uzanti=".${ad##*.}"; else uzanti='(yok)'; fi
+  sayi["$uzanti"]=$(( ${sayi["$uzanti"]:-0} + 1 ))
 done
-for k in "${!sayi[@]}"; do echo "$k ${sayi[$k]}"; done | sort
+for k in "${!sayi[@]}"; do echo "$k ${sayi["$k"]}"; done | sort
 ```
 
-İkisi de `.log 1` ve `.txt 2` yazar. Olmayan ad PowerShell'de `$null` döner ve toplamada `0` sayılır, Bash'te bunu `:-0` sağlar. Tablonun sırası belirsiz olduğu için çıktıyı `sort` düzenler.
+İkisi de `.log 1` ve `.txt 2` yazar. Olmayan ad PowerShell'de `$null` döner ve toplamada `0` sayılır, Bash'te bunu `:-0` sağlar. Uzantısız dosyalar `(yok)` altında toplanır (Bash ilişkisel dizisinde boş anahtar kullanılamaz). Tablonun sırası belirsiz olduğu için çıktıyı `sort` düzenler.
 
 ## Hız kazandıran kullanım
 

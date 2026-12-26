@@ -160,7 +160,7 @@ Bash'te `<` eski, `>` yeni satırdır. **Farklıysa:** Beklemediğin satır vars
 **Tahmin:** Klasörde kaç dosya olacak?
 
 ```powershell
-Get-ChildItem *.conf | Where-Object { Select-String $desen $_ -Quiet } | ForEach-Object {
+Get-ChildItem *.conf | Where-Object { Select-String -Pattern $desen -LiteralPath $_.FullName -Quiet } | ForEach-Object {
     Copy-Item $_.FullName "$($_.FullName).yedek"
     $metin = [IO.File]::ReadAllText($_.FullName)
     [IO.File]::WriteAllText($_.FullName, ($metin -replace $desen, $yeni))

@@ -61,14 +61,19 @@ Set-Location ..
 Remove-Item ssh-deneme -Recurse
 ```
 
+Windows PowerShell 5.1'de boş parola cümlesi için `-N '""'` gerekir; PowerShell 7.3 ve sonrasında doğrudan `-N ''` yazabilirsin.
+
 **Bash**
 
 ```bash
-cd "$(mktemp -d)"
-ssh-keygen -q -t ed25519 -N '' -C deneme -f anahtar
-ls -l
-ssh-keygen -lf anahtar.pub
-rm anahtar anahtar.pub
+d="$(mktemp -d)"
+(
+  cd "$d"
+  ssh-keygen -q -t ed25519 -N '' -C deneme -f anahtar
+  ls -l
+  ssh-keygen -lf anahtar.pub
+)
+rm -r "$d"
 ```
 
 İki dosya görürsün: `anahtar` ve `anahtar.pub`. Son komut anahtarın kısa **parmak izini** yazar. Anahtarları karşılaştırırken buna bakılır.
@@ -78,7 +83,7 @@ rm anahtar anahtar.pub
 Aynı bilgisayardaki WSL yeterlidir. Bunları WSL içinde çalıştır:
 
 ```bash
-# Sistemi değiştirir
+# Yönetici gerekir, sistemi değiştirir
 sudo apt update
 sudo apt install openssh-server
 sudo systemctl status ssh.socket ssh.service --no-pager
@@ -95,7 +100,7 @@ PowerShell'de çalıştır. `ali` yerine WSL kullanıcı adını yaz.
 # Sistemi değiştirir
 New-Item -ItemType Directory "$HOME\.ssh" -Force | Out-Null
 ssh-keygen -t ed25519 -f "$HOME\.ssh\id_ed25519_deneme"
-Get-Content "$HOME\.ssh\id_ed25519_deneme.pub" | ssh ali@localhost "umask 077; mkdir -p ~/.ssh; cat >> ~/.ssh/authorized_keys"
+Get-Content "$HOME\.ssh\id_ed25519_deneme.pub" | ssh ali@localhost "umask 077; mkdir -p ~/.ssh; tr -d '\r' >> ~/.ssh/authorized_keys"
 ```
 
 Parola cümlesi sorulduğunda boş geçme. İlk bağlantıda SSH sunucunun parmak izini gösterir. 2. adımdakiyle aynıysa `yes` yaz, farklıysa dur.
@@ -129,7 +134,7 @@ Sıra önemlidir. Yanlış sırada uzaktaki sunucuya bir daha giremeyebilirsin.
 3. **Ayarı yaz ve sına.** Birinci oturumda, sunucuda:
 
    ```bash
-   # Yönetici gerekir
+   # Yönetici gerekir, sistemi değiştirir
    printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\n' | sudo tee /etc/ssh/sshd_config.d/00-parola-kapali.conf
    sudo sshd -t && sudo systemctl reload ssh
    sudo sshd -T | grep -Ei '^(passwordauthentication|kbdinteractiveauthentication|pubkeyauthentication)'
@@ -143,7 +148,7 @@ Sıra önemlidir. Yanlış sırada uzaktaki sunucuya bir daha giremeyebilirsin.
 Geri alma, açık kalan oturumda:
 
 ```bash
-# Yönetici gerekir
+# Yönetici gerekir, sistemi değiştirir
 sudo rm /etc/ssh/sshd_config.d/00-parola-kapali.conf
 sudo sshd -t && sudo systemctl reload ssh
 ```
@@ -160,7 +165,7 @@ tmux varken:   sen --SSH--> tmux istemcisi            SSH kopar, yalnız istemci
                             tmux sunucusu --> kabuk --> iş   (sürer)
 ```
 
-Uzaktaki Linux'ta kurulu değilse `sudo apt install tmux` ile kurulur (Sistemi değiştirir, geri alma `sudo apt remove tmux`). Windows'ta karşılığı yoktur, WSL içinde çalışır.
+Uzaktaki Linux'ta kurulu değilse `sudo apt install tmux` ile kurulur (Yönetici gerekir, sistemi değiştirir; geri alma `sudo apt remove tmux`). Windows'ta karşılığı yoktur, WSL içinde çalışır.
 
 | İş | Komut ya da tuş |
 | :--- | :--- |
@@ -175,7 +180,7 @@ Uzaktaki Linux'ta kurulu değilse `sudo apt install tmux` ile kurulur (Sistemi d
 
 ### Dene: ayrıyken iş sürüyor mu?
 
-Oturumu `-d` ile hiç bağlanmadan başlatırsın. `-L ders23` ayrı bir tmux sunucusu kullanır, açık oturumların etkilenmez. İki sayı aynı mı çıkar?
+Oturumu `-d` ile hiç bağlanmadan başlatırsın. `-L ders23` ayrı bir tmux sunucusu kullanır, açık oturumların etkilenmez. **Tahmin:** İki sayı aynı mı çıkar?
 
 ```bash
 tmux -L ders23 new-session -d -s is 'for i in $(seq 30); do echo "adım $i"; sleep 1; done'
@@ -187,9 +192,12 @@ tmux -L ders23 capture-pane -p -t is | grep -c adım
 tmux -L ders23 kill-session -t is
 ```
 
-`capture-pane` oturumun ekranını yazar. İkinci sayı büyüktür: kimse bağlı değilken iş ilerledi. Elle denemek için `tmux new -s deneme` aç, `top` çalıştır, `Ctrl+B` ve `d` ile ayrıl, `tmux attach -t deneme` ile dön.
+<details><summary>Beklenen</summary>
 
-**Farklıysa:** `no server running` görüyorsan iş bitmiş ve oturum kapanmıştır. Oturum, içindeki son program bitince kendiliğinden kapanır.
+`capture-pane` oturumun ekranını yazar. İkinci sayı ilkinden büyüktür (örneğin 2–3 ardından 5–6): kimse bağlı değilken iş ilerledi. **Farklıysa:** `no server running` görüyorsan iş bitmiş ve oturum kapanmıştır. Oturum, içindeki son program bitince kendiliğinden kapanır.
+</details>
+
+Elle denemek için `tmux new -s deneme` aç, `top` çalıştır, `Ctrl+B` ve `d` ile ayrıl, `tmux attach -t deneme` ile dön.
 
 tmux bağlantı kopmasına dayanır, makinenin yeniden başlamasına dayanmaz. Her zaman çalışması gereken işi [servis](../2-security/12-surec-servis.md) ya da [zamanlanmış görev](22-zamanlanmis-gorev.md) yap.
 

@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, workflow]
 ---
 
@@ -147,7 +147,7 @@ Install-Module PSScriptAnalyzer -Scope CurrentUser
 ```
 
 ```bash
-# Yönetici gerekir
+# Yönetici gerekir, sistemi değiştirir
 sudo apt install shellcheck bats
 ```
 

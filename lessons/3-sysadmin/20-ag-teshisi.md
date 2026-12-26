@@ -59,10 +59,10 @@ ipconfig | findstr /i "IPv4 gateway geçidi"
 ping -n 2 %GECIT% | find "TTL="
 ping -n 2 1.1.1.1 | find "TTL="
 nslookup example.com
-curl -sS -m 10 -o NUL -w "HTTP %%{http_code}" https://example.com
+curl -sS -m 10 -o NUL -w "HTTP %{http_code}" https://example.com
 ```
 
-`find "TTL="` boş kalırsa yanıt gelmemiştir. CMD'de `ping`, "hedefe ulaşılamıyor" yanıtında bile başarı kodu verebilir, bu metin daha güvenilirdir. Son satırı betik dosyasına değil doğrudan pencereye yazıyorsan `%%` yerine `%` kullan.
+`find "TTL="` boş kalırsa yanıt gelmemiştir. CMD'de `ping`, "hedefe ulaşılamıyor" yanıtında bile başarı kodu verebilir, bu metin daha güvenilirdir. Son satırı doğrudan pencere yerine `.bat` dosyasına yazarsan `%` yerine `%%` kullan (`%%{http_code}`).
 
 **PowerShell**
 

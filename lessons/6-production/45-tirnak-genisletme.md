@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, production]
 ---
 
@@ -103,7 +103,7 @@ Write-Output (2+2)
 Windows PowerShell 5.1, `curl.exe` gibi programa giden değerin **içindeki** çift tırnağı korumaz. Alan taraftaki sonucu gör:
 
 ```powershell
-$dosya = Join-Path $env:TEMP 'goster31.ps1'
+$dosya = Join-Path $env:TEMP 'goster45.ps1'
 Set-Content $dosya '"$($args.Count) argüman: [$($args -join "] [")]"' -Encoding UTF8
 $json = '{"ad":"ali"}'
 powershell -NoProfile -ExecutionPolicy Bypass -File $dosya $json
@@ -147,7 +147,7 @@ cd / && rm -r -- "$d"
 ```
 
 ```powershell
-$d = New-Item -ItemType Directory (Join-Path $env:TEMP 'ders45')
+$d = New-Item -ItemType Directory -Force (Join-Path $env:TEMP 'ders45')
 [IO.File]::WriteAllText("$d\not[1].txt", 'x')
 "yanlış: $(Test-Path "$d\not[1].txt")"
 "doğru:  $(Test-Path -LiteralPath "$d\not[1].txt")"

@@ -88,7 +88,7 @@ Tek kullanıcıya ek izin vermek için sahibi değiştirmen gerekmez. Linux'ta `
 Geri alabilmek için **önce eski sahibi yaz**. Kendi deneme dosyanda:
 
 ```bash
-# Yönetici gerekir
+# Yönetici gerekir, sistemi değiştirir
 f=$(mktemp)
 eski=$(stat -c '%u:%g' "$f"); echo "$eski"
 sudo chown root:root "$f"; ls -l "$f"
@@ -97,7 +97,7 @@ rm "$f"
 ```
 
 ```powershell
-# Yönetici gerekir
+# Yönetici gerekir, sistemi değiştirir
 $f = New-Item "$env:TEMP\ders11-sahip.txt" -Force
 $eski = (Get-Acl $f).Owner; $eski
 icacls $f /setowner $env:USERNAME
@@ -120,7 +120,8 @@ Yönetici terminalinde yeni dosya `BUILTIN\Administrators` sahibiyle oluşur; or
 **CMD**
 
 ```bat
-mkdir "%TEMP%\ders11" && cd /d "%TEMP%\ders11"
+if not exist "%TEMP%\ders11" mkdir "%TEMP%\ders11"
+cd /d "%TEMP%\ders11"
 echo merhaba > not.txt
 icacls not.txt /inheritance:r /grant:r "%USERNAME%:(R)"
 echo ikinci >> not.txt

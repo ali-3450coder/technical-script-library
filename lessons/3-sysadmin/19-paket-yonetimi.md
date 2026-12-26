@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, sysadmin]
 ---
 
@@ -103,11 +103,14 @@ Remove-Item $dosya
 **Bash**
 
 ```bash
-cd "$(mktemp -d)"
-apt-mark showmanual > paketler.txt
-wc -l paketler.txt
-head -3 paketler.txt
-rm paketler.txt
+d="$(mktemp -d)"
+(
+  cd "$d"
+  apt-mark showmanual > paketler.txt
+  wc -l paketler.txt
+  head -3 paketler.txt
+)
+rm -r "$d"
 ```
 
 `winget export` bazı programlar için "not available from any source" uyarısı verir. Bunlar `winget` deposunda yoktur, listeye girmez. CSV'de hepsi görünür ama oradan otomatik kurulum yapılamaz. Saklamak istediğinde son satırdaki silme komutunu çalıştırma.
@@ -116,28 +119,53 @@ rm paketler.txt
 
 İstersen küçük bir araçla dene. `jq`, JSON okuyan bir araçtır ve 28. derste işine yarar.
 
-**CMD veya PowerShell**
+**CMD: kur**
+
+```bat
+rem Sistemi değiştirir
+winget install --id jqlang.jq -e
+winget list --id jqlang.jq -e
+```
+
+**CMD: geri al**
+
+```bat
+rem Sistemi değiştirir
+winget uninstall --id jqlang.jq -e
+```
+
+**PowerShell: kur**
 
 ```powershell
 # Sistemi değiştirir
 winget install --id jqlang.jq -e
 winget list --id jqlang.jq -e
-# Geri alma:
+```
+
+**PowerShell: geri al**
+
+```powershell
+# Sistemi değiştirir
 winget uninstall --id jqlang.jq -e
 ```
 
-**Bash**
+**Bash: kur**
 
 ```bash
-# Sistemi değiştirir
+# Yönetici gerekir, sistemi değiştirir
 sudo apt update
 sudo apt install jq
 jq --version
-# Geri alma:
+```
+
+**Bash: geri al**
+
+```bash
+# Yönetici gerekir, sistemi değiştirir
 sudo apt remove jq
 ```
 
-Listeyi yeni makinede kurmak için `winget import -i programlar.json` veya `xargs -a paketler.txt sudo apt install` kullanılır. Önce dosyayı aç ve istemediğin satırları çıkar.
+Listeyi yeni makinede kurmak için `winget import -i programlar.json` veya `xargs -o -a paketler.txt sudo apt install` kullanılır. Önce dosyayı aç ve istemediğin satırları çıkar.
 
 ## Hız kazandıran kullanım
 
@@ -151,7 +179,7 @@ Listeyi yeni makinede kurmak için `winget import -i programlar.json` veya `xarg
 - **Kuruldu ama komut tanınmıyor:** Terminal eski `PATH` değerini kullanıyor. Yeni pencere aç.
 - **`Could not get lock`:** Başka bir güncelleme sürüyor. Bitmesini bekle, kilit dosyasını silme.
 - **`Unable to locate package`:** Önce `sudo apt update`, sonra adı `apt search` ile denetle.
-- **Hash uyuşmuyor:** Dosya değişmiş veya kayıt eskimiş olabilir. Denetimi kapatma, sonra yeniden dene.
+- **Özet (hash) uyuşmuyor:** Dosya değişmiş veya kayıt eskimiş olabilir. Denetimi kapatma, sonra yeniden dene.
 
 ## Kendini dene
 

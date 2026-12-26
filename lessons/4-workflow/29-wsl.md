@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, workflow]
 ---
 
@@ -19,9 +19,11 @@ WSL (Windows Subsystem for Linux), Windows içinde gerçek bir Linux ortamı ça
 ### Kurulum
 
 ```powershell
-# Yönetici gerekir
+# Yönetici gerekir, sistemi değiştirir
 wsl --install -d Ubuntu
 ```
+
+Geri alma: dağıtımı kaldırmak için önce `wsl --export Ubuntu yedek.tar` ile yedek al, sonra `wsl --unregister Ubuntu` çalıştır.
 
 Bilgisayar yeniden başlatma isteyebilir. İlk açılışta Linux için ayrı bir kullanıcı adı ve parola belirlersin. Sonra `wsl -l -v` ile durumu gör:
 
@@ -95,7 +97,7 @@ rmdir /s /q wsl-deneme
 
 ```powershell
 Set-Location $env:TEMP
-New-Item -ItemType Directory wsl-deneme | Out-Null
+New-Item -ItemType Directory -Force wsl-deneme | Out-Null
 Set-Location wsl-deneme
 Set-Content selam.sh 'cd /tmp', 'echo merhaba'
 wsl -e bash selam.sh

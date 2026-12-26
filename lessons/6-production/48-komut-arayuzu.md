@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, production]
 ---
 
@@ -42,7 +42,7 @@ oku -vu log raporlar
 
 `u:` "u değer alır" demektir. Bilinmeyen seçenekte ve eksik değerde iletiyi `getopts` yazar, `harf` `?` olur, sen `2` döndürürsün. `OPTIND` sıradaki argümanın numarasıdır, `shift` okunanları atar. `-vu` gibi birleşik yazımı da çözer, ama `--uzanti` gibi uzun adları tanımaz.
 
-Uzun seçenekte argümanları kendin gezersin: `$1` değerine bak, işle, `shift` ile at, bitene kadar sürdür. Aşağıdaki blok tam bir komut oluşturur ve dener:
+Uzun seçenekte argümanları kendin gezersin: `$1` değerine bak, işle, `shift` ile at, bitene kadar sürdür. Aşağıdaki blok tam bir komut oluşturur ve dener. **Okumadan önce sor:** `--` satırı olmasaydı `-eski` klasörü hangi `case` dalına düşerdi?
 
 ```bash
 d=$(mktemp -d) && cd "$d"
@@ -75,7 +75,7 @@ done
 klasor="${konum[0]:-.}"
 [[ -d $klasor ]] || yanlis "klasör yok: $klasor"
 cd -- "$klasor"
-sayi="$(find . -maxdepth 1 -type f -name "*.$uzanti" | wc -l)"
+sayi="$(find . -maxdepth 1 -type f -name "*.$uzanti" -print0 | tr -cd '\0' | wc -c)"
 if [[ $json -eq 1 ]]; then printf '{"uzanti":"%s","dosya":%d}\n' "$uzanti" "$sayi"; exit 0; fi
 if [[ -t 1 && -z ${NO_COLOR:-} ]]; then renk=$'\e[32m' kapat=$'\e[0m'; else renk='' kapat=''; fi
 printf '%s: %s%d%s dosya\n' "$uzanti" "$renk" "$sayi" "$kapat"
@@ -101,7 +101,7 @@ PowerShell'de komut metin değil **nesne** döndürmelidir. Çağıran onu `Form
 
 ## PowerShell: sözleşme param içinde
 
-Bash'te elle yazdığın denetimlerin çoğu burada tanımdır:
+Bash'te elle yazdığın denetimlerin çoğu burada tanımdır. **Okumadan önce sor:** `-Hepsi` ve `-GunOnce` neden aynı çağrıda birlikte kabul edilmez?
 
 ```powershell
 function Remove-EskiRapor {
@@ -157,7 +157,10 @@ set "UZANTI=txt" & set "KLASOR=."
 :sonraki
 if "%~1"=="" echo uzanti=%UZANTI% klasor=%KLASOR%& exit /b 0
 set "ILK=%~1"
-if /i "%ILK%"=="/uzanti" set "UZANTI=%~2"& shift & shift & goto sonraki
+if /i "%ILK%"=="/uzanti" (
+  if "%~2"=="" >&2 echo Hata: /uzanti deger ister& exit /b 2
+  set "UZANTI=%~2"& shift & shift & goto sonraki
+)
 if "%ILK:~0,1%"=="/" >&2 echo Bilinmeyen secenek: %ILK%& exit /b 2
 set "KLASOR=%ILK%"& shift & goto sonraki
 ```

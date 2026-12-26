@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, basics]
 ---
 
@@ -27,7 +27,7 @@ Bu dersin sonunda betiğin duruma göre karar verecek ve aynı işi listedeki he
 | Dosya veya klasör var mı? | `if exist "a.txt"` | `if (Test-Path a.txt)` | `if [[ -e a.txt ]]` |
 | Yok mu? | `if not exist "a.txt"` | `if (-not (Test-Path a.txt))` | `if [[ ! -e a.txt ]]` |
 
-PowerShell'de `>` "büyüktür" değil, yönlendirmedir. Bash'te `[[ ]]` içinde `>` metinleri alfabe sırasıyla karşılaştırır, bu yüzden `[[ 10 > 9 ]]` yanlış çıkar. Sayılarda `-gt` kullan. Bash'te `[[ -f a ]]` yalnız dosyayı, `[[ -d a ]]` yalnız klasörü kabul eder. `[[` ile `]]` çevresindeki boşluklar zorunludur.
+CMD'de sayısal karşılaştırma (`EQU`, `GTR`, `LSS`) iki taraf da tırnaksız ve saf sayı olduğunda çalışır; `"%n%" GTR "5"` gibi tırnaklı yazım sayıları metin olarak karşılaştırır ve `"10" GTR "9"` yanlış çıkar. PowerShell'de `>` "büyüktür" değil, yönlendirmedir. Bash'te `[[ ]]` içinde `>` metinleri alfabe sırasıyla karşılaştırır, bu yüzden `[[ 10 > 9 ]]` yanlış çıkar. Sayılarda `-gt` kullan. Bash'te `[[ -f a ]]` yalnız dosyayı, `[[ -d a ]]` yalnız klasörü kabul eder. `[[` ile `]]` çevresindeki boşluklar zorunludur.
 
 ## Koşul yazma
 
@@ -165,7 +165,7 @@ Bash'teki `if [[ -e $dosya ]]` satırı önemlidir. Eşleşen dosya yoksa Bash k
 
 ## Hız kazandıran kullanım
 
-- **Uzantıları önceden bilmeden say:** `Get-ChildItem -File | Group-Object Extension -NoElement` ya da `for f in *.*; do echo "${f##*.}"; done | sort | uniq -c`. `${f##*.}` son noktaya kadar olan bölümü atar.
+- **Uzantıları önceden bilmeden say:** `Get-ChildItem -File | Group-Object Extension -NoElement` ya da `for f in *.*; do [[ -f $f ]] && echo "${f##*.}"; done | sort | uniq -c`. `${f##*.}` son noktaya kadar olan bölümü atar.
 - **Dosyayı satır satır işle:** `while IFS= read -r satir; do echo "$satir"; done < liste.txt` ya da `foreach ($satir in Get-Content liste.txt) { $satir }`. `read -r satir` bir satırı değişkene okur, `IFS=` satır başındaki ve sonundaki boşlukları korur.
 - **Başarıya göre devam et:** `komut1 && komut2` yalnız ilki başarılıysa ikincisini çalıştırır, `||` tersini yapar. CMD ve Bash'te vardır, PowerShell 5.1'de yoktur.
 
@@ -209,5 +209,5 @@ Betiği sen yazacaksın. Bu bir alıştırmadır, dosyaları kendi çalışma kl
 
 - **Önceki:** [İlk betiğin](08-ilk-betik.md)
 - **Sonraki:** [Fonksiyon, parametre ve hata yönetimi](10-fonksiyon-hata.md)
-- **Hızlı rehber:** [Dosya ve klasör](../../reference/files.md)
+- **Hızlı rehber:** [Betik yazma](../../reference/scripting.md)
 - **Tüm konular:** [Harita](../../MAP.md)
