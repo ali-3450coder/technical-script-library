@@ -40,7 +40,7 @@ cd technical-script-library
 
 ## Eğitim yolu
 
-Dört seviye, 30 konu. Her derste aynı iş üç terminalde yan yana gösterilir ve ders bir uygulamayla biter.
+Beş seviye, 40 ders. Sıfırdan başlar, kendi profesyonel betiğini yayımladığın bitirme projesiyle biter. Aynı iş üç terminalde yan yana gösterilir. Nasıl çalışacağın ve seviye sınavları: [Öğrenme yolu](./docs/learning-path.md)
 
 <details open>
 <summary><b>1. Temel</b>: Terminali ilk kez açan biri kendi betiğini yazabilir hâle gelir.</summary>
@@ -96,6 +96,22 @@ Dört seviye, 30 konu. Her derste aynı iş üç terminalde yan yana gösterilir
 
 </details>
 
+<details>
+<summary><b>5. Üretici</b>: Başkasının güvenle çalıştıracağı profesyonel betikler yazıp yayımlarsın.</summary>
+
+31. [Tırnak, kaçış ve genişletme](./lessons/5-production/31-tirnak-genisletme.md)
+32. [Diziler ve karma tablolar](./lessons/5-production/32-veri-yapilari.md)
+33. [Nesne ve metin akışıyla çalışma](./lessons/5-production/33-nesne-akis.md)
+34. [Profesyonel komut arayüzü](./lessons/5-production/34-komut-arayuzu.md)
+35. [Sağlam betik: temizlik, kilit, yeniden deneme](./lessons/5-production/35-saglam-betik.md)
+36. [Hata ayıklama ve günlük tutma](./lessons/5-production/36-hata-ayiklama.md)
+37. [Performans ve paralel çalışma](./lessons/5-production/37-paralel-performans.md)
+38. [Güvenli betik yazma](./lessons/5-production/38-guvenli-betik.md)
+39. [Modül ve ortak kütüphane](./lessons/5-production/39-modul-kutuphane.md)
+40. [Bitirme projesi: betiğini yayımla](./lessons/5-production/40-bitirme-projesi.md)
+
+</details>
+
 Araç üreten dersler bir **betik göreviyle** biter: ne yazacağın, neyin çalışması gerektiği ve ipuçları hazırdır, betiği sen yazarsın.
 
 ## Hızlı rehber
@@ -109,6 +125,8 @@ Ne yapmak istediğini bul, üç terminaldeki karşılığını gör.
 | [Süreç ve servis](./reference/processes.md) | Çalışan programları, servisleri ve görevleri yönetme. |
 | [Ağ ve port](./reference/network.md) | Bağlantı, DNS, port ve web isteği. |
 | [Sistem bilgisi](./reference/system.md) | Makine, disk, kullanıcı, ortam ve yardım. |
+| [Betik yazma](./reference/scripting.md) | Değişken, döngü, girdi, hata ve çıktı yazımı. |
+| [Terimler sözlüğü](./reference/terms.md) | Teknik terimlerin Türkçesi, İngilizcesi ve anlamı. |
 
 ## Betikler
 
@@ -161,7 +179,7 @@ technical-script-library/
 ├── reference/    hızlı komut rehberi
 ├── scripts/      hazır betikler, konuya göre
 ├── templates/    yeni ders ve betik şablonları
-├── docs/         kurulum ve katkı
+├── docs/         öğrenme yolu, kurulum ve katkı
 ├── assets/       README görselleri
 ├── MAP.md        tüm sayfaların haritası
 └── MANIFESTO.md  projenin amacı ve ilkeleri

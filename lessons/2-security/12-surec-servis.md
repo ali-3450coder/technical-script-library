@@ -1,5 +1,6 @@
 ---
 durum: hazır
+guncelleme: 2026-12-25
 tags: [ders, security]
 ---
 
@@ -48,7 +49,7 @@ Get-Process | Sort-Object WorkingSet64 -Descending |
 ps -eo pid,user,%cpu,%mem,comm --sort=-%mem | head -6
 ```
 
-`Get-Process` çıktısındaki `CPU` sütunu yüzde değildir. Sürecin açıldığından beri kullandığı işlemci saniyesidir.
+`@{ n = 'MB'; e = { ... } }` tabloya kendi sütununu ekler: `n` sütunun adı, `e` her satır için hesaplanan değerdir. `$_` o satırdaki süreçtir. `Get-Process` çıktısındaki `CPU` sütunu yüzde değildir. Sürecin açıldığından beri kullandığı işlemci saniyesidir.
 
 ## Nazik ve zorla durdurma
 
@@ -99,7 +100,7 @@ wait "$p" || kod=$?
 echo "Çıkış kodu: $kod"
 ```
 
-Kod `143` olur: 128 artı SIGTERM sinyalinin numarası 15. Aynı denemeyi `kill -9` ile yaparsan `137` görürsün.
+Sondaki `&` komutu arka planda başlatır, terminal beklemez. `$!` son arka plan işinin PID değeridir. `wait` onun bitmesini bekler ve çıkış kodunu verir. Kod `143` olur: 128 artı SIGTERM sinyalinin numarası 15. Aynı denemeyi `kill -9` ile yaparsan `137` görürsün.
 
 ### Servisi yeniden başlatma
 
@@ -162,7 +163,7 @@ Tanımadığın bir kayıt görürsen önce dosyanın yerine ve imzasına bak. �
 
 ## Kendini dene
 
-1. Kullandığın terminalin PID değerini ve onu başlatan süreci bul.
+1. Kullandığın terminalin PID değerini ve onu başlatan süreci bul. Kabuğun kendi numarası PowerShell'de `$PID`, Bash'te `$$` içindedir. Başlatanı `Get-CimInstance Win32_Process -Filter "ProcessId=$PID"` çıktısının `ParentProcessId` alanı, Bash'te `ps -o ppid= -p $$` verir.
 2. Otomatik başlaması gereken ama şu an çalışmayan servisleri listele. Hepsi sorun mu?
 
 ## Betik görevin

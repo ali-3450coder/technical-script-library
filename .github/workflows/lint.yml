@@ -3,11 +3,13 @@ on:
   pull_request:
   push:
     branches: [ main ]
+  schedule:
+    - cron: "0 6 1 * *"
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Reject UTF-8 BOM
         run: |
           found=0
@@ -35,6 +37,8 @@ jobs:
           $s --port 8792 | grep 'No listening'
       - name: Check links between pages
         run: python3 .github/check_links.py
+      - name: Check lessons
+        run: python3 .github/check_lessons.py ${{ github.event_name == 'schedule' && '--age' || '' }}
       - name: Check PowerShell syntax
         shell: pwsh
         run: |

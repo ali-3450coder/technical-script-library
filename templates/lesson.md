@@ -1,3 +1,9 @@
+---
+durum: hazır
+guncelleme: YYYY-AA-GG
+tags: [ders, konu]
+---
+
 # 00. Ders adı
 
 Bu dersin sonunda ne yapabileceğini tek cümleyle yaz.

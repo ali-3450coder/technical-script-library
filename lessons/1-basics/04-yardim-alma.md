@@ -1,5 +1,6 @@
 ---
 durum: hazır
+guncelleme: 2026-12-25
 tags: [ders, basics]
 ---
 
@@ -25,7 +26,7 @@ Bir komut satırında üç parça bulunur:
 | PowerShell | `Get-ChildItem -Path C:\Windows -Force` | `Get-ChildItem` | `-Path`, `-Force` | `C:\Windows` |
 | Bash | `ls -l -a /etc` | `ls` | `-l`, `-a` | `/etc` |
 
-PowerShell'de seçeneğe **parametre** denir. `-Path` yanına değer ister, `-Force` tek başına yazılır. Bash'te kısa seçenekler birleşir: `ls -la`, `ls -l -a` ile aynıdır.
+PowerShell'de bu adlara **parametre** denir. `-Path` yanına değer ister, verdiğin değer (`C:\Windows`) onun argümanıdır. `-Force` tek başına yazılır, böylesine anahtar parametre denir. Geniş anlamda komuttan sonra yazılan her şeye argüman denir, seçenek de komutun davranışını değiştiren argümandır. Bash'te kısa seçenekler birleşir: `ls -la`, `ls -l -a` ile aynıdır.
 
 PowerShell komutları "fiil-isim" düzenindedir: `Get-Date` tarihi alır, `Remove-Item` öğe siler. Bu yüzden adı tahmin edebilirsin.
 

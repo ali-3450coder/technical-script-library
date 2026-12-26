@@ -46,4 +46,4 @@ PowerShell 5.1'de `sc`, `Set-Content` komutunun kısa adıdır. Servis komutu i�
 
 ---
 
-**Diğer rehberler:** [Dosya ve klasör](files.md) · [Metin ve arama](text.md) · [Ağ ve port](network.md) · [Sistem bilgisi](system.md) · [Harita](../MAP.md)
+**Diğer rehberler:** [Terimler sözlüğü](terms.md) · [Betik yazma](scripting.md) · [Dosya ve klasör](files.md) · [Metin ve arama](text.md) · [Ağ ve port](network.md) · [Sistem bilgisi](system.md) · [Harita](../MAP.md)

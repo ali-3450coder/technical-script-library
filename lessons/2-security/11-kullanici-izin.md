@@ -1,5 +1,6 @@
 ---
 durum: hazır
+guncelleme: 2026-12-25
 tags: [ders, security]
 ---
 
@@ -114,7 +115,7 @@ cat "$d/not.txt"
 rm -r "$d"
 ```
 
-`/inheritance:r` devralınan izinleri kaldırır, `/reset` hepsini üst klasörden yeniden alır.
+`/inheritance:r` devralınan izinleri kaldırır, `/reset` hepsini üst klasörden yeniden alır. PowerShell'de `| Out-Null` komutun ekrana yazacağı sonucu atar.
 
 ### 2. Yönetici hesaplarını listele
 
@@ -143,7 +144,7 @@ getent group sudo wheel | cut -d: -f1,4
 awk -F: '$3 == 0 { print $1 }' /etc/passwd
 ```
 
-Ubuntu ve Debian `sudo`, Fedora `wheel` grubunu kullanır. İkinci satır kimliği 0 olan, yani root yetkili hesapları bulur. Normalde yalnız `root` görünür. `/etc/sudoers` dosyası ve `/etc/sudoers.d` klasörü başka hesaplara da yetki verebilir.
+Bu dosyalarda alanlar `:` ile ayrılır. `cut -d: -f1,4` birinci ve dördüncü alanı, yani grup adını ve üyeleri alır. `awk -F: '$3 == 0 { print $1 }'` üçüncü alanı 0 olan satırın ilk alanını yazar, ayrıntısı 27. derste. Ubuntu ve Debian `sudo`, Fedora `wheel` grubunu kullanır. İkinci satır kimliği 0 olan, yani root yetkili hesapları bulur. Normalde yalnız `root` görünür. `/etc/sudoers` dosyası ve `/etc/sudoers.d` klasörü başka hesaplara da yetki verebilir.
 
 Listedeki her hesabı tanıyor musun? Tanımadığını hemen silme. Önce ne zaman açıldığını ve hangi programın kullandığını araştır.
 
@@ -179,7 +180,7 @@ Listedeki her hesabı tanıyor musun? Tanımadığını hemen silme. Önce ne za
 <summary>İpuçları</summary>
 
 1. Önce grubu bul, sonra üyelerini, en son her üyenin durumunu al.
-2. PowerShell: `Get-LocalGroupMember`, `Get-LocalUser`, `[pscustomobject]`. Microsoft hesapları ve etki alanı hesapları için yerel kullanıcı kaydını adla değil SID ile eşleştir.
+2. PowerShell: `Get-LocalGroupMember`, `Get-LocalUser`, `[pscustomobject]`. Sonuncusu kendi alanlarınla bir satır oluşturur: `[pscustomobject]@{ Ad = 'ali'; Tur = 'User' }`. Microsoft hesapları ve etki alanı hesapları için yerel kullanıcı kaydını adla değil SID ile eşleştir.
 3. Bash: `getent`, `cut`, `tr`, `sort -u`. Kilitli hesap için `passwd -S` komutuna bak, root yetkisi ister.
 
 </details>

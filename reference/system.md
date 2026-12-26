@@ -49,4 +49,4 @@ Hazır sağlık raporu: [system-health](../scripts/system/system-health.md).
 
 ---
 
-**Diğer rehberler:** [Dosya ve klasör](files.md) · [Metin ve arama](text.md) · [Süreç ve servis](processes.md) · [Ağ ve port](network.md) · [Harita](../MAP.md)
+**Diğer rehberler:** [Terimler sözlüğü](terms.md) · [Betik yazma](scripting.md) · [Dosya ve klasör](files.md) · [Metin ve arama](text.md) · [Süreç ve servis](processes.md) · [Ağ ve port](network.md) · [Harita](../MAP.md)

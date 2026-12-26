@@ -1,5 +1,6 @@
 ---
 durum: hazır
+guncelleme: 2026-12-25
 tags: [ders, sysadmin]
 ---
 
@@ -191,6 +192,7 @@ Karşılaştırma dosya adına veya boyutuna değil içeriğe bakar. `Get-FileHa
 
 - PowerShell: `Compress-Archive`, `Expand-Archive`, `Get-FileHash`, `Compare-Object`, `try` / `finally`.
 - Bash: `tar`, `mktemp -d`, `sha256sum`, `diff -r`, `trap`.
+- Temizlik: PowerShell'de `finally { ... }` bloğu, `try` hatayla bitse de çalışır. Bash'te `trap 'rm -rf -- "$gecici"' EXIT`, betik biterken tırnak içindeki komutu çalıştırır. `trap` satırını `mktemp -d` satırının hemen altına yaz. Ayrıntısı 35. derste.
 - Sıra: Girdileri denetle, arşivle, aç, karşılaştır, temizle, sonucu bildir.
 
 </details>

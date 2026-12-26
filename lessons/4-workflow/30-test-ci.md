@@ -1,5 +1,6 @@
 ---
 durum: hazır
+guncelleme: 2026-12-25
 tags: [ders, workflow]
 ---
 
@@ -108,6 +109,8 @@ KALDI bilerek yanlis (beklenen: uyari, gelen: iyi)
 Kalan test: 1
 ```
 
+`$script:kalan++` fonksiyonun içinden, dışarıdaki `$kalan` değişkenini bir artırır. `script:` yazılmazsa fonksiyon kendi kopyasını değiştirir. Bash'teki `[ ]`, `[[ ]]` denetiminin eski ve daha taşınabilir biçimidir, içindeki değişkenleri tırnağa almak gerekir.
+
 Gerçek test dosyası kalan test varsa `exit 1` ile bitmelidir. CI başarıyı ekrandaki yazıdan değil, çıkış kodundan anlar.
 
 Şimdi aynısını kendi betiklerinden biriyle yap. En çok hata sınırlarda çıkar: boş girdi, tam sınır değeri, boşluklu dosya adı, olmayan dosya.
@@ -134,7 +137,7 @@ $sonuc = Invoke-Pester $klasor -PassThru
 Remove-Item $klasor -Recurse
 ```
 
-Sonunda `Gecen: 1, kalan: 1` görmelisin. Pester 5'te yazım `Should -Be 5` olur. İnternetteki örneklerin çoğu yeni yazımı kullanır, önce sürümüne bak.
+Sonunda `Gecen: 1, kalan: 1` görmelisin. Pester 5 ve sonrasında yazım `Should -Be 5` olur, eski yazım hata verir. İnternetteki örneklerin çoğu yeni yazımı kullanır, önce sürümüne bak.
 
 ### PSScriptAnalyzer, shellcheck ve bats
 
@@ -172,7 +175,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check shell syntax
         run: find scripts templates -type f -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
 ```
@@ -193,7 +196,7 @@ jobs:
 
 - **Yerelde geçiyor, CI'da kalıyor:** CI Linux'ta çalışır. Dosya adında büyük küçük harf, CRLF ve kurulu olmayan program en sık nedenlerdir.
 - **`Permission denied`:** Betiğin çalıştırma izni Git'e kaydedilmemiş. `git update-index --chmod=+x betik.sh` ile ekle.
-- **Pester `Should Be` satırında hata veriyor:** Sürümün 5, `Should -Be` yaz.
+- **Pester `Should Be` satırında hata veriyor:** Sürümün 5 ya da daha yeni, `Should -Be` yaz.
 - **Test bazen geçiyor, bazen kalıyor:** Saat, ağ ya da başka testten kalan dosyaya bağlı olabilir. Her test kendi klasörünü açsın ve silsin.
 
 ## Kendini dene
@@ -225,5 +228,6 @@ jobs:
 ---
 
 - **Önceki:** [WSL ile iki dünyayı birleştirme](29-wsl.md)
+- **Sonraki:** [Tırnak, kaçış ve genişletme](../5-production/31-tirnak-genisletme.md)
 - **Hızlı rehber:** [Süreç ve servis](../../reference/processes.md)
 - **Tüm konular:** [Harita](../../MAP.md)

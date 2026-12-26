@@ -1,5 +1,6 @@
 ---
 durum: hazır
+guncelleme: 2026-12-25
 tags: [ders, workflow]
 ---
 
@@ -66,7 +67,7 @@ doskey /macros
 
 **PowerShell**
 
-Üç kısayolu bir deneme dosyasına yaz ve oturumuna yükle. Baştaki nokta, dosyadaki fonksiyonları bu pencereye alır.
+Üç kısayolu bir deneme dosyasına yaz ve oturumuna yükle. Baştaki nokta, dosyadaki fonksiyonları bu pencereye alır, Bash'teki karşılığı `source` komutudur. `@'` ile `'@` arasındaki satırlar olduğu gibi tek metin sayılır, Bash'te aynı işi `<<'SON'` ile `SON` satırı yapar. `@args`, kısayoldan sonra yazdığın argümanları komuta aktarır.
 
 ```powershell
 $deneme = Join-Path $env:TEMP 'profil-deneme.ps1'

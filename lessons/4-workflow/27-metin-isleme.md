@@ -1,5 +1,6 @@
 ---
 durum: hazır
+guncelleme: 2026-12-25
 tags: [ders, workflow]
 ---
 
@@ -146,7 +147,7 @@ ls
 cd / && rm -rf "$d"
 ```
 
-PowerShell önizlemesi:
+Birinci adımdaki `-f`, soldaki metnin `{0}`, `{1}` gibi yerlerine sağdaki değerleri sırayla koyar. PowerShell önizlemesi:
 
 ```text
 a.conf:1  sunucu=eski.example.com  ->  sunucu=yeni.example.com

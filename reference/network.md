@@ -46,4 +46,4 @@ Bash'te `tracepath` kurulu değilse: `sudo apt install iputils-tracepath`.
 
 ---
 
-**Diğer rehberler:** [Dosya ve klasör](files.md) · [Metin ve arama](text.md) · [Süreç ve servis](processes.md) · [Sistem bilgisi](system.md) · [Harita](../MAP.md)
+**Diğer rehberler:** [Terimler sözlüğü](terms.md) · [Betik yazma](scripting.md) · [Dosya ve klasör](files.md) · [Metin ve arama](text.md) · [Süreç ve servis](processes.md) · [Sistem bilgisi](system.md) · [Harita](../MAP.md)

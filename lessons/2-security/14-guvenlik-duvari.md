@@ -1,5 +1,6 @@
 ---
 durum: hazır
+guncelleme: 2026-12-25
 tags: [ders, security]
 ---
 
@@ -89,7 +90,7 @@ Boş bir deneme klasöründe başlat, çünkü sunucu bulunduğu klasörün içe
    ```
 
    Doğru kuralı gördüysen son satırı `-WhatIf` olmadan yeniden çalıştır.
-3. İkinci cihazdan `http://192.0.2.10:8080` adresini aç. `192.0.2.10` yerine kendi IP adresini yaz. Duvar engelliyorsa sayfa açılmaz.
+3. İkinci cihazdan `http://192.0.2.10:8080` adresini aç. `192.0.2.10` yerine kendi IP adresini, yani bilgisayarının ağdaki numarasını yaz. Windows'ta `ipconfig` çıktısının IPv4 satırında, Linux'ta `ip -4 addr` çıktısında `inet` yanında yazar. Duvar engelliyorsa sayfa açılmaz.
 
 ### 2. Kuralı ekle, hemen altındaki adımla geri al
 
@@ -137,7 +138,7 @@ sudo ufw allow from 192.0.2.0/24 to any port 8080 proto tcp comment 'Ders14-Test
 sudo ufw delete allow from 192.0.2.0/24 to any port 8080 proto tcp
 ```
 
-`192.0.2.0/24` yerine kendi ağını yaz. ufw kapalıysa kural kaydedilir ama etkisi olmaz. Bu deneme için ufw'yi açma.
+`192.0.2.0/24` yerine kendi ağını yaz. `/24`, ilk üç sayısı aynı olan bütün adresler demektir. Kendi ağın `ip route` çıktısında `/` içeren satırın başındadır. ufw kapalıysa kural kaydedilir ama etkisi olmaz. Bu deneme için ufw'yi açma.
 
 ### 3. Etkisini doğrula
 
