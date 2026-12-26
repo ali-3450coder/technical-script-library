@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, production]
 ---
 
@@ -21,17 +21,14 @@ Betiğin elinde hep çalıştı, çünkü yanındaydın. Gece çalışırken dis
   set -euo pipefail
   yedekle() { cp yok.txt hedef.txt 2> /dev/null; echo 'Yedek alındı.'; }
   if yedekle; then echo 'Başarılı sanıldı.'; fi
-  yedekle
-  echo 'Bu satır çalışmaz.'
+  yedekle; echo 'Bu satır çalışmaz.'
 )
 echo "Kod: $?"
 ```
 
-`if` içindeki çağrı kopyalama hatasını atlar ve iki iletiyi de yazar. Yalın çağrı `Kod: 1` ile durur. Bu yüzden önemli adımın sonucunu fonksiyonda kendin denetle: `cp a b || return 1`.
+`if` içindeki çağrı kopyalama hatasını atlar ve iki iletiyi de yazar. Yalın çağrı `Kod: 1` ile durur. Bu yüzden önemli adımın sonucunu fonksiyonda kendin denetle: `cp a b || return 1`. İki tuzak daha var. `local x="$(komut)"` hatayı gizler, çünkü son çalışan `local` başarılıdır. Tanımı ve atamayı ayır: `local x; x="$(komut)"`. `((sayi++))` ise değer 0 iken `1` kodu verir ve betiği durdurur, `sayi=$((sayi + 1))` yaz.
 
-İki tuzak daha var. `local x="$(komut)"` hatayı gizler, çünkü son çalışan `local` başarılıdır. Tanımı ve atamayı ayır: `local x; x="$(komut)"`. `((sayi++))` ise değer 0 iken `1` kodu verir ve betiği durdurur, `sayi=$((sayi + 1))` yaz.
-
-PowerShell'de `$ErrorActionPreference = 'Stop'` cmdlet hatasını istisnaya çevirir. Windows PowerShell 5.1'de dış programın çıkış kodu **istisna değildir**, denetim senindir. PowerShell 7.4 ve sonrasında `$PSNativeCommandUseErrorActionPreference = $true` bunu açar, varsayılanı kapalıdır.
+PowerShell'de `$ErrorActionPreference = 'Stop'` cmdlet hatasını istisnaya çevirir. Windows PowerShell 5.1'de dış programın çıkış kodu **istisna değildir**, denetim senindir. PowerShell 7.4 ve sonrasında `$PSNativeCommandUseErrorActionPreference = $true` bunu açar, varsayılanı kapalıdır. 5.1'de `Stop` açıkken programın hata akışını `2>` ile yönlendirirsen, program başarılı olsa bile yazdığı ilk hata satırı betiği durdurabilir. Böyle bir çağrıda ayarı geçici olarak `Continue` yap.
 
 ```powershell
 & {
@@ -44,19 +41,15 @@ PowerShell'de `$ErrorActionPreference = 'Stop'` cmdlet hatasını istisnaya çev
 }
 ```
 
-5.1'de `Stop` açıkken programın hata akışını `2>` ile yönlendirirsen, program başarılı olsa bile yazdığı ilk hata satırı betiği durdurabilir. Böyle bir çağrıda ayarı geçici olarak `Continue` yap.
-
 ## Dört güvence
 
 **Temizlik.** Bash'te `trap 'komut' EXIT` betik biterken çalışır. `INT` (`Ctrl + C`) ve `TERM` (`kill`) sinyallerinde de doğru kodla çıkmak için bunları `exit 130` ve `exit 143` yap, temizlik yine `EXIT` ile çalışır. PowerShell karşılığı `finally` bloğudur, `Ctrl + C` ve `exit` durumunda da çalışır. `kill -9`, Görev Yöneticisi ile sonlandırma ve elektrik kesintisinde **hiçbiri çalışmaz**. Sonraki çalıştırma eski kalıntıya hazırlıklı olmalıdır.
 
 **Atomik yazma.** `>` hedefi önce boşaltır, kesilirsen yarım dosya kalır. Yeni içeriği hedefle **aynı klasörde** geçici dosyaya yaz, sonra adını değiştir:
 
-| Yol | Güvencesi ve sınırı |
-| :--- | :--- |
-| `mv gecici hedef` | Aynı dosya sisteminde atomiktir. Farklı diskte kopyala ve sil yapar, güvence kalkar. |
-| `[IO.File]::Replace()` | Hedef var olmalı, iki dosya aynı birimde durmalı. Birkaç adımı tek çağrıda yapar ve hedefin izinlerini korur. Belgesi, kesintide yarım kalmaz sözü vermez. |
-| `Move-Item -Force` | Hedef varsa önce siler, sonra taşır. Arada hedefin olmadığı bir an vardır, atomik değildir. |
+- **`mv gecici hedef`:** Aynı dosya sisteminde atomiktir. Farklı diskte kopyala ve sil yapar, güvence kalkar.
+- **`[IO.File]::Replace()`:** Hedef var olmalı, iki dosya aynı birimde durmalı. Birkaç adımı tek çağrıda yapar ve hedefin izinlerini korur. Belgesi, kesintide yarım kalmaz sözü vermez.
+- **`Move-Item -Force`:** Hedef varsa önce siler, sonra taşır. Arada hedefin olmadığı bir an vardır, atomik değildir.
 
 Atomik olmak kalıcı olmak değildir: elektrik kesilirse son yazılan diske inmemiş olabilir. `mktemp` dosyayı yalnız sana açık izinle oluşturur. Hedefin izni önemliyse taşımadan önce `chmod --reference="$hedef" "$gecici"` çalıştır.
 
@@ -64,75 +57,126 @@ Atomik olmak kalıcı olmak değildir: elektrik kesilirse son yazılan diske inm
 
 **Eşgüçlülük.** Betik ikinci kez çalışınca sonuç değişmemelidir. "Ekle" yerine "böyle olsun" de: `mkdir -p`, `New-Item -ItemType Directory -Force`, `grep -qxF -- "$satir" dosya || printf '%s\n' "$satir" >> dosya`. Yarıda kalan işi düzeltmek, o zaman yalnız yeniden çalıştırmaktır.
 
-## Uygulama
+## Uygulama 1: Sayacı kır, sonra sağlamlaştır (Bash)
 
-Bir sayacı artıran betik, güvenceleri birlikte kullanır. Ortasındaki bekleme, kesmen için zaman bırakır.
+Adımları aynı terminalde sırayla çalıştır. Klasörü ilk adım açar, son adım siler. Araya giren `[1] 1234` gibi satırlar arka plan işinin bildirimidir.
 
-**Bash**
+**1. Kırılgan sürüm.** Bekleme, kesmen için zaman bırakır. **Tahmin:** Yazarken kesersen dosyada 1 mi, 2 mi kalır?
 
 ```bash
 d=$(mktemp -d) && cd "$d"
 cat > sayac.sh <<'EOF'
-#!/usr/bin/env bash
+hedef=sayac.txt sayi=0
+if [[ -s $hedef ]]; then read -r sayi < "$hedef"; fi
+{ sleep "${1:-0}"; echo "$((sayi + 1))"; } > "$hedef"
+EOF
+bash sayac.sh; bash sayac.sh 2 & pid=$!
+sleep 0.5; kill "$pid"; wait "$pid" || echo "Kod: $?"
+echo "İçerik: [$(cat sayac.txt)]"
+```
+
+<details><summary>Beklenen</summary>
+
+`Kod: 143` ve `İçerik: []`. İkisi de değil: `>` dosyayı baştan boşalttı, sayı kayboldu.
+
+</details>
+
+**2. Geçici dosya ve temizlik ekle.** Oku: `gecici` neden en başta boş tanımlı? Betik `mktemp` satırından önce kesilirse `-u` tanımsız değişkende hata verirdi. Çıktı `1` olmalı.
+
+```bash
+cat > sayac.sh <<'EOF'
 set -euo pipefail
-hedef=sayac.txt gecici=''
-temizle() { if [[ -n $gecici ]]; then rm -f -- "$gecici"; fi; }
-trap temizle EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
-exec 9> "$hedef.lock"
-flock -n 9 || { echo 'Başka bir kopya çalışıyor.' >&2; exit 3; }
-sayi=0
+hedef=sayac.txt gecici='' sayi=0
+trap 'if [[ -n $gecici ]]; then rm -f -- "$gecici"; fi' EXIT
+trap 'exit 130' INT; trap 'exit 143' TERM
 if [[ -s $hedef ]]; then read -r sayi < "$hedef"; fi
 gecici="$(mktemp "$hedef.XXXXXX")"
 echo "$((sayi + 1))" > "$gecici"
 sleep "${1:-0}"
 mv -- "$gecici" "$hedef"
 EOF
-bash sayac.sh
-bash sayac.sh 2 & pid=$!
-sleep 0.5
-bash sayac.sh || echo "İkinci kopya: $?"
-kill -TERM "$pid"
-wait "$pid" || echo "Kesilen kopya: $?"
-echo "Sayaç: $(cat sayac.txt)"
-echo "Geçici dosya: $(find . -name 'sayac.txt.??????' | wc -l)"
-cd / && rm -r -- "$d"
+bash sayac.sh; cat sayac.txt
 ```
 
-İkinci kopya `3`, kesilen kopya `143` koduyla biter. Sayaç `1` kalır ve geçici dosya sayısı `0` olur.
+**3. Kilit ekle, ikinci kopyayı dene, ilkini kes.** `exec 9>` dosyayı 9 numaralı akışa bağlar, `flock -n` kilidi beklemeden ister. `sed` bu iki satırı `TERM` satırının altına koyar. **Tahmin:** İki kopya hangi kodlarla biter, sayaç kaç olur?
 
-`exec 9>` dosyayı 9 numaralı akışa bağlar, `flock -n` kilidi beklemeden ister. Bash, `trap` komutunu o an çalışan program (`sleep`) bitince işler.
+```bash
+cat > kilit.txt <<'EOF'
+exec 9> "$hedef.lock"
+flock -n 9 || { echo 'Başka bir kopya çalışıyor.' >&2; exit 3; }
+EOF
+sed -i '/TERM$/r kilit.txt' sayac.sh
+bash sayac.sh 2 & pid=$!
+sleep 0.5; bash sayac.sh || echo "İkinci kopya: $?"
+kill "$pid"; wait "$pid" || echo "Kesilen kopya: $?"
+echo "Sayaç: $(cat sayac.txt), geçici: $(find . -name 'sayac.txt.??????' | wc -l)"
+```
 
-**PowerShell**
+<details><summary>Beklenen</summary>
+
+İkinci kopya `3`, kesilen `143`, `Sayaç: 1, geçici: 0`. Eski değer korundu. Bash, `trap` komutunu o an çalışan `sleep` bitince işler. **Farklıysa:** Hep `3` geliyorsa `flock` kurulu değildir (Git Bash, macOS).
+
+</details>
+
+**4. Bilerek boz.** Temizlik satırını sil, yeniden kes. **Tahmin:** Klasörde ne kalır?
+
+```bash
+sed -i '/EXIT$/d' sayac.sh
+bash sayac.sh 1 & pid=$!; sleep 0.5; kill "$pid"; wait "$pid" || echo "Kod: $?"
+ls; cd / && rm -r -- "$d"
+```
+
+<details><summary>Beklenen</summary>
+
+`sayac.txt.` ile başlayan bir geçici dosya kalır. Her kesinti bir tane daha bırakır.
+
+</details>
+
+## Uygulama 2: Aynı güvenceler PowerShell'de
+
+**1. Atomik yazma.** `[IO.File]` göreli yolu PowerShell'in klasörüne göre çözmez, tam yol ver. CMD'de hazır temizlik ya da kilit yapısı yoktur, işi buraya taşı.
+
+```powershell
+function Set-Atomik([string]$Hedef, $Deger) {
+  $gecici = "$Hedef.$([guid]::NewGuid()).tmp"
+  try {
+    Set-Content -LiteralPath $gecici $Deger -ErrorAction Stop
+    if (Test-Path -LiteralPath $Hedef) { [IO.File]::Replace($gecici, $Hedef, [NullString]::Value) }
+    else { [IO.File]::Move($gecici, $Hedef) }
+  } finally { if (Test-Path -LiteralPath $gecici) { Remove-Item -LiteralPath $gecici } }
+}
+$k = (New-Item -ItemType Directory -Force "$env:TEMP\ders49").FullName; $h = "$k\sayac.txt"
+Set-Atomik $h 1; Get-Content $h
+```
+
+**2. Kilit.** Oku: `Dispose` neden `finally` içinde? **Tahmin:** İki çağrıdan sonra sayaç kaç? Dosya yerine `Mutex` de kullanılabilir. Adı `Global\` ile başlayan mutex bütün oturumlarda, `Local\` yalnız kendi oturumunda geçerlidir.
 
 ```powershell
 function Add-Sayac([string]$Hedef) {
-  $ErrorActionPreference = 'Stop'
-  $gecici = "$Hedef.$([guid]::NewGuid()).tmp"; $kilit = $null
+  $kilit = [IO.File]::Open("$Hedef.lock", 'OpenOrCreate', 'ReadWrite', 'None')
   try {
-    $kilit = [IO.File]::Open("$Hedef.lock", 'OpenOrCreate', 'ReadWrite', 'None')
-    $var = Test-Path -LiteralPath $Hedef
-    $sayi = if ($var) { [int](Get-Content -LiteralPath $Hedef) } else { 0 }
-    Set-Content -LiteralPath $gecici ($sayi + 1)
-    if ($var) { [IO.File]::Replace($gecici, $Hedef, [NullString]::Value) }
-    else { [IO.File]::Move($gecici, $Hedef) }
-  } finally {
-    if (Test-Path -LiteralPath $gecici) { Remove-Item -LiteralPath $gecici }
-    if ($kilit) { $kilit.Dispose() }
-  }
+    $sayi = if (Test-Path -LiteralPath $Hedef) { [int](Get-Content -LiteralPath $Hedef -ErrorAction Stop) } else { 0 }
+    Set-Atomik $Hedef ($sayi + 1)
+  } finally { $kilit.Dispose() }
 }
-$k = (New-Item -ItemType Directory "$env:TEMP\ders49").FullName
-Add-Sayac "$k\sayac.txt"; Add-Sayac "$k\sayac.txt"
-"Sayaç: $(Get-Content "$k\sayac.txt")"
-$tut = [IO.File]::Open("$k\sayac.txt.lock", 'Open', 'ReadWrite', 'None')
-try { Add-Sayac "$k\sayac.txt" } catch [IO.IOException] { 'Başka bir kopya çalışıyor.' }
-$tut.Dispose(); Remove-Item $k -Recurse
+Add-Sayac $h; Add-Sayac $h; Get-Content $h
 ```
 
-`[IO.File]` göreli yolu PowerShell'in klasörüne göre çözmez, tam yol ver. Dosya yerine `Mutex` de kullanılabilir. Adı `Global\` ile başlayan mutex bütün oturumlarda, `Local\` yalnız kendi oturumunda geçerlidir.
+**3. Bilerek boz.** Önce kilidi, sonra hedefi başkası tutuyormuş gibi aç. **Tahmin:** Sayaç bozulur mu, `.tmp` kalır mı?
 
-**CMD:** Hazır bir temizlik ya da kilit yapısı yoktur. Bu güvenceler gerekiyorsa işi PowerShell betiğine taşı.
+```powershell
+$tut = [IO.File]::Open("$h.lock", 'Open', 'ReadWrite', 'None')
+try { Add-Sayac $h } catch { 'Başka bir kopya çalışıyor.' } finally { $tut.Dispose() }
+$tut = [IO.File]::Open($h, 'Open', 'Read', 'None')
+try { Set-Atomik $h 99 } catch { 'Yazılamadı.' } finally { $tut.Dispose() }
+"Sayaç: $(Get-Content $h), geçici: $(@(Get-ChildItem $k -Filter *.tmp).Count)"; Remove-Item $k -Recurse
+```
+
+<details><summary>Beklenen (üç adım)</summary>
+
+Birinci adım `1`, ikinci `3`. Üçüncüde iki ileti ve `Sayaç: 3, geçici: 0`. Hata olsa da `finally` kilidi bırakır ve geçici dosyayı siler.
+
+</details>
 
 ## Zaman aşımı ve yeniden deneme
 
@@ -140,32 +184,26 @@ Her dış çağrının bir üst sınırı olsun: `curl --max-time`, `Invoke-Rest
 
 Yeniden deneme yalnız **geçici** sorunu çözer. Bekleme her seferinde iki katına çıkar ki zorlanan sunucuya yük bindirmeyesin.
 
-| Yeniden dene | Deneme, hemen dur |
-| :--- | :--- |
-| Zaman aşımı, kopan bağlantı | Yanlış adres, olmayan dosya |
-| 429, 502, 503, 504 | 400, 401, 403, 404 |
-| Başka programın geçici kilitlediği dosya | Yetki hatası, geçersiz girdi |
+- **Yeniden dene:** Zaman aşımı, kopan bağlantı, başka programın geçici kilitlediği dosya, HTTP 429, 502, 503, 504.
+- **Hemen dur:** Yanlış adres, olmayan dosya, yetki hatası, geçersiz girdi, HTTP 400, 401, 403, 404.
 
-Ödeme ya da kayıt ekleme gibi eşgüçlü olmayan isteği körlemesine yineleme. Yanıt kaybolmuş ama iş yapılmış olabilir.
+Ödeme ya da kayıt ekleme gibi eşgüçlü olmayan isteği körlemesine yineleme. Yanıt kaybolmuş ama iş yapılmış olabilir. **Tahmin:** Üçüncü denemede başaran iş toplam kaç saniye bekler?
 
 ```bash
 yeniden_dene() {
   local en_cok="$1" deneme=1 bekle=1; shift
   until "$@"; do
     [[ $deneme -lt $en_cok ]] || return 1
-    echo "Deneme $deneme olmadı, $bekle sn bekleniyor." >&2
-    sleep "$bekle"
+    echo "Deneme $deneme olmadı, $bekle sn bekleniyor." >&2; sleep "$bekle"
     deneme=$((deneme + 1)) bekle=$((bekle * 2))
   done
 }
-kayit="$(mktemp)"
-kararsiz() { echo x >> "$kayit"; [[ $(wc -l < "$kayit") -ge 3 ]]; }
-yeniden_dene 4 kararsiz && echo 'Üçüncü denemede oldu.'
-rm -- "$kayit"
+kayit="$(mktemp)"; kararsiz() { echo x >> "$kayit"; [[ $(wc -l < "$kayit") -ge 3 ]]; }
+yeniden_dene 4 kararsiz && echo 'Üçüncü denemede oldu.'; rm -- "$kayit"
 timeout 1 sleep 5 || echo "Kod: $?"
 ```
 
-PowerShell'de aynı döngüyü `for`, `try` ve `Start-Sleep` ile kurarsın. Çok sayıda makine aynı anda deniyorsa beklemeye rastgele bir pay ekle: `$((RANDOM % 3))`, `Get-Random -Maximum 3`.
+Bir ve iki, toplam üç saniye. PowerShell'de aynı döngüyü `for`, `try` ve `Start-Sleep` ile kurarsın. Çok sayıda makine aynı anda deniyorsa beklemeye rastgele bir pay ekle: `$((RANDOM % 3))`, `Get-Random -Maximum 3`.
 
 ## Hız kazandıran kullanım
 
@@ -180,7 +218,7 @@ PowerShell'de aynı döngüyü `for`, `try` ve `Start-Sleep` ile kurarsın. Çok
 
 ## Kendini dene
 
-1. `sayac.sh` içindeki `trap temizle EXIT` satırını sil ve betiği ortasında kes. Klasörde ne kaldı?
+1. İkinci kopya hemen çıkmasın, kilidi en çok 5 saniye beklesin. Seçeneği `flock --help` çıktısında bul.
 2. Bir ayar satırını dosyaya ekleyen komutu üç kez çalıştır, satırın bir kez yazıldığını göster.
 
 ## Betik görevin

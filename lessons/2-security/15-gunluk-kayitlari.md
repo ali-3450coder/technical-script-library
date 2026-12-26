@@ -1,12 +1,12 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, security]
 ---
 
 # 15. Günlük kayıtlarını okuma
 
-Bu dersin sonunda günlük kayıtlarını zamana ve öneme göre süzecek, son 24 saatin hatalarını kaynağına göre gruplayacaksın.
+Bu dersin sonunda günlük kayıtlarını zamana ve öneme göre süzecek, son 24 saatin hatalarını kaynağına göre gruplayacaksın. Güvenlik izlerini tanıyacak, bir bulgudan sonra hangi sırayla davranacağını bileceksin.
 
 ## Neden önemli?
 
@@ -33,7 +33,7 @@ Journal, yetkin yoksa yalnız kendi oturumunun kayıtlarını gösterir. Sistem 
 | :--- | :--- | :--- | :--- |
 | Son 5 kayıt | `wevtutil qe System /c:5 /rd:true /f:text` | `Get-WinEvent -LogName System -MaxEvents 5` | `journalctl -n 5` |
 | Yalnız hatalar | `wevtutil qe System /q:"*[System[(Level=2)]]" /c:5 /rd:true /f:text` | `Get-WinEvent -FilterHashtable @{LogName='System';Level=2} -MaxEvents 5` | `journalctl -p err -n 5` |
-| Belirli servis | Yok | `Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Service Control Manager'} -MaxEvents 5` | `journalctl -u cron` |
+| Belirli servis | `wevtutil qe System /q:"*[System[Provider[@Name='Service Control Manager']]]" /c:5 /rd:true /f:text` | `Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Service Control Manager'} -MaxEvents 5` | `journalctl -u cron` |
 | Canlı izle | Yok | Yok | `journalctl -f` |
 | Oturum geçmişi | Yok | Security günlüğü, olay 4624 | `last` |
 
@@ -54,9 +54,7 @@ Bütün kayıtları alıp `Where-Object` ile elemek yavaştır. `-FilterHashtabl
 
 Son 24 saatteki hataları kaynağına göre grupla. Bu bloklar yalnızca okur.
 
-**CMD**
-
-CMD gruplama yapamaz. Son hataları listeler. `86400000`, 24 saatin milisaniye karşılığıdır.
+**CMD:** Gruplama yapamaz. Son hataları listeler. `86400000`, 24 saatin milisaniye karşılığıdır.
 
 ```bat
 wevtutil qe System /c:5 /rd:true /f:text /q:"*[System[(Level=1 or Level=2) and TimeCreated[timediff(@SystemTime) <= 86400000]]]"
@@ -71,7 +69,7 @@ $olaylar | Group-Object ProviderName | Sort-Object Count -Descending |
     Format-Table Count, Name -AutoSize
 ```
 
-Örnek çıktı:
+Örnek çıktı (hiç hata yoksa tablo boş kalır, Bash bloğu da aynı düzende yazar):
 
 ```text
 Count Name
@@ -80,8 +78,6 @@ Count Name
     3 MsiInstaller
     1 Microsoft-Windows-DistributedCOM
 ```
-
-Hiç hata yoksa tablo boş kalır. Bash bloğu da aynı düzende sayı ve kaynak yazar.
 
 **Bash**
 
@@ -117,6 +113,36 @@ SSH servisinin adı Fedora'da `sshd` olur. `lastb` başarısız oturumları, `la
 
 Birkaç hata senin yanlış yazdığın parola olabilir. Kısa sürede çok sayıda deneme, tanımadığın adres ya da olmayan kullanıcı adları incelenmeye değer. İnternete açık SSH sunucularında bu denemeler sık görülür. Asıl soru, ardından başarılı bir oturum gelip gelmediğidir.
 
+## Güvenlik izleri
+
+Her olay türünün bir numarası (**olay kimliği**) vardır. Tek kayıt nadiren kanıttır, "bunu ben mi yaptım?" sorusunu sordurur.
+
+| Kimlik | Günlük | Ne oldu? | Ne zaman ilgi ister? |
+| :--- | :--- | :--- | :--- |
+| `4624`, `4625` | Security | Oturum açıldı, açılamadı | Çok sayıda 4625 ardından 4624 |
+| `4720` | Security | Hesap oluşturuldu | Hesabı sen açmadıysan |
+| `4732` | Security | Yerel gruba üye eklendi | Grup Administrators ise |
+| `1102` | Security | Güvenlik günlüğü silindi | Sen silmediysen hemen |
+| `7045` | System | Yeni servis kuruldu | Kurulum yapmadığın bir saatte |
+
+Security satırları yönetici ister. Hangi olayın yazılacağını denetim ilkesi belirler, yani yönetici penceresinde de boş sonuç kesin kanıt değildir. `7045` ise yetkisiz okunur. **Tahmin:** Son kurulan servisi hangi program ekledi?
+
+```powershell
+Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 7045 } -MaxEvents 3 |
+    Select-Object TimeCreated, @{ n = 'Servis'; e = { $_.Properties[0].Value } }, @{ n = 'Yol'; e = { $_.Properties[1].Value } } | Format-List
+```
+
+`Properties`, kaydın alanlarını sırayla tutar. Mesaj metni Windows'un diline göre değişir, bu sıra değişmez. "No events were found" çıkarsa günlükte böyle bir kayıt kalmamıştır.
+
+**PowerShell izi.** `4104`, çalışan kod parçasını yazar. Tam kayıt ilkesi (Script Block Logging) ayarlanmamışsa yalnız PowerShell'in kuşkulu saydığı parçalar yazılır, liste eksiktir. `Level` 3 (uyarı) zararlı demek değildir, sıradan betikler de takılır. Kodun kendisi `$_.Properties[2].Value` içindedir. Betikte açık yazılmış parola orada da görünür, çıktıyı paylaşma.
+
+```powershell
+Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-PowerShell/Operational'; Id = 4104 } -MaxEvents 5 |
+    Select-Object TimeCreated, Level, @{ n = 'Dosya'; e = { $_.Properties[4].Value } }
+```
+
+**sudo izi.** Kim, hangi klasörde, hangi komutu yönetici olarak çalıştırdı? `sudo journalctl _COMM=sudo -n 5` gösterir. `_COMM`, kaydı yazan programın adıdır. Dosya erişimi gibi daha ayrıntılı iz gerekiyorsa `auditd` servisi çekirdeğin denetim kayıtlarını diske yazar, `ausearch` ile aranır.
+
 ## Dışa aktarma
 
 Kayıtlar zamanla silinir. İnceleyeceğin aralığı erkenden dosyaya al.
@@ -150,6 +176,15 @@ rm "$dosya"
 ```
 
 Kayıtlarda kullanıcı adı, bilgisayar adı ve IP adresi bulunur. Dosyayı paylaşmadan önce bunları temizle.
+
+## Bulgudan sonra ne yaparım?
+
+Sıra önemlidir, çünkü aceleyle silmek nedeni de siler. Dosyaların o an şifreleniyor ya da siliniyorsa ikinci adımla başla. İş bilgisayarındaysan kendin uğraşma, önce güvenlik ekibini ara.
+
+1. **Kanıtı koru.** Saati ve gördüğünü yaz, ekranın fotoğrafını çek. Günlükleri yukarıdaki gibi dışa aktar (Security için yönetici gerekir). Yeniden başlatma, bellekteki izler kaybolur.
+2. **Bağlantıyı kes.** Kabloyu çek, Wi-Fi'yi kapat. Bilgisayarı ancak ağdan ayıramıyorsan kapat.
+3. **Parolaları başka, temiz bir cihazdan değiştir.** Önce e-posta ve parola yöneticisi. Açık oturumları kapat, iki adımlı doğrulamayı aç, API anahtarlarını yenile. Aynı cihazda değiştirirsen yeni parolan da çalınabilir.
+4. **Temizle.** Tek dosyayı silmek kalan parçayı bulmaz. Yönetici yetkisi ele geçtiyse en güvenli yol, sistemi resmi kaynaktan yeniden kurmak ve olaydan **önceki** yedeği dönmektir. Kanıt kopyası dışarıda değilse bu adıma geçme. En sonda nasıl girildiğini bulup kapat, yoksa yeniden olur.
 
 ## Hız kazandıran kullanım
 

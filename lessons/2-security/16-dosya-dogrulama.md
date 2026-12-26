@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, security]
 ---
 
@@ -50,7 +50,30 @@ Get-AuthenticodeSignature "$env:windir\System32\notepad.exe" |
 - `NotSigned`: İmza yok. Kötü olduğu anlamına gelmez, kaynağını başka yoldan doğrula.
 - `HashMismatch`: Dosya imzadan sonra değişmiş. Çalıştırma.
 
-`gpg` için yayıncının açık anahtarı gerekir. Anahtarın parmak izini yayıncının resmî sayfasıyla karşılaştır. Yanlış anahtarla alınan "Good signature" bir şey kanıtlamaz.
+### GPG imzası nasıl çalışır?
+
+Yayıncının iki anahtarı vardır. **Özel anahtar** yalnız ondadır ve imzayı üretir. **Açık anahtar** herkestedir ve imzayı denetler. `.asc` dosyası, asıl dosyanın yanında duran ayrı imzadır.
+
+İki tarafı da kendin oyna. Anahtar geçici klasörde durur, kendi anahtarlarına dokunmaz. **Tahmin:** Dosyaya bir satır eklenince ikinci denetim ne der?
+
+```bash
+export GNUPGHOME="$(mktemp -d)"; cd "$GNUPGHOME"
+gpg -q --batch --passphrase '' --quick-gen-key 'Ders 16 <ders16@example.com>' default default 1d 2>/dev/null
+echo merhaba > a.txt
+gpg -q --armor --detach-sign a.txt
+gpg --verify a.txt.asc a.txt 2>&1 | grep signature
+echo ek >> a.txt
+gpg --verify a.txt.asc a.txt 2>&1 | grep signature
+gpgconf --kill all
+cd / && rm -r "$GNUPGHOME"; unset GNUPGHOME
+```
+
+<details><summary>Beklenen</summary>
+
+Önce `Good signature`, sonra `BAD signature`. **Farklıysa:** `No public key`, imzayı denetleyecek açık anahtarın sende olmadığını söyler, dosya hakkında bir şey söylemez.
+</details>
+
+Gerçek indirmede açık anahtarın parmak izini yayıncının resmî sayfasıyla karşılaştır. Yanlış anahtarla alınan "Good signature" bir şey kanıtlamaz. `gpg` bu denetimi yapmadığın anahtar için "not certified with a trusted signature" uyarısı verir.
 
 ## Uygulama
 
@@ -71,7 +94,7 @@ cd /d "%TEMP%" && rmdir /s /q "%TEMP%\ders16"
 
 ```powershell
 $d = Join-Path $env:TEMP 'ders16'
-New-Item -ItemType Directory $d | Out-Null
+New-Item -ItemType Directory -Force $d | Out-Null
 Set-Content "$d\not.txt" 'merhaba'
 $once = (Get-FileHash "$d\not.txt").Hash
 Add-Content "$d\not.txt" 'ek satır'
@@ -116,7 +139,23 @@ Gerçek bir indirmede yayıncının verdiği değeri kendin hesaplama, kaynağı
 
 `bash -n kur.sh` betiği çalıştırmadan yalnız yazım hatalarını arar. Güvenli olduğunu söylemez.
 
-Windows, internetten inen dosyayı işaretler. İşareti `Get-Content kur.ps1 -Stream Zone.Identifier` ile görebilirsin, `ZoneId=3` internet demektir. `Unblock-File` işareti kaldırır, bunu ancak inceledikten sonra yap. Çalıştırma ilkesi (`ExecutionPolicy`) kazayla çalıştırmayı zorlaştırır, güvenlik sınırı değildir.
+Windows, tarayıcıyla internetten inen dosyaları işaretler (`curl.exe` bu işareti koymaz). İşareti `Get-Content kur.ps1 -Stream Zone.Identifier` ile görebilirsin, `ZoneId=3` internet demektir. `Unblock-File` işareti kaldırır, bunu ancak inceledikten sonra yap. Çalıştırma ilkesi (`ExecutionPolicy`) kazayla çalıştırmayı zorlaştırır, güvenlik sınırı değildir.
+
+## Defender ne diyor?
+
+Özet ve imza kaynağı denetler, virüsten koruma içeriği tarar. Çalıştığını varsayma, sor:
+
+```powershell
+Get-MpComputerStatus | Select-Object AntivirusEnabled, RealTimeProtectionEnabled, AntivirusSignatureAge, IsTamperProtected
+Get-MpThreatDetection | Select-Object -First 5 InitialDetectionTime, ThreatID, ActionSuccess
+(Get-MpPreference).ExclusionPath
+```
+
+- `AntivirusSignatureAge` imza listesinin kaç günlük olduğudur, küçük olmalı. Başka bir virüsten koruma kuruluysa Defender kapalı görünebilir.
+- `Get-MpThreatDetection` geçmiş bulguları listeler. `Get-MpThreat` adlarını verir.
+- **Dışlama**, taranmayan klasördür. Yetkin yoksa liste yerine "Must be an administrator" yazısı gelir. Bunu "dışlama yok" sanma, yönetici penceresinde yeniden bak. Eklemediğin bir dışlama ciddi bir işarettir.
+
+Temiz sonuç da kanıt değildir, yeni bir zararlıyı hiçbir liste tanımayabilir.
 
 ## Betikte sır tutma
 

@@ -1,12 +1,12 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, basics]
 ---
 
 # 03. Dosya oluşturma, kopyalama, silme
 
-Bu dersin sonunda dosya ve klasör oluşturacak, kopyalayacak, taşıyacak ve silmeden önce neyin silineceğini göreceksin.
+Bu dersin sonunda dosya ve klasör oluşturacak, kopyalayacak, taşıyacak, bağ kuracak ve silmeden önce neyin silineceğini göreceksin.
 
 > [!WARNING]
 > Terminalden silinen dosya Geri Dönüşüm Kutusu'na gitmez. Bu derste yalnızca açtığın deneme klasöründe çalış.
@@ -150,6 +150,80 @@ ikinci satir
 not.txt
 ```
 
+## Bağ: kopyalamadan ikinci ad
+
+Bazen aynı dosyaya iki yerden ulaşmak istersin. Kopya alırsan iki ayrı dosyan olur, birini düzeltince öteki eski kalır. **Bağ** kopya çıkarmaz, var olan dosyaya ikinci bir yol açar:
+
+```text
+kopya          not.txt --> veri 1      kopya.txt   --> veri 2
+sabit bağ      not.txt --> veri 1 <--  ikinci.txt
+sembolik bağ   not.txt --> veri 1      kisayol.txt --> "not.txt" adı
+```
+
+| | Sabit bağ | Sembolik bağ |
+| :--- | :--- | :--- |
+| Neyi gösterir? | Verinin kendisini | Bir yolu, yani adı |
+| Asıl ad silinirse | Veri durur, öteki addan açılır | Bağ kırılır, açılmaz |
+| Klasöre olur mu? | Hayır | Evet |
+| Başka diske olur mu? | Hayır | Evet |
+| CMD | `mklink /h ikinci.txt not.txt` | `mklink kisayol.txt not.txt` (klasör için `mklink /d`) |
+| PowerShell | `New-Item -ItemType HardLink ikinci.txt -Target not.txt` | `New-Item -ItemType SymbolicLink kisayol.txt -Target not.txt` |
+| Bash | `ln not.txt ikinci.txt` | `ln -s not.txt kisayol.txt` |
+
+Sıraya dikkat: Bash'te önce var olan dosya, Windows'ta önce **yeni** ad yazılır. Windows'ta sembolik bağ yönetici terminali ister. Geliştirici Modu açıksa `mklink` ve PowerShell 7 normal terminalde de yapar. Sabit bağ ikisini de istemez.
+
+Bir adla yaz, öteki adla oku. Asıl adı silince ne olur?
+
+**CMD**
+
+```bat
+mkdir "%TEMP%\ders03bag"
+cd /d "%TEMP%\ders03bag"
+echo merhaba> not.txt
+mklink /h ikinci.txt not.txt
+echo ek>> ikinci.txt
+type not.txt
+del not.txt
+type ikinci.txt
+cd ..
+rmdir /s /q ders03bag
+```
+
+**PowerShell**
+
+```powershell
+Set-Location (New-Item -ItemType Directory "$env:TEMP\ders03bag")
+Set-Content not.txt 'merhaba'
+New-Item -ItemType HardLink ikinci.txt -Target not.txt
+Add-Content ikinci.txt 'ek'
+Get-Content not.txt
+Remove-Item not.txt
+Get-Content ikinci.txt
+Set-Location ..
+Remove-Item ders03bag -Recurse
+```
+
+**Bash**
+
+```bash
+mkdir /tmp/ders03bag
+cd /tmp/ders03bag
+echo merhaba > not.txt
+ln not.txt ikinci.txt
+ln -s not.txt kisayol.txt
+echo ek >> ikinci.txt
+ls -l
+rm not.txt
+cat ikinci.txt
+cat kisayol.txt 2>&1
+cd ..
+rm -r ders03bag
+```
+
+İki okumada da `merhaba` ve `ek` görürsün: tek veri, iki ad. Bash'te `ls -l` sembolik bağı `kisayol.txt -> not.txt` diye gösterir. `not.txt` silinince `cat kisayol.txt` "No such file or directory" der. `2>&1`, hata iletisini de ekrana olağan çıktı gibi yazdırır, 6. derste göreceksin.
+
+Sabit bağ yedek değildir. Dosyanın içi bozulursa iki adda da bozuk görünür.
+
 ## Hız kazandıran kullanım
 
 - Bash'te `cp not.txt{,.bak}` hızlı yedek alır, `cp not.txt not.txt.bak` ile aynıdır.
@@ -170,6 +244,7 @@ not.txt
 1. Üç dosya oluştur, birini alt klasöre taşı, kalanları prova ederek sil.
 2. `>` ile `>>` farkını aynı dosyada göster.
 3. Var olan bir dosyanın üstüne kopyalamayı açabildiğin her kabukta dene. Hangisi uyardı?
+4. Bir dosyanın hem kopyasını hem sabit bağını oluştur, aslına satır ekle. Hangisi değişti, neden?
 
 ---
 

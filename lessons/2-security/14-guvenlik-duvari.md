@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, security]
 ---
 
@@ -99,42 +99,42 @@ Kural yalnız TCP 8080 için, yalnız özel ağda ve yalnız yerel ağdaki cihaz
 **CMD: ekle**
 
 ```bat
-rem Yönetici gerekir
+rem Yönetici gerekir, sistemi değiştirir
 netsh advfirewall firewall add rule name="Ders14-Test-8080" dir=in action=allow protocol=TCP localport=8080 profile=private remoteip=localsubnet
 ```
 
 **CMD: geri al**
 
 ```bat
-rem Yönetici gerekir
+rem Yönetici gerekir, sistemi değiştirir
 netsh advfirewall firewall delete rule name="Ders14-Test-8080"
 ```
 
 **PowerShell: ekle**
 
 ```powershell
-# Yönetici gerekir
+# Yönetici gerekir, sistemi değiştirir
 New-NetFirewallRule -DisplayName 'Ders14-Test-8080' -Direction Inbound -Action Allow -Protocol TCP -LocalPort 8080 -Profile Private -RemoteAddress LocalSubnet
 ```
 
 **PowerShell: geri al**
 
 ```powershell
-# Yönetici gerekir
+# Yönetici gerekir, sistemi değiştirir
 Remove-NetFirewallRule -DisplayName 'Ders14-Test-8080'
 ```
 
 **Bash: ekle**
 
 ```bash
-# Yönetici gerekir
+# Yönetici gerekir, sistemi değiştirir
 sudo ufw allow from 192.0.2.0/24 to any port 8080 proto tcp comment 'Ders14-Test-8080'
 ```
 
 **Bash: geri al**
 
 ```bash
-# Yönetici gerekir
+# Yönetici gerekir, sistemi değiştirir
 sudo ufw delete allow from 192.0.2.0/24 to any port 8080 proto tcp
 ```
 
@@ -146,6 +146,32 @@ sudo ufw delete allow from 192.0.2.0/24 to any port 8080 proto tcp
 2. Kuralı geri al, sayfayı yeniden dene. Yeniden engellenmeli.
 3. Kuralın kalmadığını `Get-NetFirewallRule -DisplayName 'Ders14-Test-8080'` ya da `sudo ufw status` ile gör. PowerShell'in "bulunamadı" hatası burada doğru sonuçtur.
 4. Sunucuyu Ctrl+C ile kapat, boş klasörü sil.
+
+## Engellenenleri görme
+
+Duvar bir bağlantıyı engellediğinde Windows varsayılan olarak bunu yazmaz. Ayar profil başınadır. Yalnız okuyan komut:
+
+```powershell
+Get-NetFirewallProfile -PolicyStore ActiveStore | Select-Object Name, LogBlocked, LogFileName
+```
+
+`LogBlocked` `False` ya da `NotConfigured` ise boş kayıt "engel olmadı" demek değildir. Teşhis için açabilirsin. Önce yukarıdaki değeri not et:
+
+```powershell
+# Yönetici gerekir, sistemi değiştirir
+Set-NetFirewallProfile -Name Private -LogBlocked True
+# Denemeyi yap, sonra oku:
+Get-Content "$env:windir\System32\LogFiles\Firewall\pfirewall.log" -Tail 20
+```
+
+`DROP` satırında saat, protokol, iki adres ve iki port yazar. **Geri al** (eski değer `False` ya da `NotConfigured` ise not ettiğin değeri yaz):
+
+```powershell
+# Yönetici gerekir, sistemi değiştirir
+Set-NetFirewallProfile -Name Private -LogBlocked False
+```
+
+ufw kaydı belgeye göre `low` düzeyindedir ve kurala uymayan engelleri yazar: `sudo journalctl -k -g 'UFW BLOCK' -n 20`. Hız sınırı vardır, her paket görünmez.
 
 ## Kendini dışarıda bırakmama
 

@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, production]
 ---
 
@@ -37,48 +37,74 @@ CMD'de izlenen satırlar değişkenlerin değeriyle görünür. Pencere hemen ka
 
 ## Bash: izleme ve ERR
 
-`-x` her komutu, genişletmeden sonraki hâliyle standart hataya yazar. Satır başındaki `+` işareti `PS4` değişkeninden gelir. Tek tırnakla yazarsan her satırda yeniden hesaplanır ve satır numarasını gösterebilir:
+`-x` her komutu, genişletmeden sonraki hâliyle standart hataya yazar. Adımları aynı terminalde sırayla çalıştır.
+
+**1. İzle.** **Tahmin:** Üç komutluk fonksiyon kaç iz satırı bırakır?
 
 ```bash
 d=$(mktemp -d) && cd "$d"
 cat > ozet.sh <<'EOF'
-#!/usr/bin/env bash
-set -Eeuo pipefail
-trap 'echo "Hata: satır $LINENO, kod $?, komut: $BASH_COMMAND" >&2' ERR
-PS4='+ satır $LINENO: '
 satir_say() {
   local adet; adet="$(wc -l < "$1")"
   echo "$1: $adet"
 }
-echo x > var.txt
-set -x
-satir_say var.txt
-set +x
-ls yok.txt 2> /dev/null
-echo 'Bu satır çalışmaz.'
+satir_say "$1"
 EOF
-bash ozet.sh 2> iz.txt || echo "Kod: $?"
-cat iz.txt
-cd / && rm -r -- "$d"
+echo x > var.txt
+PS4='+ satır $LINENO: ' bash -x ozet.sh var.txt 2> iz.txt; cat iz.txt
 ```
+
+<details><summary>Beklenen</summary>
 
 ```text
 var.txt: 1
-Kod: 2
-+ satır 11: satir_say var.txt
-+ satır 6: local adet
-++ satır 6: wc -l
-+ satır 6: adet=1
-+ satır 7: echo 'var.txt: 1'
-+ satır 12: set +x
-Hata: satır 13, kod 2, komut: ls yok.txt 2> /dev/null
++ satır 5: satir_say var.txt
++ satır 2: local adet
+++ satır 2: wc -l
++ satır 2: adet=1
++ satır 3: echo 'var.txt: 1'
 ```
 
-`++`, komutun `$( )` içinde çalıştığını gösterir. İzi dosyaya almak normal çıktıdan ayırır. `trap ... ERR`, `-e` ile aynı istisnalara uyar: `if` ve `||` içinde sessiz kalır. `-E` olmazsa fonksiyonların içindeki hatada çalışmaz.
+`++`, komutun `$( )` içinde çalıştığını gösterir. Satır başını `PS4` belirler, tek tırnak her satırda yeniden hesaplatır. **Farklıysa:** Satır numarası yoksa `root` hesabındasın, `PS4` satırını betiğe yaz.
+
+</details>
+
+**2. Hatanın yerini yazdır.** Önce olmayan dosyayı ver, sonra `ERR` tuzağını ekle. **Tahmin:** İlk çağrının çıkış kodu kaç?
+
+```bash
+bash ozet.sh yok.txt; echo "Kod: $?"
+cat > siki.sh <<'EOF'
+set -Eeuo pipefail
+trap 'echo "Hata: satır $LINENO, kod $?, komut: $BASH_COMMAND" >&2' ERR
+EOF
+cat ozet.sh >> siki.sh
+bash siki.sh yok.txt; echo "Kod: $?"
+```
+
+<details><summary>Beklenen</summary>
+
+İlki dosyayı bulamaz ama `yok.txt: ` yazıp `Kod: 0` ile biter, son `echo` başarılıdır. İkincisi `Kod: 1` ile durur ve iki satır yazar, biri `$( )` içinden, biri dışından: `Hata: satır 4, kod 1, komut: wc -l < "$1"`.
+
+</details>
+
+**3. Bilerek boz.** `-E` harfini kaldır. **Tahmin:** Betik yine durur mu, yer bilgisi gelir mi?
+
+```bash
+sed -i 's/-Eeuo/-euo/' siki.sh; bash siki.sh yok.txt; echo "Kod: $?"
+cd / && rm -r -- "$d"
+```
+
+<details><summary>Beklenen</summary>
+
+`Kod: 1` ile durur ama `Hata:` satırı yoktur. `-E` olmazsa tuzak fonksiyonların içindeki hatada çalışmaz. Tuzak `-e` ile aynı istisnalara uyar: `if` ve `||` içinde `-E` olsa da sessiz kalır.
+
+</details>
 
 ## PowerShell: hatanın izi ve kesme noktası
 
-`$Error` listesinde en yeni hata `$Error[0]` olur. `ScriptStackTrace`, hataya hangi çağrılarla gelindiğini gösterir, hatanın yeri en üsttedir. **Kesme noktası**, betiğin durup sana değerleri gösterdiği yerdir:
+`$Error` listesinde en yeni hata `$Error[0]` olur. `ScriptStackTrace`, hataya hangi çağrılarla gelindiğini gösterir, hatanın yeri en üsttedir.
+
+**1. Yerini bul.** **Tahmin:** Hata hangi satırda çıkar, nedeni hangi satırdadır?
 
 ```powershell
 $f = "$env:TEMP\ders50.ps1"
@@ -91,17 +117,22 @@ function Get-Ortalama($Sayilar) {
 Get-Ortalama 4, 8
 Get-Ortalama @()
 '@ | Set-Content $f
-$nokta = Set-PSBreakpoint -Script $f -Line 4 -Action {
-  Write-Host "satır 4: toplam=$toplam, adet=$($Sayilar.Count)"
-}
-try { & $f } catch {
-  "Satır $($Error[0].InvocationInfo.ScriptLineNumber): $($Error[0].Exception.Message)"
-  $Error[0].ScriptStackTrace
-}
+try { & $f } catch { $_.Exception.Message; $_.ScriptStackTrace }
+```
+
+**2. Değerlere bak.** **Kesme noktası**, betiğin durup sana değerleri gösterdiği yerdir. `-Action` durmadan yazdırır:
+
+```powershell
+$nokta = Set-PSBreakpoint -Script $f -Line 4 -Action { Write-Host "toplam=$toplam, adet=$($Sayilar.Count)" }
+try { & $f } catch { "Satır $($_.InvocationInfo.ScriptLineNumber) durdu." }
 $nokta | Remove-PSBreakpoint; Remove-Item $f
 ```
 
-İkinci çağrıda `toplam=0, adet=0` görürsün: neden, boş listede sıfıra bölmedir. Hata 4. satırda çıktı, ama düzeltme girdiyi denetlemektir.
+<details><summary>Beklenen (iki adım)</summary>
+
+Önce `6`, sıfıra bölme iletisi ve en üstte `line 4` olan iz. Sonra `toplam=12, adet=2` ve `toplam=0, adet=0`. Hata 4. satırda çıktı, nedeni 7. satırdaki boş liste. Düzeltme girdiyi denetlemektir.
+
+</details>
 
 `-Action` yazmazsan betik o satırda durur ve `[DBG]` istemi açılır. `s` sonraki satıra gider, `c` sürdürür, `k` çağrı yığınını gösterir, `q` bırakır. `$toplam` yazınca değerini görürsün. Betiğin içine yazılan `Wait-Debugger` aynı istemi açar. Bunlar etkileşimlidir. İş bitince o satırı sil, yoksa zamanlanmış görev orada bekler.
 
@@ -174,7 +205,7 @@ Bu yazım, saat farkı (`+03:00`) aynı kaldıkça metin olarak da doğru sıral
 
 ## Hız kazandıran kullanım
 
-- Betiğe dokunmadan satır numaralı iz: `PS4='+$LINENO: ' bash -x betik.sh 2> iz.txt`. `root` hesabında `PS4` ortamdan alınmaz, betiğe yaz.
+- Yalnız kuşkulu bölümü izle: `set -x; komut; set +x`. Kalan çıktı temiz kalır.
 - Hangi değişiklik bozdu? `git bisect`, geçmişi ikiye bölerek hatayı getiren commit'i bulur.
 
 ## Sık karşılaşılan sorunlar
@@ -185,7 +216,7 @@ Bu yazım, saat farkı (`+03:00`) aynı kaldıkça metin olarak da doğru sıral
 
 ## Kendini dene
 
-1. `ozet.sh` içindeki `-E` harfini sil, `satir_say` fonksiyonunu olmayan dosyayla çağır. `trap` ne yapıyor?
+1. `siki.sh` içinde `satir_say` çağrısını `if satir_say "$1"; then echo tamam; fi` yap, olmayan dosya ver. Neden `tamam` yazıyor?
 2. Üç bozuk betikten biri için hatayı yakalayan bir test yaz. Düzeltmeden önce kalmalı, sonra geçmeli.
 
 ## Betik görevin

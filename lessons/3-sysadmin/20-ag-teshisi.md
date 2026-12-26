@@ -1,12 +1,12 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, sysadmin]
 ---
 
 # 20. Ağ teşhisi
 
-Bu dersin sonunda "internet yok" sorununun hangi katmanda olduğunu beş adımda bulacaksın.
+Bu dersin sonunda "internet yok" sorununun hangi katmanda olduğunu beş adımda bulacak, "internet yavaş" sorununu sayılarla ayıracaksın.
 
 ## Neden önemli?
 
@@ -118,10 +118,71 @@ curl -sS -m 5 http://127.0.0.1:9 || echo "Port kapalı, kod $?"
 
 Otel ve kafe ağlarında beklenmedik `302`, giriş sayfasına yönlendirme olabilir.
 
+## İnternet yavaş
+
+"Yavaş" tek bir şey değildir. Üç ayrı ölçüsü vardır:
+
+- **Gecikme:** Bir paketin gidip dönme süresi. Yüksekse sayfa geç başlar, görüşmede ses geriden gelir.
+- **Paket kaybı:** Yolda kaybolan paketlerin oranı. Birkaç yüzde bile görüşmeyi ve oyunu bozar.
+- **Bant genişliği:** Saniyede taşınan veri. Düşükse büyük dosya uzun sürer, küçük sayfa etkilenmez.
+
+### 1. Önce kendi ağını, sonra dışarıyı ölç
+
+Ağ geçidine ve dış adrese 20 paket gönder. Ağ geçidinde de kayıp varsa sorun evin içinde, büyük olasılıkla Wi-Fi'dadır. Yalnız dışarıda varsa modemden sonrasına bak.
+
+| İş | CMD ve PowerShell | Bash |
+| :--- | :--- | :--- |
+| Kayıp ve gecikme | `ping -n 20 1.1.1.1` | `ping -c 20 1.1.1.1` |
+| Yol | `tracert -d 1.1.1.1` | `tracepath -n 1.1.1.1` |
+| Yol boyunca kayıp | `pathping -n 1.1.1.1` | `mtr -n -r -c 20 1.1.1.1` |
+
+`pathping` varsayılan ayarla birkaç dakika sürebilir, `-q 10` ile kısalt. `mtr` ayrı bir pakettir. İkisinde de ara durakta görülen kayıp tek başına arıza değildir: o yönlendirici kendine gelen ping'i önemsemiyor olabilir. Kayıp **bir duraktan başlayıp son hedefe kadar sürüyorsa** anlamlıdır.
+
+### 2. Hangi aşama bekletiyor?
+
+`curl -w` isteğin baştan geçen süresini saniyeyle yazar. PowerShell satırı CMD penceresinde de aynen çalışır.
+
+**PowerShell**
+
+```powershell
+curl.exe -sS -m 15 -o NUL -w "dns %{time_namelookup} baglanti %{time_connect} ilk_bayt %{time_starttransfer} toplam %{time_total}" https://example.com
+```
+
+**Bash**
+
+```bash
+curl -sS -m 15 -o /dev/null -w 'dns %{time_namelookup} baglanti %{time_connect} ilk_bayt %{time_starttransfer} toplam %{time_total}\n' https://example.com
+```
+
+```text
+dns 0.065179 baglanti 0.120194 ilk_bayt 0.243572 toplam 0.243623
+```
+
+Değerler birikimlidir, aşamanın süresi iki değerin **farkıdır**. Büyük fark nerede ise oraya bak:
+
+- **`dns` büyük:** DNS sunucusu yavaş. Aşağıdaki DNS karşılaştırmasını yap.
+- **`baglanti` ile `dns` arası büyük:** Ağ gecikmesi.
+- **`ilk_bayt` ile `baglanti` arası büyük:** Güvenli bağlantı kurulumu ya da sunucu yavaş. Başka siteler hızlıysa sorun sende değil.
+- **`toplam` ile `ilk_bayt` arası büyük:** İndirme yavaş, bant genişliği düşük.
+
+Üç kez ölç. İlk istekte DNS henüz önbellekte olmayabilir.
+
+### 3. Wi-Fi bağlantı hızı
+
+```powershell
+Get-NetAdapter -Physical | Where-Object Status -eq 'Up' | Select-Object Name, LinkSpeed
+```
+
+`LinkSpeed` cihazınla modem arasındaki hızdır, internet hızın değildir. Gerçek aktarım bunun altında kalır. Modeme yaklaşınca belirgin artıyorsa sorun sinyaldedir. Linux'ta `iw dev` ile arayüzün adını bul, sonra `iw dev wlan0 link` yaz. Windows'taki `netsh wlan show interfaces` konum izni isteyebilir, bu ölçüm için gerekmez.
+
+### 4. Hız testi
+
+`ping` bant genişliğini ölçmez. Küçük bir sayfayı `curl` ile indirmek ya da tek bir uzak sunucudan dosya çekmek de hattını değil o sunucuyu ölçebilir. Kaynağını bilmediğin "hız testi" programını kurma, betiğini kabuğa aktarma. Tarayıcıda sağlayıcının ya da bilinen bir ölçüm sitesinin testini kullan. Önce VPN'i, indirmeleri ve yedeklemeyi durdur, mümkünse kabloyla, farklı saatlerde üç kez ölç. Test yüzlerce MB harcayabilir, kotalı hatta dikkat et.
+
 ## Hız kazandıran kullanım
 
 - DNS sunucunu başka bir sunucuyla karşılaştır: `nslookup example.com` ve `nslookup example.com 1.1.1.1`. İkincisi çalışıyorsa sorun kendi DNS sunucundadır.
-- Yavaşlık hangi aşamada, Bash: `curl -sS -o /dev/null -w 'dns %{time_namelookup} tcp %{time_connect} toplam %{time_total}\n' https://example.com`
+- Beş paketin özetini al, Bash: `ping -c 5 -q 1.1.1.1`. Yalnız kayıp ve süre satırları yazılır.
 - DNS önbelleğini temizle: Windows'ta `ipconfig /flushdns`, Ubuntu'da `sudo resolvectl flush-caches`
 
 ## Sık karşılaşılan sorunlar

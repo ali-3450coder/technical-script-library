@@ -229,5 +229,5 @@ jobs:
 
 - **Önceki:** [WSL ile iki dünyayı birleştirme](29-wsl.md)
 - **Sonraki:** [Dallar, çakışma ve geçmişi düzenleme](31-git-dal-cakisma.md)
-- **Hızlı rehber:** [Süreç ve servis](../../reference/processes.md)
+- **Hızlı rehber:** [Git ve GitHub](../../reference/git.md) · [Betik yazma](../../reference/scripting.md)
 - **Tüm konular:** [Harita](../../MAP.md)
