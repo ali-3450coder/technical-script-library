@@ -225,6 +225,8 @@ Satın almadan önce modelin üretici belgesinden tür, biçim (`SODIMM` dizüst
 
 </details>
 
+Kendi denemeni tamamladıktan sonra depodaki hazır sürümle karşılaştırabilirsin: [hardware-report](../../scripts/hardware/hardware-report.md).
+
 ---
 
 - **Önceki:** [Her yerde çalışan sh betiği](../4-workflow/35-tasinabilir-sh.md)

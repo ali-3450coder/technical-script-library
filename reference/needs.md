@@ -78,6 +78,7 @@ Sorununu bul, ilk komutu çalıştır, sonuca göre derse geç. Buradaki komutla
 
 - [Yönetici hesapları](../scripts/security/admin-report.md): Yönetici yetkisine sahip hesapları ve etkin durumlarını listeler.
 - [Klasör bütünlüğü](../scripts/security/folder-integrity.md): Bir klasörün SHA-256 özet listesini çıkarır; değişen, eklenen ve silinen dosyaları yakalar.
+- [Donanım envanteri](../scripts/hardware/hardware-report.md): Makinenin parçalarını seri numarası ve makine adı olmadan paylaşılabilir biçimde raporlar.
 - [Büyük dosyalar](../scripts/system/large-files.md): Verilen klasördeki en büyük dosyaları boyuta göre sıralayıp raporlar.
 - [Sistem sağlığı](../scripts/system/system-health.md): İşletim sistemini ve sistem diskindeki boş alanı tek seferde özetler.
 - [Doğrulamalı yedekleme](../scripts/system/verified-backup.md): Bir klasörü tarihli arşive alır, geçici klasöre açıp SHA-256 özetiyle doğrular.
