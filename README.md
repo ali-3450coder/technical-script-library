@@ -219,7 +219,7 @@ Depo klasörünü Obsidian'da kasa olarak aç ve [Harita](./MAP.md) sayfasından
 
 ## Katkı
 
-Proje açık ve sürekli gelişiyor. Yeni ders, betik veya düzeltme için [katkı rehberine](./docs/contributing.md) bak.
+Proje açık ve sürekli gelişiyor. Yeni ders, betik veya düzeltme için [katkı rehberine](./docs/contributing.md) bakınız.
 
 ## Lisans
 
