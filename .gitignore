@@ -27,6 +27,7 @@ Screenshot*.png
 
 .claude/
 .agents/
+prompts/
 
 # Obsidian: ortak bağlantı ayarı paylaşılır, kişisel görünüm paylaşılmaz
 .obsidian/*

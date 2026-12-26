@@ -1,51 +1,145 @@
 name: Repo Lint
+
 on:
   pull_request:
   push:
     branches: [ main ]
   schedule:
     - cron: "0 6 1 * *"
+  workflow_dispatch:
+    inputs:
+      check_age:
+        description: "Fail if any lesson has not been reviewed in 365 days"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  check:
+  linux:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - name: Reject UTF-8 BOM
+        with:
+          persist-credentials: false
+
+      - name: Check repository hygiene (BOM, modes, PS1 ASCII)
         run: |
-          found=0
-          while IFS= read -r -d '' f; do
-            if [ "$(head -c3 "$f" | od -An -tx1 | tr -d ' \n')" = "efbbbf" ]; then
-              echo "::error file=$f::File starts with a UTF-8 BOM"; found=1
-            fi
-          done < <(git ls-files -z)
-          exit "$found"
+          python3 - <<'PY'
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          failed = False
+          tracked = [
+              p
+              for p in subprocess.check_output(["git", "ls-files", "-z"]).decode("utf-8").split("\0")
+              if p
+          ]
+          for path in tracked:
+              data = Path(path).read_bytes()
+              if data.startswith(b"\xef\xbb\xbf"):
+                  print(f"::error file={path}::File starts with a UTF-8 BOM")
+                  failed = True
+              if path.endswith(".ps1") and not data.isascii():
+                  print(f"::error file={path}::PowerShell file contains non-ASCII bytes")
+                  failed = True
+
+          sh_entries = [
+              entry
+              for entry in subprocess.check_output(["git", "ls-files", "-s", "-z", "--", "*.sh"])
+              .decode("utf-8")
+              .split("\0")
+              if entry
+          ]
+          for entry in sh_entries:
+              meta, path = entry.split("\t", 1)
+              mode = meta.split()[0]
+              if mode != "100755":
+                  print(f"::error file={path}::Shell script mode is {mode}, expected 100755")
+                  failed = True
+
+          sys.exit(1 if failed else 0)
+          PY
+
       - name: Check shell syntax
         run: find scripts templates -type f -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
-      - name: Run Linux snapshot
-        run: |
-          ./scripts/system/system-health.sh --dry-run
-          ./scripts/system/system-health.sh --json | python3 -m json.tool
-      - name: Run Linux port list
-        run: |
-          python3 -m http.server 8792 --bind 127.0.0.1 >/dev/null 2>&1 &
-          sleep 2
-          s=./scripts/network/open-ports.sh
-          $s --json | python3 -m json.tool
-          $s --port 8792 --close --dry-run | grep 'would stop python3'
-          $s --port 8792 --close --yes
-          sleep 1
-          $s --port 8792 | grep 'No listening'
+
+      - name: Run automated test suite
+        run: python3 -m unittest discover -s tests -v
+
       - name: Check links between pages
         run: python3 .github/check_links.py
+
       - name: Check lessons
-        run: python3 .github/check_lessons.py ${{ github.event_name == 'schedule' && '--age' || '' }}
-      - name: Check PowerShell syntax
+        env:
+          CHECK_AGE: ${{ github.event_name == 'schedule' || inputs.check_age == true }}
+        run: |
+          if [ "$CHECK_AGE" = "true" ]; then
+            python3 .github/check_lessons.py --age
+          else
+            python3 .github/check_lessons.py
+          fi
+
+      - name: Check PowerShell syntax (pwsh)
         shell: pwsh
         run: |
           $failed = $false
-          Get-ChildItem scripts, templates -Recurse -Filter *.ps1 | ForEach-Object {
+          $root = (Get-Location).Path
+          Get-ChildItem -Path scripts, templates -Recurse -Filter *.ps1 | ForEach-Object {
             $errors = $null
             [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$errors)
-            foreach ($e in $errors) { Write-Output "$($_.Name): $($e.Message)"; $failed = $true }
+            $rel = $_.FullName.Substring($root.Length).TrimStart('\', '/').Replace('\', '/')
+            foreach ($e in $errors) {
+              Write-Output "::error file=$rel,line=$($e.Extent.StartLineNumber)::$($e.Message)"
+              $failed = $true
+            }
           }
           if ($failed) { exit 1 }
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check PowerShell 5.1 syntax
+        shell: powershell
+        run: |
+          $failed = $false
+          $root = (Get-Location).Path
+          Get-ChildItem -Path scripts, templates -Recurse -Filter *.ps1 | ForEach-Object {
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$errors)
+            $rel = $_.FullName.Substring($root.Length).TrimStart('\', '/').Replace('\', '/')
+            foreach ($e in $errors) {
+              Write-Output "::error file=$rel,line=$($e.Extent.StartLineNumber)::$($e.Message)"
+              $failed = $true
+            }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Run automated test suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Check links between pages
+        run: python .github/check_links.py
+
+      - name: Check lessons
+        run: python .github/check_lessons.py
