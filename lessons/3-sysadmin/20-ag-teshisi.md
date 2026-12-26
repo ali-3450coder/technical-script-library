@@ -219,6 +219,8 @@ Get-NetAdapter -Physical | Where-Object Status -eq 'Up' | Select-Object Name, Li
 
 </details>
 
+Kendi denemeni tamamladıktan sonra depodaki hazır sürümle karşılaştırabilirsin: [net-diagnose](../../scripts/network/net-diagnose.md).
+
 ---
 
 - **Önceki:** [Program kurma ve güncelleme](19-paket-yonetimi.md)

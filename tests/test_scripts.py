@@ -15,6 +15,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OPEN_PORTS_PS1 = REPO_ROOT / "scripts" / "network" / "open-ports.ps1"
 OPEN_PORTS_SH = REPO_ROOT / "scripts" / "network" / "open-ports.sh"
+NET_DIAGNOSE_PS1 = REPO_ROOT / "scripts" / "network" / "net-diagnose.ps1"
+NET_DIAGNOSE_SH = REPO_ROOT / "scripts" / "network" / "net-diagnose.sh"
 ADMIN_REPORT_PS1 = REPO_ROOT / "scripts" / "security" / "admin-report.ps1"
 ADMIN_REPORT_SH = REPO_ROOT / "scripts" / "security" / "admin-report.sh"
 FOLDER_INTEGRITY_PS1 = REPO_ROOT / "scripts" / "security" / "folder-integrity.ps1"
@@ -28,6 +30,9 @@ TEMPLATE_PS1 = REPO_ROOT / "templates" / "script.ps1"
 EPHEMERAL_SERVER_CODE = (
     "import http.server, socketserver, sys\n"
     "class QuietHandler(http.server.BaseHTTPRequestHandler):\n"
+    "    def do_HEAD(self):\n"
+    "        self.send_response(200)\n"
+    "        self.end_headers()\n"
     "    def log_message(self, *args): pass\n"
     "class Server(socketserver.TCPServer):\n"
     "    allow_reuse_address = True\n"
@@ -741,6 +746,140 @@ class TestWindowsScripts(unittest.TestCase):
                 ],
             )
 
+    def test_net_diagnose_validation_dry_run_and_help(self) -> None:
+        res_help = _run_ps_command(
+            f"(Get-Help '{NET_DIAGNOSE_PS1}' -Full | Out-String)"
+        )
+        self.assertEqual(res_help.returncode, 0, res_help.stderr)
+        self.assertIn("net-diagnose.md", res_help.stdout)
+        self.assertIn("Exit codes:", res_help.stdout)
+
+        res_dry = _run_ps_file(NET_DIAGNOSE_PS1, "-DryRun")
+        self.assertEqual(res_dry.returncode, 0, res_dry.stderr)
+        self.assertIn("Dry-Run: No system changes performed.", res_dry.stdout)
+
+        res_whatif = _run_ps_file(NET_DIAGNOSE_PS1, "-WhatIf")
+        self.assertEqual(res_whatif.returncode, 0, res_whatif.stderr)
+        self.assertIn("Dry-Run: No system changes performed.", res_whatif.stdout)
+
+        bad_cases = [
+            (("-Json", "-DryRun"), "Use either -Json or -DryRun."),
+            (("-Json", "-WhatIf"), "Use either -Json or -DryRun."),
+            (("-Port", "0"), "-Port must be between 1 and 65535"),
+            (("-Port", "70000"), "-Port must be between 1 and 65535"),
+            (("-TimeoutSec", "0"), "-TimeoutSec must be between 1 and 60"),
+            (("-TimeoutSec", "61"), "-TimeoutSec must be between 1 and 60"),
+            (("-TargetHost", "-bad"), "invalid -TargetHost value"),
+            (("-TargetHost", "   "), "invalid -TargetHost value"),
+            (("-TargetHost", "bad host"), "invalid -TargetHost value"),
+        ]
+        for args, expected_err in bad_cases:
+            with self.subTest(args=args):
+                res = _run_ps_file(NET_DIAGNOSE_PS1, *args)
+                self.assertEqual(
+                    res.returncode, 2, f"stdout={res.stdout!r} stderr={res.stderr!r}"
+                )
+                self.assertIn(expected_err, res.stderr)
+                self.assertEqual(res.stdout.strip(), "")
+
+    def test_net_diagnose_localhost_closed_port_and_invalid_dns(self) -> None:
+        proc, port = _start_ephemeral_server()
+        try:
+            res_ok = _run_ps_file(
+                NET_DIAGNOSE_PS1,
+                "-TargetHost",
+                "127.0.0.1",
+                "-Port",
+                str(port),
+                "-Scheme",
+                "http",
+                "-TimeoutSec",
+                "3",
+                "-Json",
+            )
+            self.assertEqual(res_ok.returncode, 0, f"stdout={res_ok.stdout!r} stderr={res_ok.stderr!r}")
+            data = json.loads(res_ok.stdout)
+            self.assertEqual(data["Target"], "127.0.0.1")
+            self.assertEqual(data["Port"], port)
+            self.assertEqual(data["Scheme"], "http")
+            self.assertEqual(data["Status"], "ok")
+            self.assertIsNone(data["FailedLayer"])
+            self.assertTrue(data["Summary"])
+            steps = data["Steps"]
+            self.assertEqual(len(steps), 5)
+            self.assertEqual(
+                [s["Name"] for s in steps],
+                ["Interface", "Gateway", "DNS", "TCP", "HTTP"],
+            )
+            for idx, step in enumerate(steps, 1):
+                self.assertEqual(step["Layer"], idx)
+                self.assertIsInstance(step["DurationMs"], int)
+                self.assertGreaterEqual(step["DurationMs"], 0)
+            self.assertEqual(steps[0]["Status"], "ok")
+            self.assertIn(steps[1]["Status"], {"ok", "warn", "skip"})
+            self.assertEqual(steps[2]["Status"], "ok")
+            self.assertEqual(steps[3]["Status"], "ok")
+            self.assertEqual(steps[4]["Status"], "ok")
+            self.assertIn("HTTP 200", steps[4]["Detail"])
+
+            res_text = _run_ps_file(
+                NET_DIAGNOSE_PS1,
+                "-TargetHost",
+                "127.0.0.1",
+                "-Port",
+                str(port),
+                "-Scheme",
+                "http",
+                "-TimeoutSec",
+                "3",
+            )
+            self.assertEqual(res_text.returncode, 0, res_text.stderr)
+            lines = [ln for ln in res_text.stdout.splitlines() if ln.strip()]
+            self.assertEqual(len(lines), 6)
+            self.assertTrue(lines[-1].startswith("Summary:"))
+        finally:
+            _stop_process(proc)
+
+        unused_port = _find_unused_port()
+        res_closed = _run_ps_file(
+            NET_DIAGNOSE_PS1,
+            "-TargetHost",
+            "127.0.0.1",
+            "-Port",
+            str(unused_port),
+            "-Scheme",
+            "http",
+            "-TimeoutSec",
+            "2",
+            "-Json",
+        )
+        self.assertEqual(res_closed.returncode, 1, f"stdout={res_closed.stdout!r} stderr={res_closed.stderr!r}")
+        closed = json.loads(res_closed.stdout)
+        self.assertEqual(closed["Status"], "fail")
+        self.assertEqual(closed["FailedLayer"], "TCP")
+        self.assertEqual(closed["Steps"][3]["Status"], "fail")
+        self.assertEqual(closed["Steps"][4]["Status"], "skip")
+
+        res_dns = _run_ps_file(
+            NET_DIAGNOSE_PS1,
+            "-TargetHost",
+            "yok.invalid",
+            "-Port",
+            "443",
+            "-Scheme",
+            "https",
+            "-TimeoutSec",
+            "2",
+            "-Json",
+        )
+        self.assertEqual(res_dns.returncode, 1, f"stdout={res_dns.stdout!r} stderr={res_dns.stderr!r}")
+        dns_data = json.loads(res_dns.stdout)
+        self.assertEqual(dns_data["Status"], "fail")
+        self.assertEqual(dns_data["FailedLayer"], "DNS")
+        self.assertEqual(dns_data["Steps"][2]["Status"], "fail")
+        self.assertEqual(dns_data["Steps"][3]["Status"], "skip")
+        self.assertEqual(dns_data["Steps"][4]["Status"], "skip")
+
 
 @unittest.skipIf(sys.platform == "win32", "POSIX/Linux Bash tests")
 class TestPosixScripts(unittest.TestCase):
@@ -1310,6 +1449,210 @@ class TestPosixScripts(unittest.TestCase):
             self.assertIn("PATH", res_table.stdout)
             self.assertIn("büyük rapor.bin", res_table.stdout)
             self.assertIn("alt klasör/orta dosya.txt", res_table.stdout)
+
+    def test_net_diagnose_help_validation_and_dry_run(self) -> None:
+        res_help = self._run_sh(NET_DIAGNOSE_SH, "--help")
+        self.assertEqual(res_help.returncode, 0, res_help.stderr)
+        self.assertIn("Exit codes:", res_help.stdout)
+
+        res_dry = self._run_sh(NET_DIAGNOSE_SH, "--dry-run")
+        self.assertEqual(res_dry.returncode, 0, res_dry.stderr)
+        self.assertIn("Dry-Run: No system changes performed.", res_dry.stdout)
+
+        bad_cases = [
+            (("--json", "--dry-run"), "use either --json or --dry-run"),
+            (("--port", "0"), "invalid --port value"),
+            (("--port", "70000"), "invalid --port value"),
+            (("--port", "abc"), "invalid --port value"),
+            (("--timeout", "0"), "invalid --timeout value"),
+            (("--timeout", "61"), "invalid --timeout value"),
+            (("--timeout", "abc"), "invalid --timeout value"),
+            (("--scheme", "ftp"), "invalid --scheme value"),
+            (("--host", "-bad"), "invalid --host value"),
+            (("--host", ""), "invalid --host value"),
+            (("--host", "bad host"), "invalid --host value"),
+            (("--bogus",), "unknown argument"),
+            (("--", "extra"), "unexpected positional argument"),
+        ]
+        for args, expected in bad_cases:
+            with self.subTest(args=args):
+                res = self._run_sh(NET_DIAGNOSE_SH, *args)
+                self.assertEqual(
+                    res.returncode, 2, f"stdout={res.stdout!r} stderr={res.stderr!r}"
+                )
+                self.assertIn(expected, res.stderr)
+                self.assertEqual(res.stdout.strip(), "")
+
+    def test_net_diagnose_localhost_closed_port_and_invalid_dns(self) -> None:
+        proc, port = _start_ephemeral_server()
+        try:
+            res_ok = self._run_sh(
+                NET_DIAGNOSE_SH,
+                "--host",
+                "127.0.0.1",
+                "--port",
+                str(port),
+                "--scheme",
+                "http",
+                "--timeout",
+                "3",
+                "--json",
+            )
+            self.assertEqual(res_ok.returncode, 0, f"stdout={res_ok.stdout!r} stderr={res_ok.stderr!r}")
+            data = json.loads(res_ok.stdout)
+            self.assertEqual(data["target"], "127.0.0.1")
+            self.assertEqual(data["port"], port)
+            self.assertEqual(data["scheme"], "http")
+            self.assertEqual(data["status"], "ok")
+            self.assertIsNone(data["failed_layer"])
+            self.assertTrue(data["summary"])
+            steps = data["steps"]
+            self.assertEqual(len(steps), 5)
+            self.assertEqual(
+                [s["name"] for s in steps],
+                ["interface", "gateway", "dns", "tcp", "http"],
+            )
+            for idx, step in enumerate(steps, 1):
+                self.assertEqual(step["layer"], idx)
+                self.assertIsInstance(step["duration_ms"], int)
+                self.assertGreaterEqual(step["duration_ms"], 0)
+            self.assertEqual(steps[0]["status"], "ok")
+            self.assertIn(steps[1]["status"], {"ok", "warn", "skip"})
+            self.assertEqual(steps[2]["status"], "ok")
+            self.assertEqual(steps[3]["status"], "ok")
+            self.assertEqual(steps[4]["status"], "ok")
+            self.assertIn("HTTP 200", steps[4]["detail"])
+
+            res_text = self._run_sh(
+                NET_DIAGNOSE_SH,
+                "--host",
+                "127.0.0.1",
+                "--port",
+                str(port),
+                "--scheme",
+                "http",
+                "--timeout",
+                "3",
+            )
+            self.assertEqual(res_text.returncode, 0, res_text.stderr)
+            lines = [ln for ln in res_text.stdout.splitlines() if ln.strip()]
+            self.assertEqual(len(lines), 6)
+            self.assertTrue(lines[-1].startswith("Summary:"))
+        finally:
+            _stop_process(proc)
+
+        unused_port = _find_unused_port()
+        res_closed = self._run_sh(
+            NET_DIAGNOSE_SH,
+            "--host",
+            "127.0.0.1",
+            "--port",
+            str(unused_port),
+            "--scheme",
+            "http",
+            "--timeout",
+            "2",
+            "--json",
+        )
+        self.assertEqual(res_closed.returncode, 1, f"stdout={res_closed.stdout!r} stderr={res_closed.stderr!r}")
+        closed = json.loads(res_closed.stdout)
+        self.assertEqual(closed["status"], "fail")
+        self.assertEqual(closed["failed_layer"], "tcp")
+        self.assertEqual(closed["steps"][3]["status"], "fail")
+        self.assertEqual(closed["steps"][4]["status"], "skip")
+
+        res_dns = self._run_sh(
+            NET_DIAGNOSE_SH,
+            "--host",
+            "yok.invalid",
+            "--port",
+            "443",
+            "--scheme",
+            "https",
+            "--timeout",
+            "2",
+            "--json",
+        )
+        self.assertEqual(res_dns.returncode, 1, f"stdout={res_dns.stdout!r} stderr={res_dns.stderr!r}")
+        dns_data = json.loads(res_dns.stdout)
+        self.assertEqual(dns_data["status"], "fail")
+        self.assertEqual(dns_data["failed_layer"], "dns")
+        self.assertEqual(dns_data["steps"][2]["status"], "fail")
+        self.assertEqual(dns_data["steps"][3]["status"], "skip")
+        self.assertEqual(dns_data["steps"][4]["status"], "skip")
+
+    def test_net_diagnose_mock_gateway_warn_and_no_interface(self) -> None:
+        proc, port = _start_ephemeral_server()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                mock_ip = Path(tmp) / "ip"
+                mock_ip.write_text(
+                    "#!/usr/bin/env bash\n"
+                    'if [[ "$*" == *"route show default"* ]]; then\n'
+                    '  printf "default via 192.0.2.1 dev eth0\\n"\n'
+                    "else\n"
+                    '  printf "2: eth0 inet 192.0.2.10/24 brd 192.0.2.255 scope global eth0\\n"\n'
+                    "fi\n",
+                    encoding="utf-8",
+                    newline="\n",
+                )
+                mock_ip.chmod(mock_ip.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+                mock_ping = Path(tmp) / "ping"
+                mock_ping.write_text(
+                    "#!/usr/bin/env bash\nexit 1\n",
+                    encoding="utf-8",
+                    newline="\n",
+                )
+                mock_ping.chmod(mock_ping.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+                env = dict(os.environ)
+                env["PATH"] = f"{tmp}:{env.get('PATH', '')}"
+
+                res_warn = self._run_sh(
+                    NET_DIAGNOSE_SH,
+                    "--host",
+                    "127.0.0.1",
+                    "--port",
+                    str(port),
+                    "--scheme",
+                    "http",
+                    "--timeout",
+                    "3",
+                    "--json",
+                    env=env,
+                )
+                self.assertEqual(res_warn.returncode, 0, res_warn.stderr)
+                warn_data = json.loads(res_warn.stdout)
+                self.assertEqual(warn_data["status"], "ok")
+                self.assertIsNone(warn_data["failed_layer"])
+                self.assertEqual(warn_data["steps"][0]["status"], "ok")
+                self.assertEqual(warn_data["steps"][1]["status"], "warn")
+                self.assertEqual(warn_data["steps"][4]["status"], "ok")
+
+                # Now simulate Wi-Fi / interface down: ip outputs nothing.
+                mock_ip.write_text("#!/usr/bin/env bash\nexit 0\n", encoding="utf-8", newline="\n")
+                res_down = self._run_sh(
+                    NET_DIAGNOSE_SH,
+                    "--host",
+                    "127.0.0.1",
+                    "--port",
+                    str(port),
+                    "--scheme",
+                    "http",
+                    "--timeout",
+                    "2",
+                    "--json",
+                    env=env,
+                )
+                self.assertEqual(res_down.returncode, 1, res_down.stderr)
+                down_data = json.loads(res_down.stdout)
+                self.assertEqual(down_data["status"], "fail")
+                self.assertEqual(down_data["failed_layer"], "interface")
+                self.assertEqual(down_data["steps"][0]["status"], "fail")
+                self.assertEqual(down_data["steps"][1]["status"], "skip")
+        finally:
+            _stop_process(proc)
 
 
 if __name__ == "__main__":

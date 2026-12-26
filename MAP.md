@@ -112,6 +112,7 @@ Başkasının güvenle çalıştıracağı profesyonel betikler yazıp yayımlar
 | [admin-report](scripts/security/admin-report.md) | Yönetici yetkili hesapları listeler | Windows, Linux |
 | [folder-integrity](scripts/security/folder-integrity.md) | Klasör için SHA-256 özet listesi çıkarır ve doğrular | Windows, Linux |
 | [large-files](scripts/system/large-files.md) | Verilen klasördeki en büyük dosyaları raporlar | Windows, Linux |
+| [net-diagnose](scripts/network/net-diagnose.md) | Ağ bağlantısını beş katmanda sırayla sınar, ilk bozulan katmanı bildirir | Windows, Linux |
 | [open-ports](scripts/network/open-ports.md) | Açık portları bulur, onayla kapatır | Windows, Linux |
 | [system-health](scripts/system/system-health.md) | Sistem ve boş disk alanını raporlar | Windows, Linux |
 
@@ -126,7 +127,6 @@ Başkasının güvenle çalıştıracağı profesyonel betikler yazıp yayımlar
 - Sistem sağlığına bellek alanları ekleme (`system-health`) ([Sistem bilgisi ve sağlık](lessons/3-sysadmin/17-sistem-sagligi.md))
 - Geçici dosya temizliği ([Disk ve depolama](lessons/3-sysadmin/18-disk-depolama.md))
 - Güncelleme denetimi ([Program kurma ve güncelleme](lessons/3-sysadmin/19-paket-yonetimi.md))
-- Adım adım bağlantı teşhisi ([Ağ teşhisi](lessons/3-sysadmin/20-ag-teshisi.md))
 - Doğrulamalı klasör yedeği ([Yedekleme ve geri yükleme](lessons/3-sysadmin/21-yedekleme.md))
 - Görev kurma ve kaldırma yardımcısı ([Zamanlanmış görevler](lessons/3-sysadmin/22-zamanlanmis-gorev.md))
 - SSH ayar denetimi ([SSH ile uzak yönetim](lessons/3-sysadmin/23-uzak-yonetim.md))
