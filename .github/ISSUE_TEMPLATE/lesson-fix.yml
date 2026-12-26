@@ -1,0 +1,36 @@
+name: Ders veya Rehber Düzeltmesi
+description: Bir derste ya da hızlı rehberde hatalı komut, kırık bağlantı, eksik uyarı veya güncel olmayan bilgi bildir.
+title: "[Ders]: "
+labels: ["documentation"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Sayfa yolu
+      description: Hangi ders veya rehber dosyasında sorun gördün?
+      placeholder: "lessons/2-security/13-acik-portlar.md"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Sorun türü
+      options:
+        - Hatalı veya çalışmayan komut
+        - İşletim sistemi / Türkçe yerel ayar farkı
+        - Eksik güvenlik uyarısı (# Yönetici gerekir / # Sistemi değiştirir)
+        - Anlatım, terim veya bağlantı hatası
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Ayrıntılar ve gözlenen çıktı
+      description: Hangi bölümde ne oldu? Komutu hangi OS/kabukta denedin?
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Önerilen düzeltme (isteğe bağlı)
+      description: Doğrulanmış alternatif komut veya metin önerin varsa paylaş.

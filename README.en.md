@@ -91,9 +91,9 @@ powershell -ep Bypass -File .\scripts\network\open-ports.ps1 -Port 8080 -Close -
 
 Every script that changes the system has a dry-run mode. Security content is for systems you own or are authorized to manage.
 
-## Contributing
+## Contributing & Community
 
-The project welcomes documentation fixes, new lessons, and scripts. Before opening a pull request, read the [contributing guide](./docs/contributing.md) and run the repository checks.
+The project welcomes documentation fixes, new lessons, and scripts. Before opening a pull request, read the [contributing guide](./docs/contributing.md), [code of conduct](./CODE_OF_CONDUCT.md), and [security policy](./SECURITY.md), and run the repository checks. For questions on lessons or scripts, use [GitHub Discussions](https://github.com/ali-3450coder/technical-script-library/discussions). Release history: [CHANGELOG](./CHANGELOG.md).
 
 ## License
 

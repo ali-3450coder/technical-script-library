@@ -161,5 +161,6 @@ Başkasının güvenle çalıştıracağı profesyonel betikler yazıp yayımlar
 - [Öğrenme yolu ve seviye sınavları](docs/learning-path.md)
 - [Manifesto](MANIFESTO.md)
 - [Kurulum ve Obsidian](docs/installation.md)
-- [Katkı](docs/contributing.md)
+- [Katkı](docs/contributing.md) · [Davranış kuralları](CODE_OF_CONDUCT.md)
+- [Güvenlik politikası](SECURITY.md) · [Değişiklik günlüğü](CHANGELOG.md)
 - [Ders şablonu](templates/lesson.md) · [Betik şablonu](templates/script.md)

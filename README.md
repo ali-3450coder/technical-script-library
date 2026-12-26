@@ -197,7 +197,7 @@ Yedekleme, ağ teşhisi, disk raporu ve güvenlik denetimi betikleri geliştiril
 - **Onay:** Süreç kapatan betik önce sorar, kritik sistem süreçlerini reddeder.
 - **Yetkili kullanım:** Güvenlik içeriği yalnızca kendi sistemin veya yetkili olduğun sistemler içindir.
 
-Ayrıntılar: [Manifesto](./MANIFESTO.md#ilkeler)
+Ayrıntılar: [Manifesto](./MANIFESTO.md#ilkeler) · [Güvenlik politikası](./SECURITY.md)
 
 ## Klasör yapısı
 
@@ -206,6 +206,7 @@ technical-script-library/
 ├── lessons/      sıfırdan ileriye dersler
 ├── reference/    hızlı komut rehberi
 ├── scripts/      hazır betikler, konuya göre
+├── tests/        çapraz platform otomatik testler
 ├── templates/    yeni ders ve betik şablonları
 ├── docs/         öğrenme yolu, kurulum ve katkı
 ├── assets/       README görselleri
@@ -217,9 +218,9 @@ technical-script-library/
 
 Depo klasörünü Obsidian'da kasa olarak aç ve [Harita](./MAP.md) sayfasından başla. Dersler, rehberler ve betik kartları birbirine bağlıdır, grafik görünümünde bilgi ağacı olarak görünür. Adımlar: [Kurulum](./docs/installation.md#obsidian)
 
-## Katkı
+## Katkı ve topluluk
 
-Proje açık ve sürekli gelişiyor. Yeni ders, betik veya düzeltme için [katkı rehberine](./docs/contributing.md) bakınız.
+Proje açık ve sürekli gelişiyor. Yeni ders, betik veya düzeltme için [katkı rehberine](./docs/contributing.md) ve [davranış kurallarına](./CODE_OF_CONDUCT.md) bakınız; derslerde takıldığın soruları [GitHub Discussions](https://github.com/ali-3450coder/technical-script-library/discussions) bölümünde sorabilirsin. Sürüm geçmişi: [CHANGELOG](./CHANGELOG.md).
 
 ## Lisans
 
