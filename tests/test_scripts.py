@@ -25,6 +25,8 @@ LARGE_FILES_PS1 = REPO_ROOT / "scripts" / "system" / "large-files.ps1"
 LARGE_FILES_SH = REPO_ROOT / "scripts" / "system" / "large-files.sh"
 SYSTEM_HEALTH_PS1 = REPO_ROOT / "scripts" / "system" / "system-health.ps1"
 SYSTEM_HEALTH_SH = REPO_ROOT / "scripts" / "system" / "system-health.sh"
+VERIFIED_BACKUP_PS1 = REPO_ROOT / "scripts" / "system" / "verified-backup.ps1"
+VERIFIED_BACKUP_SH = REPO_ROOT / "scripts" / "system" / "verified-backup.sh"
 TEMPLATE_PS1 = REPO_ROOT / "templates" / "script.ps1"
 
 EPHEMERAL_SERVER_CODE = (
@@ -88,7 +90,11 @@ def _find_unused_port() -> int:
         return int(sock.getsockname()[1])
 
 
-def _run_ps_file(script: Path, *args: str) -> subprocess.CompletedProcess[str]:
+def _run_ps_file(
+    script: Path,
+    *args: str,
+    env: dict[str, str] | None = None,
+) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [
             "powershell",
@@ -100,6 +106,7 @@ def _run_ps_file(script: Path, *args: str) -> subprocess.CompletedProcess[str]:
             *args,
         ],
         cwd=REPO_ROOT,
+        env=env,
         stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
@@ -880,6 +887,243 @@ class TestWindowsScripts(unittest.TestCase):
         self.assertEqual(dns_data["Steps"][3]["Status"], "skip")
         self.assertEqual(dns_data["Steps"][4]["Status"], "skip")
 
+    def test_verified_backup_validation_help_and_safety(self) -> None:
+        res_help = _run_ps_command(
+            f"(Get-Help '{VERIFIED_BACKUP_PS1}' -Full | Out-String)"
+        )
+        self.assertEqual(res_help.returncode, 0, res_help.stderr)
+        self.assertIn("verified-backup.md", res_help.stdout)
+        self.assertIn("Exit codes:", res_help.stdout)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "kaynak klasor"
+            nested_dest = src / "alt"
+            nested_dest.mkdir(parents=True)
+            dest = Path(tmp) / "hedef klasor"
+            dest.mkdir()
+            fake_archive = Path(tmp) / "mevcut.zip"
+            fake_archive.write_bytes(b"not a zip")
+
+            cases = [
+                (("-Destination", str(dest)), "-Source is required"),
+                (("-Source", str(src)), "-Destination is required"),
+                (
+                    ("-Source", str(Path(tmp) / "yok"), "-Destination", str(dest)),
+                    "source directory not found",
+                ),
+                (
+                    ("-Source", str(src), "-Destination", str(Path(tmp) / "yok")),
+                    "destination directory not found",
+                ),
+                (
+                    ("-Source", str(src), "-Destination", str(src)),
+                    "equal to or inside source directory",
+                ),
+                (
+                    ("-Source", str(src), "-Destination", str(nested_dest)),
+                    "equal to or inside source directory",
+                ),
+                (
+                    ("-Source", str(src), "-Destination", str(dest), "-Name", ""),
+                    "-Name cannot be empty",
+                ),
+                (
+                    ("-Source", str(src), "-Destination", str(dest), "-Name", "../escape.zip"),
+                    "invalid archive -Name",
+                ),
+                (
+                    ("-Source", str(src), "-Destination", str(dest), "-Name", r"sub\bad.zip"),
+                    "invalid archive -Name",
+                ),
+                (
+                    ("-Source", str(src), "-Destination", str(dest), "-Name", "a..b.zip"),
+                    "invalid archive -Name",
+                ),
+                (
+                    ("-Source", str(src), "-Destination", str(dest), "-Json", "-DryRun"),
+                    "Use either -Json or -DryRun.",
+                ),
+                (
+                    ("-Source", str(src), "-Destination", str(dest), "-Json", "-WhatIf"),
+                    "Use either -Json or -DryRun.",
+                ),
+                (
+                    (
+                        "-Source",
+                        str(src),
+                        "-Destination",
+                        str(dest),
+                        "-VerifyOnly",
+                        str(fake_archive),
+                    ),
+                    "-VerifyOnly cannot be combined",
+                ),
+                (
+                    (
+                        "-Source",
+                        str(src),
+                        "-Name",
+                        "x.zip",
+                        "-VerifyOnly",
+                        str(fake_archive),
+                    ),
+                    "-VerifyOnly cannot be combined",
+                ),
+            ]
+            for args, expected_err in cases:
+                with self.subTest(args=args):
+                    res = _run_ps_file(VERIFIED_BACKUP_PS1, *args)
+                    self.assertEqual(
+                        res.returncode, 2, f"stdout={res.stdout!r} stderr={res.stderr!r}"
+                    )
+                    self.assertIn(expected_err, res.stderr)
+                    self.assertEqual(res.stdout.strip(), "")
+
+    def test_verified_backup_lifecycle_turkish_overwrite_corruption_and_cleanup(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "proje kaynak"
+            nested = src / "belgeler"
+            nested.mkdir(parents=True)
+            f_tr = nested / "rapor örneği.txt"
+            f_note = src / "notlar.txt"
+            f_tr.write_text("Türkçe içerik ve boşluklu yol\n", encoding="utf-8")
+            f_note.write_text("kısa not\n", encoding="utf-8")
+
+            dest = Path(tmp) / "yedekler"
+            dest.mkdir()
+            isolated_tmp = Path(tmp) / "iso_temp"
+            isolated_tmp.mkdir()
+            env = dict(os.environ)
+            env["TEMP"] = str(isolated_tmp)
+            env["TMP"] = str(isolated_tmp)
+
+            res_dry = _run_ps_file(
+                VERIFIED_BACKUP_PS1,
+                "-Source",
+                str(src),
+                "-Destination",
+                str(dest),
+                "-Name",
+                "yedek-test.zip",
+                "-DryRun",
+                env=env,
+            )
+            self.assertEqual(res_dry.returncode, 0, res_dry.stderr)
+            self.assertIn("Dry-Run: would back up 2 file(s)", res_dry.stdout)
+            self.assertEqual(list(dest.iterdir()), [])
+            self.assertEqual(list(isolated_tmp.iterdir()), [])
+
+            res_whatif = _run_ps_file(
+                VERIFIED_BACKUP_PS1,
+                "-Source",
+                str(src),
+                "-Destination",
+                str(dest),
+                "-Name",
+                "yedek-test.zip",
+                "-WhatIf",
+                env=env,
+            )
+            self.assertEqual(res_whatif.returncode, 0, res_whatif.stderr)
+            self.assertEqual(list(dest.iterdir()), [])
+
+            res_ok = _run_ps_file(
+                VERIFIED_BACKUP_PS1,
+                "-Source",
+                str(src),
+                "-Destination",
+                str(dest),
+                "-Name",
+                "yedek-test.zip",
+                "-Json",
+                env=env,
+            )
+            self.assertEqual(res_ok.returncode, 0, f"stdout={res_ok.stdout!r} stderr={res_ok.stderr!r}")
+            data = json.loads(res_ok.stdout)
+            self.assertEqual(data["FileCount"], 2)
+            self.assertGreater(data["SizeBytes"], 0)
+            self.assertTrue(data["Verified"])
+            self.assertEqual(data["Status"], "verified")
+            archive_path = Path(data["Archive"])
+            self.assertTrue(archive_path.is_file())
+            self.assertEqual([p.name for p in dest.iterdir()], ["yedek-test.zip"])
+            self.assertEqual(list(isolated_tmp.iterdir()), [])
+
+            # Re-running with same archive name refuses overwrite and preserves original.
+            orig_bytes = archive_path.read_bytes()
+            res_dup = _run_ps_file(
+                VERIFIED_BACKUP_PS1,
+                "-Source",
+                str(src),
+                "-Destination",
+                str(dest),
+                "-Name",
+                "yedek-test.zip",
+                env=env,
+            )
+            self.assertEqual(res_dup.returncode, 2, res_dup.stderr)
+            self.assertIn("already exists", res_dup.stderr)
+            self.assertEqual(archive_path.read_bytes(), orig_bytes)
+
+            # Default dated archive creates a second file without deleting the first.
+            cmd_pipe = (
+                f"$r = & '{VERIFIED_BACKUP_PS1}' -Source '{src}' -Destination '{dest}'; "
+                "if (-not ($r -is [pscustomobject])) { throw 'Not a PSCustomObject' }; "
+                "$r | Select-Object FileCount, Verified, Status | ConvertTo-Json -Compress"
+            )
+            res_pipe = _run_ps_command(cmd_pipe)
+            self.assertEqual(res_pipe.returncode, 0, res_pipe.stderr)
+            pipe_data = json.loads(res_pipe.stdout)
+            self.assertEqual(pipe_data, {"FileCount": 2, "Verified": True, "Status": "verified"})
+            self.assertEqual(len(list(dest.glob("*.zip"))), 2)
+
+            # VerifyOnly on intact archive succeeds and cleans temp dir.
+            res_v_ok = _run_ps_file(
+                VERIFIED_BACKUP_PS1,
+                "-Source",
+                str(src),
+                "-VerifyOnly",
+                str(archive_path),
+                "-Json",
+                env=env,
+            )
+            self.assertEqual(res_v_ok.returncode, 0, res_v_ok.stderr)
+            self.assertTrue(json.loads(res_v_ok.stdout)["Verified"])
+            self.assertEqual(list(isolated_tmp.iterdir()), [])
+
+            # Corrupted archive (truncated bytes) fails with exit 1 and leaks zero temp dirs.
+            corrupt_path = Path(tmp) / "bozuk.zip"
+            corrupt_path.write_bytes(orig_bytes[: max(10, len(orig_bytes) // 2)])
+            res_corrupt = _run_ps_file(
+                VERIFIED_BACKUP_PS1,
+                "-Source",
+                str(src),
+                "-VerifyOnly",
+                str(corrupt_path),
+                env=env,
+            )
+            self.assertEqual(res_corrupt.returncode, 1, f"stdout={res_corrupt.stdout!r} stderr={res_corrupt.stderr!r}")
+            self.assertTrue(res_corrupt.stderr.strip())
+            self.assertEqual(list(isolated_tmp.iterdir()), [])
+
+            # Valid archive vs modified source file fails with exit 1, reports failure JSON, leaks zero temp dirs.
+            f_tr.write_text("değiştirilmiş içerik\n", encoding="utf-8")
+            res_mismatch = _run_ps_file(
+                VERIFIED_BACKUP_PS1,
+                "-Source",
+                str(src),
+                "-VerifyOnly",
+                str(archive_path),
+                "-Json",
+                env=env,
+            )
+            self.assertEqual(res_mismatch.returncode, 1, f"stdout={res_mismatch.stdout!r} stderr={res_mismatch.stderr!r}")
+            self.assertIn("hash mismatch", res_mismatch.stderr)
+            mismatch_json = json.loads(res_mismatch.stdout)
+            self.assertFalse(mismatch_json["Verified"])
+            self.assertEqual(mismatch_json["Status"], "failed")
+            self.assertEqual(list(isolated_tmp.iterdir()), [])
+
 
 @unittest.skipIf(sys.platform == "win32", "POSIX/Linux Bash tests")
 class TestPosixScripts(unittest.TestCase):
@@ -1653,6 +1897,226 @@ class TestPosixScripts(unittest.TestCase):
                 self.assertEqual(down_data["steps"][1]["status"], "skip")
         finally:
             _stop_process(proc)
+
+    def test_verified_backup_help_validation_and_safety(self) -> None:
+        res_help = self._run_sh(VERIFIED_BACKUP_SH, "--help")
+        self.assertEqual(res_help.returncode, 0, res_help.stderr)
+        self.assertIn("Exit codes:", res_help.stdout)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "kaynak klasor"
+            nested_dest = src / "alt"
+            nested_dest.mkdir(parents=True)
+            dest = Path(tmp) / "hedef klasor"
+            dest.mkdir()
+            fake_archive = Path(tmp) / "mevcut.tar.gz"
+            fake_archive.write_bytes(b"not a tar")
+
+            bad_cases = [
+                (("--dest", str(dest)), "--source is required"),
+                (("--source", str(src)), "--dest is required"),
+                (
+                    ("--source", str(Path(tmp) / "yok"), "--dest", str(dest)),
+                    "source directory not found",
+                ),
+                (
+                    ("--source", str(src), "--dest", str(Path(tmp) / "yok")),
+                    "destination directory not found",
+                ),
+                (
+                    ("--source", str(src), "--dest", str(src)),
+                    "equal to or inside source directory",
+                ),
+                (
+                    ("--source", str(src), "--dest", str(nested_dest)),
+                    "equal to or inside source directory",
+                ),
+                (
+                    ("--source", str(src), "--dest", str(dest), "--name", ""),
+                    "invalid archive --name",
+                ),
+                (
+                    ("--source", str(src), "--dest", str(dest), "--name", "../escape.tar.gz"),
+                    "invalid archive --name",
+                ),
+                (
+                    ("--source", str(src), "--dest", str(dest), "--name", "a/b.tar.gz"),
+                    "invalid archive --name",
+                ),
+                (
+                    ("--source", str(src), "--dest", str(dest), "--name", "a..b.tar.gz"),
+                    "invalid archive --name",
+                ),
+                (
+                    ("--source", str(src), "--dest", str(dest), "--json", "--dry-run"),
+                    "use either --json or --dry-run",
+                ),
+                (
+                    (
+                        "--source",
+                        str(src),
+                        "--dest",
+                        str(dest),
+                        "--verify-only",
+                        str(fake_archive),
+                    ),
+                    "--verify-only cannot be combined",
+                ),
+                (
+                    (
+                        "--source",
+                        str(src),
+                        "--name",
+                        "x.tar.gz",
+                        "--verify-only",
+                        str(fake_archive),
+                    ),
+                    "--verify-only cannot be combined",
+                ),
+                (("--bogus",), "unknown argument"),
+                (("--", "extra"), "unexpected positional argument"),
+            ]
+            for args, expected in bad_cases:
+                with self.subTest(args=args):
+                    res = self._run_sh(VERIFIED_BACKUP_SH, *args)
+                    self.assertEqual(
+                        res.returncode, 2, f"stdout={res.stdout!r} stderr={res.stderr!r}"
+                    )
+                    self.assertIn(expected, res.stderr)
+                    self.assertEqual(res.stdout.strip(), "")
+
+    def test_verified_backup_lifecycle_turkish_overwrite_corruption_and_cleanup(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "proje kaynak"
+            nested = src / "belgeler"
+            nested.mkdir(parents=True)
+            f_tr = nested / "rapor örneği.txt"
+            f_note = src / "notlar.txt"
+            f_tr.write_text("Türkçe içerik ve boşluklu yol\n", encoding="utf-8")
+            f_note.write_text("kısa not\n", encoding="utf-8")
+
+            dest = Path(tmp) / "yedekler"
+            dest.mkdir()
+            isolated_tmp = Path(tmp) / "iso_temp"
+            isolated_tmp.mkdir()
+            env = dict(os.environ)
+            env["TMPDIR"] = str(isolated_tmp)
+
+            res_dry = self._run_sh(
+                VERIFIED_BACKUP_SH,
+                "--source",
+                str(src),
+                "--dest",
+                str(dest),
+                "--name",
+                "yedek-test.tar.gz",
+                "--dry-run",
+                env=env,
+            )
+            self.assertEqual(res_dry.returncode, 0, res_dry.stderr)
+            self.assertIn("Dry-Run: would back up 2 file(s)", res_dry.stdout)
+            self.assertEqual(list(dest.iterdir()), [])
+            self.assertEqual(list(isolated_tmp.iterdir()), [])
+
+            res_ok = self._run_sh(
+                VERIFIED_BACKUP_SH,
+                "--source",
+                str(src),
+                "--dest",
+                str(dest),
+                "--name",
+                "yedek-test.tar.gz",
+                "--json",
+                env=env,
+            )
+            self.assertEqual(res_ok.returncode, 0, f"stdout={res_ok.stdout!r} stderr={res_ok.stderr!r}")
+            data = json.loads(res_ok.stdout)
+            self.assertEqual(data["file_count"], 2)
+            self.assertGreater(data["size_bytes"], 0)
+            self.assertTrue(data["verified"])
+            self.assertEqual(data["status"], "verified")
+            archive_path = Path(data["archive"])
+            self.assertTrue(archive_path.is_file())
+            self.assertEqual([p.name for p in dest.iterdir()], ["yedek-test.tar.gz"])
+            self.assertEqual(list(isolated_tmp.iterdir()), [])
+
+            # Re-running with same name refuses overwrite and preserves archive.
+            orig_bytes = archive_path.read_bytes()
+            res_dup = self._run_sh(
+                VERIFIED_BACKUP_SH,
+                "--source",
+                str(src),
+                "--dest",
+                str(dest),
+                "--name",
+                "yedek-test.tar.gz",
+                env=env,
+            )
+            self.assertEqual(res_dup.returncode, 2, res_dup.stderr)
+            self.assertIn("already exists", res_dup.stderr)
+            self.assertEqual(archive_path.read_bytes(), orig_bytes)
+
+            # Default dated archive in text mode preserves existing archive too.
+            res_text = self._run_sh(
+                VERIFIED_BACKUP_SH,
+                "--source",
+                str(src),
+                "--dest",
+                str(dest),
+                env=env,
+            )
+            self.assertEqual(res_text.returncode, 0, res_text.stderr)
+            self.assertIn("Status    : verified", res_text.stdout)
+            self.assertIn("Files     : 2", res_text.stdout)
+            self.assertEqual(len(list(dest.glob("*.tar.gz"))), 2)
+            self.assertEqual(list(isolated_tmp.iterdir()), [])
+
+            # --verify-only on intact archive succeeds and leaks zero temp dirs.
+            res_v_ok = self._run_sh(
+                VERIFIED_BACKUP_SH,
+                "--source",
+                str(src),
+                "--verify-only",
+                str(archive_path),
+                "--json",
+                env=env,
+            )
+            self.assertEqual(res_v_ok.returncode, 0, res_v_ok.stderr)
+            self.assertTrue(json.loads(res_v_ok.stdout)["verified"])
+            self.assertEqual(list(isolated_tmp.iterdir()), [])
+
+            # Corrupted archive (truncated bytes) fails with exit 1 and leaks zero temp dirs.
+            corrupt_path = Path(tmp) / "bozuk.tar.gz"
+            corrupt_path.write_bytes(orig_bytes[: max(10, len(orig_bytes) // 2)])
+            res_corrupt = self._run_sh(
+                VERIFIED_BACKUP_SH,
+                "--source",
+                str(src),
+                "--verify-only",
+                str(corrupt_path),
+                env=env,
+            )
+            self.assertEqual(res_corrupt.returncode, 1, f"stdout={res_corrupt.stdout!r} stderr={res_corrupt.stderr!r}")
+            self.assertTrue(res_corrupt.stderr.strip())
+            self.assertEqual(list(isolated_tmp.iterdir()), [])
+
+            # Valid archive vs modified source file fails with exit 1, reports failure JSON, leaks zero temp dirs.
+            f_tr.write_text("değiştirilmiş içerik\n", encoding="utf-8")
+            res_mismatch = self._run_sh(
+                VERIFIED_BACKUP_SH,
+                "--source",
+                str(src),
+                "--verify-only",
+                str(archive_path),
+                "--json",
+                env=env,
+            )
+            self.assertEqual(res_mismatch.returncode, 1, f"stdout={res_mismatch.stdout!r} stderr={res_mismatch.stderr!r}")
+            self.assertTrue(res_mismatch.stderr.strip())
+            mismatch_json = json.loads(res_mismatch.stdout)
+            self.assertFalse(mismatch_json["verified"])
+            self.assertEqual(mismatch_json["status"], "failed")
+            self.assertEqual(list(isolated_tmp.iterdir()), [])
 
 
 if __name__ == "__main__":

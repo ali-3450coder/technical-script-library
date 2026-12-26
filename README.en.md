@@ -84,6 +84,7 @@ Have a specific problem? Start with **[Find a fix by symptom](./reference/needs.
 | [net-diagnose](./scripts/network/net-diagnose.md) | Run a 5-layer network diagnostic and report the first failing layer | [`net-diagnose.ps1`](./scripts/network/net-diagnose.ps1) | [`net-diagnose.sh`](./scripts/network/net-diagnose.sh) |
 | [open-ports](./scripts/network/open-ports.md) | Find open ports, close with confirmation | [`open-ports.ps1`](./scripts/network/open-ports.ps1) | [`open-ports.sh`](./scripts/network/open-ports.sh) |
 | [system-health](./scripts/system/system-health.md) | System and free disk space report | [`system-health.ps1`](./scripts/system/system-health.ps1) | [`system-health.sh`](./scripts/system/system-health.sh) |
+| [verified-backup](./scripts/system/verified-backup.md) | Create dated directory backups and verify by restoring with SHA-256 | [`verified-backup.ps1`](./scripts/system/verified-backup.ps1) | [`verified-backup.sh`](./scripts/system/verified-backup.sh) |
 
 ```powershell
 powershell -ep Bypass -File .\scripts\network\open-ports.ps1 -Port 8080 -Close -DryRun
