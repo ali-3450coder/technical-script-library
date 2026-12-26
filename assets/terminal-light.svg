@@ -101,17 +101,6 @@
     .s60{animation:s60 17s step-end infinite}@keyframes s60{0%{opacity:0}71.82%{opacity:1}72.26%{opacity:0}100%{opacity:0}}
     .r61{animation:r61 17s step-end infinite}@keyframes r61{0%{width:0}70.49%{width:0.00px}70.93%{width:0.00px}71.38%{width:0.00px}71.82%{width:0.00px}72.26%{width:13.10px}100%{width:13.10px}}
     .e62{animation:e62 17s step-end infinite}@keyframes e62{0%{opacity:0}75.64%{opacity:1}100%{opacity:1}}
-    @media (prefers-reduced-motion: reduce) {
-      * { animation: none !important; }
-      .scene, .p18, .p28, .e62, .live-dot { opacity: 1 !important; }
-      .k2, .r10, .r16, .k19, .r27, .k29, .r37, .r43, .r49, .r55, .r61 { width: 100% !important; }
-      .blink, .c3, .c20, .c30, .f4, .h17, .f21, .f31, .top-sweep,
-      .s5, .s6, .s7, .s8, .s9, .s11, .s12, .s13, .s14, .s15,
-      .s22, .s23, .s24, .s25, .s26, .s32, .s33, .s34, .s35, .s36,
-      .s38, .s39, .s40, .s41, .s42, .s44, .s45, .s46, .s47, .s48,
-      .s50, .s51, .s52, .s53, .s54, .s56, .s57, .s58, .s59, .s60 { display: none !important; opacity: 0 !important; }
-      .exec-bar { transform: scaleX(1) !important; opacity: 0.45 !important; }
-    }
   </style>
   <defs>
     <linearGradient id="tsl-l-bg" x1="0" y1="0" x2="0" y2="1">
