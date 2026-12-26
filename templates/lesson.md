@@ -77,4 +77,8 @@ Kullanılacak komut adları ve düşünme sırası. Tam çözüm değil.
 
 ---
 
-Önceki ders, sonraki ders, hızlı rehber ve [Harita](../MAP.md) bağlantıları.
+<!-- Dosyayı lessons/<bolum>/ altına kopyalayınca yolları ../../MAP.md yap. -->
+- **Önceki:** Önceki ders bağlantısı (`../<bolum>/<onceki>.md`)
+- **Sonraki:** Sonraki ders bağlantısı (`../<bolum>/<sonraki>.md`)
+- **Hızlı rehber:** İlgili rehber bağlantısı (`../../reference/<rehber>.md`)
+- **Tüm konular:** [Harita](../MAP.md)

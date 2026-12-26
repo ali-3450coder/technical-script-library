@@ -1,0 +1,552 @@
+"""Cross-platform automated test suite for repository scripts and templates."""
+
+from __future__ import annotations
+
+import json
+import os
+import socket
+import stat
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+OPEN_PORTS_PS1 = REPO_ROOT / "scripts" / "network" / "open-ports.ps1"
+OPEN_PORTS_SH = REPO_ROOT / "scripts" / "network" / "open-ports.sh"
+SYSTEM_HEALTH_PS1 = REPO_ROOT / "scripts" / "system" / "system-health.ps1"
+SYSTEM_HEALTH_SH = REPO_ROOT / "scripts" / "system" / "system-health.sh"
+TEMPLATE_PS1 = REPO_ROOT / "templates" / "script.ps1"
+
+EPHEMERAL_SERVER_CODE = (
+    "import http.server, socketserver, sys\n"
+    "class QuietHandler(http.server.BaseHTTPRequestHandler):\n"
+    "    def log_message(self, *args): pass\n"
+    "class Server(socketserver.TCPServer):\n"
+    "    allow_reuse_address = True\n"
+    "with Server(('127.0.0.1', 0), QuietHandler) as httpd:\n"
+    "    print(httpd.server_address[1], flush=True)\n"
+    "    httpd.serve_forever()\n"
+)
+
+
+def _git_ls_files(pattern: str) -> list[Path]:
+    result = subprocess.run(
+        ["git", "ls-files", "-z", pattern],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        check=True,
+    )
+    return [REPO_ROOT / p for p in result.stdout.decode("utf-8").split("\0") if p]
+
+
+def _start_ephemeral_server() -> tuple[subprocess.Popen[str], int]:
+    proc = subprocess.Popen(
+        [sys.executable, "-u", "-c", EPHEMERAL_SERVER_CODE],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    assert proc.stdout is not None
+    port_line = proc.stdout.readline().strip()
+    if not port_line:
+        stderr = proc.stderr.read() if proc.stderr else ""
+        proc.kill()
+        proc.wait(timeout=5)
+        raise RuntimeError(f"Ephemeral server failed to start: {stderr}")
+    return proc, int(port_line)
+
+
+def _stop_process(proc: subprocess.Popen[str]) -> None:
+    if proc.poll() is None:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait(timeout=5)
+    for stream in (proc.stdout, proc.stderr):
+        if stream is not None:
+            stream.close()
+
+
+def _find_unused_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
+
+
+def _run_ps_file(script: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [
+            "powershell",
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(script),
+            *args,
+        ],
+        cwd=REPO_ROOT,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+
+
+def _run_ps_command(command: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [
+            "powershell",
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command",
+            command,
+        ],
+        cwd=REPO_ROOT,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+
+
+class TestRepoHygiene(unittest.TestCase):
+    """Cross-platform encoding, line-ending, and executable-bit hygiene checks."""
+
+    def test_ps1_files_are_ascii_no_bom_crlf(self) -> None:
+        ps1_files = _git_ls_files("*.ps1")
+        self.assertGreater(len(ps1_files), 0)
+        for path in ps1_files:
+            raw = path.read_bytes()
+            self.assertFalse(
+                raw.startswith(b"\xef\xbb\xbf"),
+                f"{path} must not have a UTF-8 BOM",
+            )
+            non_ascii = [b for b in raw if b > 127]
+            self.assertEqual(
+                non_ascii,
+                [],
+                f"{path} must be ASCII-only (found {len(non_ascii)} non-ASCII bytes)",
+            )
+            self.assertEqual(
+                raw.replace(b"\r\n", b"").count(b"\n"),
+                0,
+                f"{path} must use CRLF line endings only",
+            )
+            self.assertTrue(
+                raw.endswith(b"\r\n"),
+                f"{path} must end with CRLF",
+            )
+
+    def test_sh_files_are_no_bom_lf_and_executable(self) -> None:
+        result = subprocess.run(
+            ["git", "ls-files", "-s", "*.sh"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        entries = [line for line in result.stdout.splitlines() if line.strip()]
+        self.assertGreater(len(entries), 0)
+        for entry in entries:
+            meta, rel_path = entry.split("\t", 1)
+            mode = meta.split()[0]
+            self.assertEqual(
+                mode,
+                "100755",
+                f"{rel_path} must have git executable mode 100755 (got {mode})",
+            )
+            path = REPO_ROOT / rel_path
+            raw = path.read_bytes()
+            self.assertFalse(
+                raw.startswith(b"\xef\xbb\xbf"),
+                f"{rel_path} must not have a UTF-8 BOM",
+            )
+            self.assertEqual(
+                raw.count(b"\r"),
+                0,
+                f"{rel_path} must use LF line endings only",
+            )
+            self.assertTrue(
+                raw.endswith(b"\n"),
+                f"{rel_path} must end with LF",
+            )
+            self.assertTrue(
+                raw.startswith(b"#!/usr/bin/env bash\n"),
+                f"{rel_path} must start with #!/usr/bin/env bash",
+            )
+
+
+@unittest.skipUnless(sys.platform == "win32", "Windows PowerShell 5.1 tests")
+class TestWindowsScripts(unittest.TestCase):
+    """Live Windows PowerShell 5.1 tests for scripts and templates."""
+
+    def test_all_ps1_parse_cleanly_in_ps51(self) -> None:
+        ps1_files = _git_ls_files("*.ps1")
+        self.assertGreater(len(ps1_files), 0)
+        script = (
+            "$failed = $false; "
+            "Get-ChildItem -Path scripts, templates -Recurse -Filter *.ps1 | ForEach-Object { "
+            "  $errors = $null; "
+            "  [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$errors); "
+            "  foreach ($e in $errors) { Write-Output ($_.FullName + ': ' + $e.Message); $failed = $true } "
+            "}; "
+            "if ($failed) { exit 1 }"
+        )
+        res = _run_ps_command(script)
+        self.assertEqual(res.returncode, 0, f"Parse errors:\n{res.stdout}\n{res.stderr}")
+
+    def test_open_ports_default_pipeline_composable(self) -> None:
+        cmd = (
+            f"$rows = @(& '{OPEN_PORTS_PS1}'); "
+            "if ($rows.Count -eq 0) { 'EMPTY' } "
+            "elseif ($rows[0] -is [pscustomobject]) { "
+            "  $rows[0] | Select-Object Port, Address, PID, Process | ConvertTo-Json -Compress "
+            "} else { throw ('Unexpected output type: ' + $rows[0].GetType().FullName) }"
+        )
+        res = _run_ps_command(cmd)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        out = res.stdout.strip()
+        if out != "EMPTY":
+            item = json.loads(out)
+            self.assertEqual(set(item.keys()), {"Port", "Address", "PID", "Process"})
+            self.assertIsInstance(item["Port"], int)
+            self.assertIsInstance(item["PID"], int)
+
+    def test_open_ports_json_all_and_empty_port(self) -> None:
+        res_all = _run_ps_file(OPEN_PORTS_PS1, "-Json")
+        self.assertEqual(res_all.returncode, 0, res_all.stderr)
+        all_items = json.loads(res_all.stdout)
+        self.assertIsInstance(all_items, list)
+        if all_items:
+            self.assertEqual(
+                set(all_items[0].keys()),
+                {"Port", "Address", "PID", "Process"},
+            )
+
+        unused = _find_unused_port()
+        res_empty = _run_ps_file(OPEN_PORTS_PS1, "-Port", str(unused), "-Json")
+        self.assertEqual(res_empty.returncode, 0, res_empty.stderr)
+        self.assertEqual(json.loads(res_empty.stdout), [])
+
+    def test_open_ports_invalid_ports(self) -> None:
+        for bad in ("0", "65536", "-1", "abc"):
+            with self.subTest(port=bad):
+                res = _run_ps_file(OPEN_PORTS_PS1, "-Port", bad)
+                self.assertNotEqual(res.returncode, 0)
+                self.assertTrue(res.stderr.strip(), f"Expected stderr for -Port {bad}")
+
+    def test_open_ports_flag_validation(self) -> None:
+        cases = [
+            (("-Close",), "-Close requires -Port"),
+            (("-Port", "8080", "-Close", "-Json"), "Use either -Close or -Json"),
+            (("-DryRun",), "-DryRun requires -Close"),
+            (("-Yes",), "-Yes requires -Close"),
+            (("-Port", "8080", "-Close", "-DryRun", "-Yes"), "Use either -DryRun or -Yes"),
+        ]
+        for args, expected_err in cases:
+            with self.subTest(args=args):
+                res = _run_ps_file(OPEN_PORTS_PS1, *args)
+                self.assertEqual(res.returncode, 2, f"stdout={res.stdout!r} stderr={res.stderr!r}")
+                self.assertIn(expected_err, res.stderr)
+                self.assertEqual(res.stdout.strip(), "")
+
+    def test_open_ports_protected_system_process_refused(self) -> None:
+        res_all = _run_ps_file(OPEN_PORTS_PS1, "-Json")
+        self.assertEqual(res_all.returncode, 0, res_all.stderr)
+        items = json.loads(res_all.stdout)
+        target = next(
+            (
+                item
+                for item in items
+                if item["Port"] in (445, 135)
+                and (item["PID"] <= 4 or item["Process"] in ("System", "svchost"))
+            ),
+            None,
+        )
+        if target is None:
+            target = next((item for item in items if item["PID"] <= 4), None)
+        if target is None:
+            self.skipTest("No listening system process port found to test refusal")
+
+        res = _run_ps_file(OPEN_PORTS_PS1, "-Port", str(target["Port"]), "-Close")
+        self.assertEqual(res.returncode, 1, f"stdout={res.stdout!r} stderr={res.stderr!r}")
+        self.assertEqual(res.stdout.strip(), "")
+        self.assertIn("Refused:", res.stderr)
+        self.assertIn("system process", res.stderr)
+
+    def test_open_ports_ephemeral_server_lifecycle(self) -> None:
+        proc, port = _start_ephemeral_server()
+        try:
+            res_list = _run_ps_file(OPEN_PORTS_PS1, "-Port", str(port))
+            self.assertEqual(res_list.returncode, 0, res_list.stderr)
+            self.assertIn(str(port), res_list.stdout)
+            self.assertIn(str(proc.pid), res_list.stdout)
+
+            res_json = _run_ps_file(OPEN_PORTS_PS1, "-Port", str(port), "-Json")
+            self.assertEqual(res_json.returncode, 0, res_json.stderr)
+            items = json.loads(res_json.stdout)
+            self.assertEqual(len(items), 1)
+            self.assertEqual(items[0]["Port"], port)
+            self.assertEqual(items[0]["Address"], "127.0.0.1")
+            self.assertEqual(items[0]["PID"], proc.pid)
+            self.assertTrue(items[0]["Process"])
+
+            res_dry = _run_ps_file(OPEN_PORTS_PS1, "-Port", str(port), "-Close", "-DryRun")
+            self.assertEqual(res_dry.returncode, 0, res_dry.stderr)
+            self.assertIn("Dry-Run: would stop", res_dry.stdout)
+            self.assertIsNone(proc.poll())
+
+            res_whatif = _run_ps_file(OPEN_PORTS_PS1, "-Port", str(port), "-Close", "-WhatIf")
+            self.assertEqual(res_whatif.returncode, 0, res_whatif.stderr)
+            self.assertIsNone(proc.poll())
+
+            res_non_tty = _run_ps_file(OPEN_PORTS_PS1, "-Port", str(port), "-Close")
+            self.assertEqual(res_non_tty.returncode, 2, res_non_tty.stderr)
+            self.assertIn("Confirmation required in non-interactive mode", res_non_tty.stderr)
+            self.assertNotIn("NullReferenceException", res_non_tty.stderr)
+            self.assertIsNone(proc.poll())
+
+            res_close = _run_ps_file(OPEN_PORTS_PS1, "-Port", str(port), "-Close", "-Yes")
+            self.assertEqual(res_close.returncode, 0, res_close.stderr)
+            self.assertIn("Stopped ", res_close.stdout)
+            proc.wait(timeout=10)
+
+            res_after = _run_ps_file(OPEN_PORTS_PS1, "-Port", str(port), "-Json")
+            self.assertEqual(res_after.returncode, 0, res_after.stderr)
+            self.assertEqual(json.loads(res_after.stdout), [])
+        finally:
+            _stop_process(proc)
+
+    def test_system_health_pipeline_and_json(self) -> None:
+        cmd = (
+            f"$r = & '{SYSTEM_HEALTH_PS1}'; "
+            "if (-not ($r -is [pscustomobject])) { throw 'Not a PSCustomObject' }; "
+            "$r | ConvertTo-Json -Compress"
+        )
+        res_pipe = _run_ps_command(cmd)
+        self.assertEqual(res_pipe.returncode, 0, res_pipe.stderr)
+        data = json.loads(res_pipe.stdout)
+        self.assertEqual(set(data.keys()), {"Timestamp", "OS", "FreeGB_C"})
+        self.assertIsInstance(data["FreeGB_C"], (int, float))
+        self.assertGreaterEqual(data["FreeGB_C"], 0)
+
+        res_json = _run_ps_file(SYSTEM_HEALTH_PS1, "-Json")
+        self.assertEqual(res_json.returncode, 0, res_json.stderr)
+        data2 = json.loads(res_json.stdout)
+        self.assertEqual(set(data2.keys()), {"Timestamp", "OS", "FreeGB_C"})
+        self.assertTrue(data2["OS"])
+
+    def test_system_health_dry_run_whatif_and_conflicts(self) -> None:
+        res_dry = _run_ps_file(SYSTEM_HEALTH_PS1, "-DryRun")
+        self.assertEqual(res_dry.returncode, 0, res_dry.stderr)
+        self.assertIn("Dry-Run: No system changes performed.", res_dry.stdout)
+
+        res_whatif = _run_ps_file(SYSTEM_HEALTH_PS1, "-WhatIf")
+        self.assertEqual(res_whatif.returncode, 0, res_whatif.stderr)
+        self.assertIn("Dry-Run: No system changes performed.", res_whatif.stdout)
+
+        for flags in (("-Json", "-DryRun"), ("-Json", "-WhatIf")):
+            with self.subTest(flags=flags):
+                res = _run_ps_file(SYSTEM_HEALTH_PS1, *flags)
+                self.assertEqual(res.returncode, 2, res.stderr)
+                self.assertIn("Use either -Json or -DryRun.", res.stderr)
+                self.assertEqual(res.stdout.strip(), "")
+
+    def test_template_script_ps1(self) -> None:
+        res_ok = _run_ps_file(TEMPLATE_PS1)
+        self.assertEqual(res_ok.returncode, 0, res_ok.stderr)
+        self.assertIn("Template OK.", res_ok.stdout)
+
+        res_dry = _run_ps_file(TEMPLATE_PS1, "-DryRun")
+        self.assertEqual(res_dry.returncode, 0, res_dry.stderr)
+        self.assertIn("Dry-Run: No system changes performed.", res_dry.stdout)
+
+        res_whatif = _run_ps_file(TEMPLATE_PS1, "-WhatIf")
+        self.assertEqual(res_whatif.returncode, 0, res_whatif.stderr)
+        self.assertNotIn("Template OK.", res_whatif.stdout)
+
+
+@unittest.skipIf(sys.platform == "win32", "POSIX/Linux Bash tests")
+class TestPosixScripts(unittest.TestCase):
+    """Live POSIX/Linux Bash tests for scripts and mocked edge cases."""
+
+    def _run_sh(
+        self,
+        script: Path,
+        *args: str,
+        env: dict[str, str] | None = None,
+    ) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [str(script), *args],
+            cwd=REPO_ROOT,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+
+    def test_bash_syntax_all_sh(self) -> None:
+        for path in _git_ls_files("*.sh"):
+            with self.subTest(path=str(path)):
+                res = subprocess.run(
+                    ["bash", "-n", str(path)],
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
+                )
+                self.assertEqual(res.returncode, 0, res.stderr)
+
+    def test_open_ports_help_and_flag_validation(self) -> None:
+        res_help = self._run_sh(OPEN_PORTS_SH, "--help")
+        self.assertEqual(res_help.returncode, 0, res_help.stderr)
+        self.assertIn("Exit codes:", res_help.stdout)
+
+        bad_cases = [
+            (("--port", ""), "invalid port"),
+            (("--port", "0"), "invalid port"),
+            (("--port", "65536"), "invalid port"),
+            (("--port", "abc"), "invalid port"),
+            (("--close",), "--close requires --port"),
+            (("--port", "8080", "--close", "--json"), "use either --close or --json"),
+            (("--dry-run",), "--dry-run requires --close"),
+            (("--yes",), "--yes requires --close"),
+            (("--port", "8080", "--close", "--dry-run", "--yes"), "use either --dry-run or --yes"),
+            (("--", "extra"), "unexpected positional argument"),
+            (("--bogus",), "unknown argument"),
+        ]
+        for args, expected in bad_cases:
+            with self.subTest(args=args):
+                res = self._run_sh(OPEN_PORTS_SH, *args)
+                self.assertEqual(res.returncode, 2, f"stdout={res.stdout!r} stderr={res.stderr!r}")
+                self.assertIn(expected, res.stderr)
+
+    def test_open_ports_live_ephemeral_server_lifecycle(self) -> None:
+        proc, port = _start_ephemeral_server()
+        try:
+            res_all = self._run_sh(OPEN_PORTS_SH, "--json")
+            self.assertEqual(res_all.returncode, 0, res_all.stderr)
+            self.assertIsInstance(json.loads(res_all.stdout), list)
+
+            res_port = self._run_sh(OPEN_PORTS_SH, "--port", str(port))
+            self.assertEqual(res_port.returncode, 0, res_port.stderr)
+            self.assertIn(str(port), res_port.stdout)
+            self.assertIn(str(proc.pid), res_port.stdout)
+
+            res_json = self._run_sh(OPEN_PORTS_SH, "--port", str(port), "--json")
+            self.assertEqual(res_json.returncode, 0, res_json.stderr)
+            items = json.loads(res_json.stdout)
+            self.assertEqual(len(items), 1)
+            self.assertEqual(items[0]["port"], port)
+            self.assertEqual(items[0]["address"], "127.0.0.1")
+            self.assertEqual(items[0]["pid"], proc.pid)
+            self.assertTrue(items[0]["process"])
+
+            res_dry = self._run_sh(OPEN_PORTS_SH, "--port", str(port), "--close", "--dry-run")
+            self.assertEqual(res_dry.returncode, 0, res_dry.stderr)
+            self.assertIn("Dry-Run: would stop", res_dry.stdout)
+            self.assertIsNone(proc.poll())
+
+            res_close = self._run_sh(OPEN_PORTS_SH, "--port", str(port), "--close", "--yes")
+            self.assertEqual(res_close.returncode, 0, res_close.stderr)
+            self.assertIn("Sent TERM", res_close.stdout)
+            proc.wait(timeout=10)
+
+            res_after = self._run_sh(OPEN_PORTS_SH, "--port", str(port))
+            self.assertEqual(res_after.returncode, 0, res_after.stderr)
+            self.assertIn("No listening TCP port found.", res_after.stdout)
+
+            res_after_json = self._run_sh(OPEN_PORTS_SH, "--port", str(port), "--json")
+            self.assertEqual(res_after_json.returncode, 0, res_after_json.stderr)
+            self.assertEqual(json.loads(res_after_json.stdout), [])
+        finally:
+            _stop_process(proc)
+
+    def test_open_ports_mock_ss_edge_cases(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            mock_ss = Path(tmp) / "ss"
+            mock_ss.write_text(
+                "#!/usr/bin/env bash\n"
+                'printf \'LISTEN 0 128 127.0.0.1:8080 0.0.0.0:* users:(("quo"te",pid=101,fd=3),("x"systemd",pid=102,fd=4))\\n\'\n'
+                'printf \'LISTEN 0 128 127.0.0.1:8081 0.0.0.0:* users:(("evil\\tproc\\001",pid=103,fd=5))\\n\'\n'
+                'printf \'LISTEN 0 128 [::]:443 [::]:* users:(("nginx",pid=104,fd=6))\\n\'\n'
+                'printf \'LISTEN 0 128 0.0.0.0:22 0.0.0.0:*\\n\'\n',
+                encoding="utf-8",
+                newline="\n",
+            )
+            mock_ss.chmod(mock_ss.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+            env = dict(os.environ)
+            env["PATH"] = f"{tmp}:{env.get('PATH', '')}"
+
+            res = self._run_sh(OPEN_PORTS_SH, "--json", env=env)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            data = json.loads(res.stdout)
+            by_key = {(row["port"], row["pid"]): row for row in data}
+
+            self.assertEqual(by_key[(8080, 101)]["process"], 'quo"te')
+            self.assertEqual(by_key[(8080, 102)]["process"], 'x"systemd')
+            self.assertEqual(by_key[(8081, 103)]["process"], "evil\tproc\x01")
+            self.assertEqual(by_key[(443, 104)]["address"], "::")
+            self.assertEqual(by_key[(443, 104)]["process"], "nginx")
+            self.assertIsNone(by_key[(22, None)]["pid"])
+            self.assertIsNone(by_key[(22, None)]["process"])
+
+            res_unknown = self._run_sh(OPEN_PORTS_SH, "--port", "22", "--close", "--yes", env=env)
+            self.assertEqual(res_unknown.returncode, 1, res_unknown.stderr)
+            self.assertIn("Refused:", res_unknown.stderr)
+
+            res_spoof = self._run_sh(OPEN_PORTS_SH, "--port", "8080", "--close", "--dry-run", env=env)
+            self.assertEqual(res_spoof.returncode, 0, res_spoof.stderr)
+            self.assertIn('Dry-Run: would stop x"systemd (PID 102)', res_spoof.stdout)
+
+    def test_system_health_help_dryrun_json_and_conflicts(self) -> None:
+        res_help = self._run_sh(SYSTEM_HEALTH_SH, "--help")
+        self.assertEqual(res_help.returncode, 0, res_help.stderr)
+        self.assertIn("Exit codes:", res_help.stdout)
+
+        res_dry = self._run_sh(SYSTEM_HEALTH_SH, "--dry-run")
+        self.assertEqual(res_dry.returncode, 0, res_dry.stderr)
+        self.assertIn("Dry-Run: No system changes performed.", res_dry.stdout)
+
+        res_json = self._run_sh(SYSTEM_HEALTH_SH, "--json")
+        self.assertEqual(res_json.returncode, 0, res_json.stderr)
+        data = json.loads(res_json.stdout)
+        self.assertEqual(set(data.keys()), {"timestamp", "os", "root_free"})
+        self.assertTrue(data["root_free"])
+
+        res_conflict = self._run_sh(SYSTEM_HEALTH_SH, "--json", "--dry-run")
+        self.assertEqual(res_conflict.returncode, 2, res_conflict.stderr)
+        self.assertIn("use either --json or --dry-run", res_conflict.stderr)
+
+    def test_system_health_mock_df_lvm_wrap(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            mock_df = Path(tmp) / "df"
+            mock_df.write_text(
+                "#!/usr/bin/env bash\n"
+                'if [[ "$*" == *-P* ]]; then\n'
+                '  printf "Filesystem 1024-blocks Used Available Capacity Mounted on\\n"\n'
+                '  printf "/dev/mapper/vg-root 100G 28G 72G 28%% /\\n"\n'
+                "else\n"
+                '  printf "Filesystem Size Used Avail Use%% Mounted on\\n"\n'
+                '  printf "/dev/mapper/vg-root\\n 100G 28G 72G 28%% /\\n"\n'
+                "fi\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            mock_df.chmod(mock_df.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+            env = dict(os.environ)
+            env["PATH"] = f"{tmp}:{env.get('PATH', '')}"
+
+            res = self._run_sh(SYSTEM_HEALTH_SH, "--json", env=env)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            data = json.loads(res.stdout)
+            self.assertEqual(data["root_free"], "72G")
+
+
+if __name__ == "__main__":
+    unittest.main()
