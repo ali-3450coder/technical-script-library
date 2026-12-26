@@ -167,6 +167,7 @@ Ne yapmak istediğini bul, üç terminaldeki karşılığını gör. Bir sorunun
 | [admin-report](./scripts/security/admin-report.md) | Yönetici yetkili hesapları listeler | Windows, Linux |
 | [folder-integrity](./scripts/security/folder-integrity.md) | Klasör için SHA-256 özet listesi çıkarır ve doğrular | Windows, Linux |
 | [large-files](./scripts/system/large-files.md) | Verilen klasördeki en büyük dosyaları raporlar | Windows, Linux |
+| [net-diagnose](./scripts/network/net-diagnose.md) | Ağ bağlantısını beş katmanda sırayla sınar, ilk bozulan katmanı bildirir | Windows, Linux |
 | [open-ports](./scripts/network/open-ports.md) | Açık portları bulur, onayla kapatır | Windows, Linux |
 | [system-health](./scripts/system/system-health.md) | Sistem ve boş disk alanını raporlar | Windows, Linux |
 
