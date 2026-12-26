@@ -1,12 +1,12 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, sysadmin]
 ---
 
 # 23. SSH ile uzak yönetim
 
-Bu dersin sonunda başka bir makineye anahtarla bağlanacak, dosya kopyalayacak ve parola girişini kendini dışarıda bırakmadan kapatacaksın.
+Bu dersin sonunda başka bir makineye anahtarla bağlanacak, dosya kopyalayacak, parola girişini kendini dışarıda bırakmadan kapatacak ve bağlantı kopsa da süren oturum açacaksın.
 
 ## Neden önemli?
 
@@ -150,13 +150,58 @@ sudo sshd -t && sudo systemctl reload ssh
 
 **Denemeyi temizle:** WSL'de `~/.ssh/authorized_keys` içindeki deneme satırını sil, gerekmiyorsa `openssh-server` paketini kaldır. Windows'ta `config` içindeki `Host deneme` bölümünü ve `id_ed25519_deneme` ile `.pub` dosyasını sil. Sunucu kaydını kaldır: `ssh-keygen -R localhost`
 
+## Bağlantı kopunca iş ölmesin: tmux
+
+SSH ile uzakta başlattığın komut o oturuma bağlıdır. Kablosuz ağ bir an koparsa oturum kapanır, yarım kalan yedekleme ya da güncelleme de onunla birlikte sonlanabilir. **tmux**, uzaktaki makinede kendi başına yaşayan bir terminal açar. Sen ona bağlanır ve ayrılırsın, iş orada sürer:
+
+```text
+tmux yokken:   sen --SSH--> kabuk --> iş              SSH kopar, iş ölür
+tmux varken:   sen --SSH--> tmux istemcisi            SSH kopar, yalnız istemci ölür
+                            tmux sunucusu --> kabuk --> iş   (sürer)
+```
+
+Uzaktaki Linux'ta kurulu değilse `sudo apt install tmux` ile kurulur (Sistemi değiştirir, geri alma `sudo apt remove tmux`). Windows'ta karşılığı yoktur, WSL içinde çalışır.
+
+| İş | Komut ya da tuş |
+| :--- | :--- |
+| Adlı oturum aç | `tmux new -s yedek` |
+| Ayrıl, iş sürsün | `Ctrl+B`, bırak, sonra `d` |
+| Oturumları listele | `tmux ls` |
+| Geri dön | `tmux attach -t yedek` |
+| Varsa dön, yoksa aç | `tmux new -A -s yedek` |
+| Oturumu kapat | İçeride `exit` ya da dışarıda `tmux kill-session -t yedek` |
+
+`Ctrl+B` **önek tuşudur**: tmux'a "sonraki tuş sana" der. İkisine birlikte basma, önce öneki bırak. Önekten sonra `c` yeni pencere, `n` sonraki pencere, `%` yan yana bölme, `[` yukarı kaydırma, `?` bütün tuşlar demektir. Kaydırmadan `q` ile çıkılır.
+
+### Dene: ayrıyken iş sürüyor mu?
+
+Oturumu `-d` ile hiç bağlanmadan başlatırsın. `-L ders23` ayrı bir tmux sunucusu kullanır, açık oturumların etkilenmez. İki sayı aynı mı çıkar?
+
+```bash
+tmux -L ders23 new-session -d -s is 'for i in $(seq 30); do echo "adım $i"; sleep 1; done'
+tmux -L ders23 ls
+sleep 2
+tmux -L ders23 capture-pane -p -t is | grep -c adım
+sleep 3
+tmux -L ders23 capture-pane -p -t is | grep -c adım
+tmux -L ders23 kill-session -t is
+```
+
+`capture-pane` oturumun ekranını yazar. İkinci sayı büyüktür: kimse bağlı değilken iş ilerledi. Elle denemek için `tmux new -s deneme` aç, `top` çalıştır, `Ctrl+B` ve `d` ile ayrıl, `tmux attach -t deneme` ile dön.
+
+**Farklıysa:** `no server running` görüyorsan iş bitmiş ve oturum kapanmıştır. Oturum, içindeki son program bitince kendiliğinden kapanır.
+
+tmux bağlantı kopmasına dayanır, makinenin yeniden başlamasına dayanmaz. Her zaman çalışması gereken işi [servis](../2-security/12-surec-servis.md) ya da [zamanlanmış görev](22-zamanlanmis-gorev.md) yap.
+
 ## Hız kazandıran kullanım
 
 - Uzaktaki web arayüzünü yerelde aç: `ssh -L 8080:127.0.0.1:80 deneme`, sonra tarayıcıda `http://127.0.0.1:8080`. Uzakta yeni port açman gerekmez.
+- Bağlan ve doğrudan kalıcı oturuma gir: `ssh -t deneme tmux new -A -s ana`. `-t`, tmux'un istediği terminali açar.
 - Neden bağlanmadığını gör: `ssh -v deneme`
 
 ## Sık karşılaşılan sorunlar
 
+- **`sessions should be nested with care`:** Zaten tmux içindesin. Önce `Ctrl+B` ve `d` ile ayrıl.
 - **`Connection refused`:** Makine yanıt veriyor ama SSH çalışmıyor veya port farklı.
 - **`Connection timed out`:** Adres yanlış, makine kapalı veya güvenlik duvarı engelliyor. [Ağ teşhisi](20-ag-teshisi.md) adımlarını uygula.
 - **`Permission denied (publickey)`:** Kullanıcı adını denetle. Sunucuda `~/.ssh` izni 700, `authorized_keys` izni 600 olmalı.
@@ -167,6 +212,7 @@ sudo sshd -t && sudo systemctl reload ssh
 
 1. `ssh deneme` ile WSL'in boş disk alanını tek satırda öğren.
 2. Aynı anahtarı iki bilgisayara kopyalamak yerine neden iki ayrı anahtar oluşturmalısın?
+3. tmux içinde uzun bir iş başlat, SSH penceresini çarpıdan kapat, yeniden bağlan ve işi bul.
 
 ## Betik görevin
 

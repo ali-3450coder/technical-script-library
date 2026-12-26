@@ -19,6 +19,14 @@ Derslerde geçen teknik terimlerin tek kaynağı. İngilizce karşılığı yard
 | Profil | profile | Kabuk açılırken çalışan ayar betiği. Bash'te `~/.bashrc`, PowerShell'de `$PROFILE`. |
 | Çalışma klasörü | working directory | Kabuğun o an içinde bulunduğu klasör. Göreli yollar buradan başlar. |
 | Tam yol, göreli yol | absolute, relative path | Tam yol kökten, göreli yol çalışma klasöründen başlar. |
+| Etkileşimli kabuk | interactive shell | Kullanıcıdan komut bekleyen kabuk. |
+| Oturum açma kabuğu | login shell | Oturum açılırken başlayan kabuk. |
+| Önek tuşu | prefix key | `tmux`'a sonraki tuşun kendisine ait olduğunu bildiren tuş. |
+| POSIX | POSIX | Unix benzeri sistemlerin ortak kabuk ve araç standardı. |
+| Bashism | bashism | Bash'te çalışan ancak POSIX `/bin/sh` içinde olmayan yazım. |
+| .NET | .NET | PowerShell'in üzerinde çalıştığı çalışma zamanı altyapısı. |
+| LTS | long-term support | Uzun süre güvenlik güncellemesi alan sürüm. |
+| BOM | byte order mark | Dosya başında metin kodlamasını bildiren baytlar. |
 
 ## Komutun parçaları
 
@@ -49,6 +57,7 @@ Derslerde geçen teknik terimlerin tek kaynağı. İngilizce karşılığı yard
 | Genişletme | expansion | Kabuğun `$ad` ya da `*.txt` yerine gerçek değeri koyması. |
 | Sözcük bölme | word splitting | Bash'in tırnaksız genişletme sonucunu `IFS` içindeki işaretlerden (varsayılan boşluk, sekme, satır sonu) ayırması. |
 | Joker | wildcard, glob | Dosya adı kalıbı: `*.txt`. Düzenli ifade değildir. |
+| Niteleyici | glob qualifier | Zsh'te jokerin sonuna eklenen süzgeç: `(.Lm+1)`. |
 | Düzenli ifade | regular expression, regex | Metin kalıbı dili: `^[0-9]+$`. |
 | Alt kabuk | subshell | Ayrı kopyada çalışan kabuk. İçinde değişen değişken dışarıya dönmez. |
 | Modül | module | Başka betiklerin yükleyip kullandığı fonksiyon paketi. |
@@ -65,6 +74,7 @@ Derslerde geçen teknik terimlerin tek kaynağı. İngilizce karşılığı yard
 | Kilit | lock | Aynı işin iki kopyasının birlikte çalışmasını önleyen işaret. |
 | Zaman aşımı | timeout | Bir işi beklemenin üst sınırı. |
 | Hata ayıklama | debugging | Hatanın yerini ve nedenini adım adım bulma. |
+| Kesme noktası | breakpoint | Betiğin durup o anki değişken değerlerini gösterdiği yer. |
 | Statik analiz | static analysis, lint | Betiği çalıştırmadan hata arama: `shellcheck`, `PSScriptAnalyzer`. |
 
 ## Sistem ve ağ
@@ -77,9 +87,13 @@ Derslerde geçen teknik terimlerin tek kaynağı. İngilizce karşılığı yard
 | Zamanlanmış görev | scheduled task, cron job, timer | Sistemin belirli saatte ya da olayda başlattığı iş. |
 | Port | port | Bir makinede ağ trafiğinin hangi programa gideceğini belirten numara. |
 | Dinleyen port | listening port | Bir programın bağlantı beklediği port. |
+| Kurulu bağlantı | established connection | İki ucu belli, o an süren ağ bağlantısı. |
 | Güvenlik duvarı | firewall | Ağ trafiğine kurala göre izin veren ya da engelleyen katman. |
 | Bağlama noktası | mount point | Linux'ta bir diskin klasör olarak göründüğü yer. |
+| Bağ | link | Dosyayı kopyalamadan ona ikinci yol ya da ad açma. |
 | Sembolik bağ | symbolic link | Başka bir yolu gösteren dosya. |
+| Sabit bağ | hard link | Aynı dosya verisine verilen ikinci dosya adı. |
+| Sahip | owner | Dosyanın izinlerini değiştirebilen hesap. |
 
 ## Güvenlik
 
@@ -90,22 +104,75 @@ Derslerde geçen teknik terimlerin tek kaynağı. İngilizce karşılığı yard
 | En az yetki | least privilege | İşe yeten en düşük yetkiyle çalışma. |
 | Özet | hash, digest | Veriden hesaplanan sabit uzunlukta değer. Şifreleme değildir, geri çevrilmez. |
 | Dijital imza | digital signature | Dosyanın kimden geldiğini ve değişmediğini gösteren kanıt. |
+| Açık anahtar, özel anahtar | public, private key | Açık olan imzayı doğrular, özel olan imzayı üretir ve gizli tutulur. |
+| Parmak izi | fingerprint | Bir anahtarı benzersiz tanıtan kısa özet. |
 | Şifreleme | encryption | Veriyi anahtarı olmayanın okuyamayacağı hâle getirme. |
+| Olay kimliği | event ID | Windows günlüğünde olay türünü belirten numara. |
+| Denetim ilkesi | audit policy | Hangi güvenlik olayının günlüğe yazılacağını belirleyen ayar. |
+| Dışlama | exclusion | Virüsten korumanın bilerek taramadığı klasör ya da dosya. |
+| Olay müdahalesi | incident response | Güvenlik bulgusundan sonra izlenen doğrulama, ayırma ve kurtarma sırası. |
 | Komut enjeksiyonu | command injection | Girdinin veri yerine komut olarak çalışması. |
 | Çalıştırma ilkesi | execution policy | PowerShell'in yanlışlıkla betik çalıştırmayı önleyen ayarı. Güvenlik sınırı değildir. |
+
+## Donanım, medya ve kapsayıcı
+
+| Terim | İngilizcesi | Anlamı |
+| :--- | :--- | :--- |
+| Ekran kartı | GPU | Aynı işlemi çok sayıda veriye birden uygulayan işlemci. |
+| Ekran kartı belleği | VRAM | Ekran kartının kendi yüksek hızlı belleği. |
+| Sürücü | driver | İşletim sisteminin donanımla konuşmasını sağlayan yazılım. |
+| Çekirdek modülü | kernel module | Linux çekirdeğine çalışırken eklenip çıkarılabilen sürücü ya da bileşen. |
+| Bölüm | partition | Fiziksel diskin işletim sistemi için ayrılmış mantıksal parçası. |
+| Dosya sistemi | file system | Bölümde dosya ve klasörlerin nasıl saklandığını belirleyen yapı: NTFS, ext4. |
+| SMART | SMART | Diskin kendi sağlık ve aşınma sayaçlarını bildiren sistem. |
+| Kodek | codec | Görüntü ya da sesi sıkıştırma ve açma yöntemi: H.264, AAC. |
+| Medya kapsayıcısı | container format | Görüntü ve ses akışlarını bir arada tutan dosya biçimi: mp4, mkv. |
+| Bit hızı | bit rate | Saniyede harcanan medya verisi miktarı. |
+| Anahtar kare | keyframe | Önceki karelere bağlı olmadan tek başına açılabilen tam görüntü karesi. |
+| Model parametresi | model parameter, weight | Yapay zekâ modelinin öğrendiği sayı. Betik parametresinden ayrıdır. |
+| Belirteç | token | Modelin işlediği metin parçası. Kimlik doğrulama belirtecinden (API token) ayrıdır. |
+| Bağlam penceresi | context window | Modelin aynı anda görebildiği toplam belirteç sınırı. |
+| Nicemleme | quantization | Model ağırlıklarını daha az bitle saklayarak bellek kullanımını düşürme. |
+| İstem enjeksiyonu | prompt injection | Verinin içindeki metnin modele komut gibi etki etmesi. |
+| Kapsayıcı | container | Çekirdeği paylaşan, kendi dosya ve süreç görünümü olan yalıtılmış süreç. |
+| İmaj | image | Kapsayıcının başlatıldığı salt okunur kalıp. |
+| Katman | layer | İmajın tek bir yapım adımının dosya farkı. |
+| Birim | volume | Kapsayıcının ömründen bağımsız kalıcı veri alanı. |
+| Ad alanı | namespace | Linux'ta bir sürecin hangi sistem kaynaklarını görebileceğini sınırlar. |
+| cgroup | control group | Linux'ta bir sürecin işlemci ve bellek kullanımını sınırlar. |
 
 ## Git ve yayımlama
 
 | Terim | İngilizcesi | Anlamı |
 | :--- | :--- | :--- |
 | Depo | repository | Dosyaların ve geçmişlerinin tutulduğu proje. |
-| Commit | commit | Değişikliklerin açıklamalı kaydı. |
-| Dal | branch | Ana hattan ayrı ilerleyen çalışma çizgisi. |
+| Hazırlık alanı | staging area, index | Sonraki commit'e girecek değişikliklerin toplandığı yer. |
+| Commit | commit | Projenin o anki hâlinin açıklamalı kaydı. |
+| Dal | branch | Belirli bir commit'i gösteren ve ilerledikçe taşınan çalışma etiketi. |
+| HEAD | HEAD | O an hangi dalda ya da commit'te bulunduğunu gösteren işaret. |
+| Ayrık HEAD | detached HEAD | HEAD'in bir dal yerine doğrudan bir commit'i göstermesi. |
+| Uzak depo | remote | Deponun başka makinedeki kopyası; varsayılan kısa adı `origin`. |
+| Uzak izleme dalı | remote-tracking branch | Uzaktaki dalın yerel deponun son gördüğü konumu: `origin/main`. |
+| Fork | fork | Başkasının deposunun kendi hesabındaki kopyası. |
+| Upstream | upstream | Fork'un alındığı asıl depo. |
 | Birleştirme | merge | İki dalın değişikliklerini tek dalda toplama. |
+| İleri sarma | fast-forward | Yeni commit yazmadan dal etiketini doğrudan ileri alma. |
+| Çakışma | merge conflict | İki tarafın aynı satırı farklı değiştirmesi. |
+| Ortak ata | merge base | İki dalın birbirinden ayrıldığı ortak commit. |
+| Rebase | rebase | Commit'leri başka bir commit'in üstüne yeniden yazma. |
+| Cherry-pick | cherry-pick | Tek bir commit'in değişikliğini bulunduğun dala uygulama. |
+| Reflog | reflog | HEAD'in ve dalların bulunduğu yerlerin yerel geçmiş kaydı. |
+| Stash | stash | Yarım kalmış değişiklikleri geçici olarak kenara alma. |
+| Bisect | bisect | Hatayı getiren commit'i geçmişi ikiye bölerek bulma. |
+| Etiket | tag | Bir commit'e verilen sabit ad, çoğunlukla sürüm numarası. |
 | Pull request | pull request, PR | Dalını birleştirmeden önce incelemeye açma isteği. |
 | Sürekli entegrasyon | continuous integration, CI | Her değişiklikte denetimlerin otomatik çalışması. |
+| İş akışı | workflow | GitHub Actions'ın belirli olaylarda çalıştırdığı otomasyon dosyası. |
+| Matris | matrix | Aynı işi farklı sistem ya da sürümlerde paralel çalıştırma. |
+| Kural kümesi | ruleset | Bir dala kimin hangi koşullarla yazabileceğini belirleyen kurallar. |
+| Sır | secret | Şifreli saklanan ve günlüklerde gizlenen anahtar ya da parola. |
 | Anlamsal sürümleme | semantic versioning | `ANA.ARA.YAMA` numarası: uyumsuz değişiklik, yeni özellik, hata düzeltmesi. |
 
 ---
 
-**Diğer rehberler:** [Betik yazma](scripting.md) · [Dosya ve klasör](files.md) · [Metin ve arama](text.md) · [Süreç ve servis](processes.md) · [Ağ ve port](network.md) · [Sistem bilgisi](system.md) · [Harita](../MAP.md)
+**Diğer rehberler:** [İhtiyaç kataloğu](needs.md) · [Donanım](hardware.md) · [Git ve GitHub](git.md) · [Betik yazma](scripting.md) · [Dosya ve klasör](files.md) · [Metin ve arama](text.md) · [Süreç ve servis](processes.md) · [Ağ ve port](network.md) · [Sistem bilgisi](system.md) · [Harita](../MAP.md)

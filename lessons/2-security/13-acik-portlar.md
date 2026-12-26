@@ -1,12 +1,12 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, security]
 ---
 
 # 13. Açık portları bulma ve kapatma
 
-Bu dersin sonunda bilgisayarında hangi portların dinlendiğini görecek, portu hangi programın açtığını bulacak ve gerekirse güvenle kapatacaksın.
+Bu dersin sonunda bilgisayarında hangi portların dinlendiğini görecek, portu hangi programın açtığını bulacak ve gerekirse güvenle kapatacaksın. Kurulu bağlantıların da kime ait olduğunu denetleyeceksin.
 
 ## Neden önemli?
 
@@ -152,6 +152,57 @@ Stopped python (PID 14156).
 
 Kapatma satırı önce onay ister. Windows'ta süreci zorla durdurur, Linux'ta SIGTERM gönderir. Betik `svchost`, `lsass` ve `systemd` gibi sistem süreçlerini kapatmayı reddeder.
 
+## Kurulu bağlantılar: kim kiminle konuşuyor?
+
+Dinleyen port açık bir kapıdır, kurulu bağlantı o an süren bir konuşmadır. Dışarıya veri gönderen bir program hiç port dinlemeyebilir, bu yüzden yalnız dinleyenlere bakmak yetmez.
+
+```text
+Dinleyen:  127.0.0.1:8080    <-  karşı uç yok, bekliyor
+Kurulu:    192.0.2.10:52344  ->  198.51.100.20:443
+```
+
+Yönü yerel porttan okursun. Yerel port dinleyen listendeyse karşı taraf sana bağlanmıştır. Büyük ve rastgele bir numaraysa bağlantıyı çoğunlukla senin programın başlatmıştır.
+
+Listeyi CMD'de `netstat -ano | findstr ESTABLISHED`, PowerShell'de `Get-NetTCPConnection -State Established`, Bash'te `ss -tnp` verir. Son komutta `-l` yoktur, bu yüzden dinleyenler görünmez. Bu listeler yalnız TCP içindir. UDP'de kurulu durumu yoktur, tarayıcının UDP üzerinden (QUIC) konuştuğu siteler burada çıkmaz.
+
+**Dene.** Kendi sunucuna kendin bağlan. **Tahmin:** Tek bağlantı için kaç satır görürsün?
+
+```bash
+python3 -m http.server 8080 --bind 127.0.0.1 >/dev/null 2>&1 &
+p=$!; sleep 1; exec 3<>/dev/tcp/127.0.0.1/8080
+ss -tnp 'sport = :8080 or dport = :8080'
+exec 3>&-; kill "$p"
+```
+
+<details><summary>Beklenen</summary>
+
+İki `ESTAB` satırı. İki uç da bu makinede olduğu için her uç kendi satırını ve kendi sürecini gösterir. Açık akışı `ss` de devraldığı için listede onun adı da geçebilir. `/dev/tcp`, Bash'in bağlantı açan özel yoludur, `3` ona verdiğin akış numarasıdır. **Farklıysa:** Bağlantı reddedildiyse sunucu daha açılmamıştır, `sleep` süresini artır.
+</details>
+
+### Sürece ve imzaya bağla
+
+Windows'ta her sürecin yolunu ve **dijital imzasını** (dosyanın kimden geldiğini ve değişmediğini gösteren kanıt) aynı kayıtta topla. `[pscustomobject]` kendi alanlarınla bir kayıt oluşturur:
+
+```powershell
+Get-NetTCPConnection -State Established | Group-Object OwningProcess | ForEach-Object {
+    $s = Get-Process -Id $_.Name -ErrorAction SilentlyContinue
+    $imza = if ($s.Path) { (Get-AuthenticodeSignature -LiteralPath $s.Path).Status } else { 'denetlenemedi' }
+    [pscustomobject]@{ PID = $_.Name; Ad = $s.ProcessName; Uzak = $_.Group[0].RemoteAddress; Imza = $imza; Yol = $s.Path }
+} | Format-List
+```
+
+`Uzak`, sürecin yalnız ilk bağlantısıdır. `denetlenemedi` iyi ya da kötü demek değildir: yolu okumaya yetkin yetmemiştir. `Valid` imza da dosyanın zararsız olduğunu kanıtlamaz, [16. derste](16-dosya-dogrulama.md) ayrıntısı var. Linux'ta yolu `readlink /proc/1234/exe`, dosyanın paketini `dpkg -S YOL` gösterir.
+
+### Tanımadığın bağlantıyı değerlendirme
+
+Süreci hemen öldürme. Öldürünce yolu, bağlantıları ve onu başlatanı göremezsin, program da geri açılabilir. Önce tanı:
+
+1. **Yaz:** Saat, PID, uzak adres ve port, dosya yolu. Sonra kimin başlattığına bak: `Get-CimInstance Win32_Process -Filter 'ProcessId=1234'` çıktısında `ParentProcessId` ve `CommandLine`, Linux'ta `ps -o ppid,lstart,cmd -p 1234`.
+2. **Dosya nerede, imzası ne?** İmzasız ve geçici klasörden çalışan bir program daha çok ilgi ister, yine de tek başına kanıt değildir.
+3. **Karşısı kim?** `Resolve-DnsName 192.0.2.10` ya da `getent hosts 192.0.2.10`. Ad çoğu zaman yalnız bir bulut şirketini gösterir, bu iyi ya da kötü demek değildir.
+4. **Açıklaması var mı?** Tarayıcı, güncelleme ve eşitleme programları sürekli bağlanır. O program senin kurduğun bir program mı, bu saatte çalışması olağan mı?
+5. **Hâlâ açıklayamıyorsan** ağı kes ve [15. dersteki](15-gunluk-kayitlari.md) olay sırasını izle.
+
 ## Hız kazandıran kullanım
 
 - Yalnız bütün adresleri dinleyenler: `Get-NetTCPConnection -State Listen | Where-Object LocalAddress -in '0.0.0.0', '::'`
@@ -168,7 +219,7 @@ Kapatma satırı önce onay ister. Windows'ta süreci zorla durdurur, Linux'ta S
 ## Kendini dene
 
 1. Bütün adresleri dinleyen (`0.0.0.0` veya `::`) portlarını listele. Her biri için "kim açtı, gerekli mi?" sorusunu yanıtla.
-2. Tanımadığın bir programın dosya yolunu bul.
+2. Tanımadığın bir kurulu bağlantı seç. Dosya yolunu bul, beş adımla kime ait olduğunu açıkla.
 3. Kendi `127.0.0.1` sunucuna aynı ağdaki telefonundan bağlanmayı dene. Neden açılmadı?
 
 ---

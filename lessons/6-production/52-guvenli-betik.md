@@ -4,7 +4,7 @@ guncelleme: 2026-12-25
 tags: [ders, production]
 ---
 
-# 38. Güvenli betik yazma
+# 52. Güvenli betik yazma
 
 Bu dersin sonunda betiğine gelen girdinin komuta dönüşmesini önleyecek, dosya yollarını sınırlayacak ve sırları açığa çıkarmadan kullanacaksın.
 
@@ -61,7 +61,7 @@ komut=(printf 'Dosya: %s\n' "$girdi")
 "${komut[@]}"
 ```
 
-Tehlikeli bölümde `ENJEKTE` ayrı satırda, yani komut olarak çalışır. Güvenli bölümde metnin parçasıdır. Komutu parça parça kuracaksan metin değil [dizi](32-veri-yapilari.md) kullan. `&` çağrı işleci bir programı adıyla çalıştırır, metni yorumlamaz. Program `cmd` ya da `bash -c` ise sabit metnin içine yine girdi koyma.
+Tehlikeli bölümde `ENJEKTE` ayrı satırda, yani komut olarak çalışır. Güvenli bölümde metnin parçasıdır. Komutu parça parça kuracaksan metin değil [dizi](46-veri-yapilari.md) kullan. `&` çağrı işleci bir programı adıyla çalıştırır, metni yorumlamaz. Program `cmd` ya da `bash -c` ise sabit metnin içine yine girdi koyma.
 
 **Seçenek gibi görünen ad:** `-rf` adlı bir dosya, `rm "$ad"` için seçenektir. Tırnak bunu önlemez. `--` "seçenekler bitti" demektir: `rm -- "$ad"`.
 
@@ -194,7 +194,7 @@ Betiğini kod imzalama sertifikasıyla imzalarsan (`Set-AuthenticodeSignature`) 
 
 ---
 
-- **Önceki:** [Performans ve paralel çalışma](37-paralel-performans.md)
-- **Sonraki:** [Modül ve ortak kütüphane](39-modul-kutuphane.md)
+- **Önceki:** [Performans ve paralel çalışma](51-paralel-performans.md)
+- **Sonraki:** [Modül ve ortak kütüphane](53-modul-kutuphane.md)
 - **Hızlı rehber:** [Betik yazma](../../reference/scripting.md) · [Terimler](../../reference/terms.md)
 - **Tüm konular:** [Harita](../../MAP.md)

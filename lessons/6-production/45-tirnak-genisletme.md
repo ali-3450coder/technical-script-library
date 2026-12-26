@@ -4,7 +4,7 @@ guncelleme: 2026-12-25
 tags: [ders, production]
 ---
 
-# 31. Tırnak, kaçış ve genişletme
+# 45. Tırnak, kaçış ve genişletme
 
 Bu dersin sonunda kabuğun yazdığın satırı programa vermeden önce neye çevirdiğini bilecek ve en zor dosya adlarında bile bozulmayan komut yazacaksın.
 
@@ -147,7 +147,7 @@ cd / && rm -r -- "$d"
 ```
 
 ```powershell
-$d = New-Item -ItemType Directory (Join-Path $env:TEMP 'ders31')
+$d = New-Item -ItemType Directory (Join-Path $env:TEMP 'ders45')
 [IO.File]::WriteAllText("$d\not[1].txt", 'x')
 "yanlış: $(Test-Path "$d\not[1].txt")"
 "doğru:  $(Test-Path -LiteralPath "$d\not[1].txt")"
@@ -164,7 +164,7 @@ Bash `yanlış: 8, doğru: 3` yazar. `$(ls)` boşluklardan bölündü, addaki `*
 ## Sık karşılaşılan sorunlar
 
 - **`"~/notlar"` bulunamadı:** Tırnak `~` genişletmesini kapatır. `"$HOME/notlar"` yaz.
-- **Seçenekleri tek değişkende tuttum, tırnaklayınca bozuldu:** `"-l -a"` tek argümandır. Çözüm tırnağı kaldırmak değil, dizi kullanmaktır. [Sonraki ders](32-veri-yapilari.md) bunu anlatır.
+- **Seçenekleri tek değişkende tuttum, tırnaklayınca bozuldu:** `"-l -a"` tek argümandır. Çözüm tırnağı kaldırmak değil, dizi kullanmaktır. [Sonraki ders](46-veri-yapilari.md) bunu anlatır.
 
 ## Kendini dene
 
@@ -193,7 +193,7 @@ Bash `yanlış: 8, doğru: 3` yazar. `$(ls)` boşluklardan bölündü, addaki `*
 
 ---
 
-- **Önceki:** [Betikleri test etme ve CI](../4-workflow/30-test-ci.md)
-- **Sonraki:** [Diziler ve karma tablolar](32-veri-yapilari.md)
+- **Önceki:** [Kapsayıcılar ve kaynak sınırı](../5-hardware/44-kapsayici-kaynak.md)
+- **Sonraki:** [Diziler ve karma tablolar](46-veri-yapilari.md)
 - **Hızlı rehber:** [Betik yazma](../../reference/scripting.md) · [Terimler](../../reference/terms.md)
 - **Tüm konular:** [Harita](../../MAP.md)

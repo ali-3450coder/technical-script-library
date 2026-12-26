@@ -4,7 +4,7 @@ guncelleme: 2026-12-25
 tags: [ders, production]
 ---
 
-# 39. Modül ve ortak kütüphane
+# 53. Modül ve ortak kütüphane
 
 Bu dersin sonunda tekrar eden fonksiyonları ortak bir dosyaya taşıyacak, Bash'te `source`, PowerShell'de modülle güvenle yükleyecek ve betiğinin hangi sürümde çalıştığını denetleyeceksin.
 
@@ -71,7 +71,7 @@ Kütüphane yüklenince iş yapmasın, `exit` kullanmasın, kabuk ayarını değ
 - Klasör ve `.psd1` adı aynı olmalıdır, yoksa modül klasör yoluyla bulunmaz. `.psm1` adını `RootModule` belirler, onu da aynı tutmak okumayı kolaylaştırır.
 
 ```powershell
-$d = Join-Path $env:TEMP 'ders39'
+$d = Join-Path $env:TEMP 'ders53'
 $m = Join-Path $d 'TslGunluk'
 $null = New-Item -ItemType Directory $m
 @'
@@ -163,9 +163,9 @@ Destekleyeceğin sürümleri betik kartına yaz ve yalnız denediğini iddia et.
 
 ## Betik görevin
 
-- **Görev:** 36. derste yazdığın günlük fonksiyonunu ortak kütüphaneye taşı ve yanına bir onay fonksiyonu ekle. Eski iki dosyayı sil.
+- **Görev:** 50. derste yazdığın günlük fonksiyonunu ortak kütüphaneye taşı ve yanına bir onay fonksiyonu ekle. Eski iki dosyayı sil.
 - **Dosya:** `scripts/lib/common.sh` ve `scripts/lib/TslCommon/TslCommon.psm1`, `.psd1`
-- **Gereksinimler:** İki fonksiyon verir. Günlük, 36. dersteki ölçütleri korur. Onay: soruyu sorar, `evet` ya da `hayır` döndürür, varsayılan yanıt "hayır"dır, otomasyon için soruyu atlatan bir seçeneği vardır. Yüklenince ekrana bir şey yazmaz ve ayar değiştirmez.
+- **Gereksinimler:** İki fonksiyon verir. Günlük, 50. dersteki ölçütleri korur. Onay: soruyu sorar, `evet` ya da `hayır` döndürür, varsayılan yanıt "hayır"dır, otomasyon için soruyu atlatan bir seçeneği vardır. Yüklenince ekrana bir şey yazmaz ve ayar değiştirmez.
 - **Bitti sayılması için:**
   1. Önceki betiklerinden biri kütüphaneyi kullanıyor, başka bir klasörden çağrılınca da çalışıyor.
   2. Girdi yoksa onay takılmıyor, "hayır" sayıyor. Bash'te `< /dev/null`, PowerShell'de `powershell -NonInteractive -File ...` ile dene. İkincisinde `Read-Host` hata fırlatır, onu yakala.
@@ -183,7 +183,7 @@ Destekleyeceğin sürümleri betik kartına yaz ve yalnız denediğini iddia et.
 
 ---
 
-- **Önceki:** [Güvenli betik yazma](38-guvenli-betik.md)
-- **Sonraki:** [Bitirme projesi: betiğini yayımla](40-bitirme-projesi.md)
+- **Önceki:** [Güvenli betik yazma](52-guvenli-betik.md)
+- **Sonraki:** [Depo yönetimi ve güvenli CI](54-depo-yonetimi.md)
 - **Hızlı rehber:** [Betik yazma](../../reference/scripting.md) · [Terimler](../../reference/terms.md)
 - **Tüm konular:** [Harita](../../MAP.md)

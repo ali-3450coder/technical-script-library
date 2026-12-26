@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, workflow]
 ---
 
@@ -47,11 +47,9 @@ Bu komutların hiçbiri dosyayı değiştirmez, sonucu ekrana yazar. PowerShell'
 
 ## Uygulama 1: CSV'den sütun ve toplam
 
-`adet` ile `fiyat` sütunlarını çarpıp toplayacaksın. İki satır var: 3 x 10 ve 2 x 25.
+`adet` ile `fiyat` sütunlarını çarpıp toplayacaksın. İki satır var: 3 x 10 ve 2 x 25. **Tahmin:** Toplam kaç, ekrana kaç ürün satırı gelir?
 
-**CMD**
-
-Bu bloğu `toplam.cmd` adıyla kaydedip çalıştır. Pencereye doğrudan yazarsan `%%a` yerine `%a` kullan. `set /a` yalnız tam sayı hesaplar.
+**CMD:** Bu bloğu `toplam.cmd` adıyla kaydedip çalıştır. Pencereye doğrudan yazarsan `%%a` yerine `%a` kullan. `set /a` yalnız tam sayı hesaplar.
 
 ```bat
 cd /d %TEMP%
@@ -74,8 +72,7 @@ Set-Location $env:TEMP
 Set-Content satis.csv 'urun,adet,fiyat', 'kalem,3,10', 'defter,2,25'
 $satirlar = Import-Csv satis.csv
 $satirlar | Select-Object urun, adet
-$toplam = 0
-foreach ($s in $satirlar) { $toplam += [int]$s.adet * [int]$s.fiyat }
+$toplam = 0; foreach ($s in $satirlar) { $toplam += [int]$s.adet * [int]$s.fiyat }
 "Toplam: $toplam"
 Remove-Item satis.csv
 ```
@@ -87,76 +84,122 @@ d=$(mktemp -d) && cd "$d"
 printf 'urun,adet,fiyat\nkalem,3,10\ndefter,2,25\n' > satis.csv
 awk -F, 'NR > 1 { print $1, $2 }' satis.csv
 awk -F, 'NR > 1 { toplam += $2 * $3 } END { print "Toplam:", toplam }' satis.csv
-cd / && rm -rf "$d"
+cd / && rm -r -- "$d"
 ```
 
-Üçünde de `Toplam: 80` görmelisin. `awk` satırı sütunlara böler: `-F,` ayırıcı, `$1` ilk sütun, `NR > 1` başlığı atla, `END` dosya bitince çalışır. CMD'de `for /f` dosyayı satır satır okur: `skip=1` başlığı atlar, `delims=,` virgülden böler, `tokens=1-3` ilk üç sütunu sırayla `%%a`, `%%b` ve `%%c` içine koyar.
+<details><summary>Beklenen</summary>
 
-`Import-Csv` tırnak içindeki virgülü tanır. `awk -F,` ve `for /f` tanımaz: `"Kalem, mavi",3,10` satırında sütunlar kayar. Böyle dosyada PowerShell ya da bir CSV kütüphanesi kullan.
+İki ürün satırı ve üçünde de `Toplam: 80`. **Farklıysa:** Başlık satırı da hesaba girmiş olabilir, `skip=1` ya da `NR > 1` koşuluna bak.
+
+</details>
+
+`awk` satırı sütunlara böler: `-F,` ayırıcı, `$1` ilk sütun, `NR > 1` başlığı atla, `END` dosya bitince çalışır. CMD'de `for /f` dosyayı satır satır okur: `skip=1` başlığı atlar, `delims=,` virgülden böler, `tokens=1-3` ilk üç sütunu sırayla `%%a`, `%%b` ve `%%c` içine koyar.
+
+**Bilerek boz.** Ürün adına virgül koy. **Tahmin:** 3 x 10 için `awk` yine 30 mu der?
+
+```bash
+printf '"Kalem, mavi",3,10\n' | awk -F, '{ print "Sütun 2:", $2; print "Toplam:", $2 * $3 }'
+```
+
+<details><summary>Beklenen</summary>
+
+`Sütun 2:  mavi"` ve `Toplam: 0`. Sütunlar kaydı, sayı olmayan metin sıfır sayıldı ve hiçbir hata çıkmadı. `awk -F,` ve `for /f` tırnağı tanımaz, `Import-Csv` tanır. Böyle dosyada PowerShell ya da bir CSV kütüphanesi kullan.
+
+</details>
 
 ## Uygulama 2: Toplu değiştirme
 
-İki ayar dosyasında `eski.example.com` adını değiştireceksin. CMD'nin yerleşik bir değiştirme komutu yok, orada aramayı `findstr` ile yap, değiştirmeyi PowerShell'e bırak.
+İki ayar dosyasında `eski.example.com` adını değiştireceksin. CMD'nin yerleşik değiştirme komutu yok, orada `findstr` ile ara, değiştirmeyi PowerShell'e bırak. Bir kabuk seç, adımları aynı pencerede sırayla çalıştır.
 
-**PowerShell**
+### 1. Kur
 
 ```powershell
-Set-Location $env:TEMP
-New-Item -ItemType Directory metin-deneme | Out-Null
-Set-Location metin-deneme
+$d = Join-Path $env:TEMP 'ders27'; New-Item -ItemType Directory -Force $d | Out-Null; Set-Location $d
 Set-Content a.conf 'sunucu=eski.example.com', 'port=8080'
 Set-Content b.conf 'sunucu=eski.example.com', 'port=9090'
-$desen = 'eski\.example\.com'
-
-# 1. Önizle
-Get-ChildItem *.conf | Select-String $desen | ForEach-Object {
-    '{0}:{1}  {2}  ->  {3}' -f $_.Filename, $_.LineNumber, $_.Line, ($_.Line -replace $desen, 'yeni.example.com')
-}
-
-# 2. Yedekle ve değiştir
-Get-ChildItem *.conf | Where-Object { Select-String $desen $_ -Quiet } | ForEach-Object {
-    Copy-Item $_.FullName "$($_.FullName).yedek"
-    $metin = [IO.File]::ReadAllText($_.FullName)
-    [IO.File]::WriteAllText($_.FullName, ($metin -replace $desen, 'yeni.example.com'))
-}
-
-# 3. Doğrula
-Select-String 'example' *.conf
-Set-Location ..
-Remove-Item metin-deneme -Recurse
+$desen = 'eski\.example\.com'; $yeni = 'yeni.example.com'
 ```
-
-**Bash**
 
 ```bash
 d=$(mktemp -d) && cd "$d"
 printf 'sunucu=eski.example.com\nport=8080\n' > a.conf
 printf 'sunucu=eski.example.com\nport=9090\n' > b.conf
+```
 
-# 1. Önizle
+### 2. Önizle
+
+**Tahmin:** Kaç satır değişecek, `port` satırları görünecek mi?
+
+```powershell
+Get-ChildItem *.conf | Select-String $desen | ForEach-Object {
+    '{0}:{1}  {2}  ->  {3}' -f $_.Filename, $_.LineNumber, $_.Line, ($_.Line -replace $desen, $yeni)
+}
+```
+
+```bash
 for f in *.conf; do
     sed 's/eski\.example\.com/yeni.example.com/g' "$f" | diff "$f" - || true
 done
-
-# 2. Yedekle ve değiştir
-sed -i.yedek 's/eski\.example\.com/yeni.example.com/g' ./*.conf
-
-# 3. Doğrula
-grep -n 'example' ./*.conf
-ls
-cd / && rm -rf "$d"
 ```
 
-Birinci adımdaki `-f`, soldaki metnin `{0}`, `{1}` gibi yerlerine sağdaki değerleri sırayla koyar. PowerShell önizlemesi:
+<details><summary>Beklenen</summary>
+
+İki satır, `port` yok. PowerShell'de `-f`, soldaki `{0}`, `{1}` yerlerine sağdaki değerleri sırayla koyar:
 
 ```text
 a.conf:1  sunucu=eski.example.com  ->  sunucu=yeni.example.com
 b.conf:1  sunucu=eski.example.com  ->  sunucu=yeni.example.com
 ```
 
-Bash önizlemesinde `<` eski, `>` yeni satırdır. Beklemediğin bir satır görürsen ikinci adıma geçme, deseni daralt.
+Bash'te `<` eski, `>` yeni satırdır. **Farklıysa:** Beklemediğin satır varsa sonraki adıma geçme, deseni daralt.
 
-`ReadAllText` ve `WriteAllText` burada bilerek kullanıldı. PowerShell 5.1'de `Get-Content` ile `Set-Content` BOM'suz UTF-8 dosyadaki Türkçe harfleri bozabilir. Bu yöntem dosya başındaki BOM işaretini siler. BOM'lu dosyada `WriteAllText` çağrısına üçüncü değer olarak `(New-Object Text.UTF8Encoding $true)` ekle. Dosyan UTF-8 değilse önce kopyasında dene. Git deposunda çalışıyorsan başlamadan `git status` temiz olsun, sonunda `git diff` oku.
+</details>
+
+### 3. Yedekle, değiştir, doğrula
+
+**Tahmin:** Klasörde kaç dosya olacak?
+
+```powershell
+Get-ChildItem *.conf | Where-Object { Select-String $desen $_ -Quiet } | ForEach-Object {
+    Copy-Item $_.FullName "$($_.FullName).yedek"
+    $metin = [IO.File]::ReadAllText($_.FullName)
+    [IO.File]::WriteAllText($_.FullName, ($metin -replace $desen, $yeni))
+}
+Select-String 'example' *.conf; (Get-ChildItem).Count
+```
+
+```bash
+sed -i.yedek 's/eski\.example\.com/yeni.example.com/g' ./*.conf
+grep -n 'example' ./*.conf; ls
+```
+
+<details><summary>Beklenen</summary>
+
+İki `yeni.example.com` satırı ve dört dosya: iki `.conf`, iki `.yedek`. **Farklıysa:** Yedeği geri kopyala, ikinci adıma dön.
+
+</details>
+
+### 4. Bilerek boz, sonra temizle
+
+`eski-example.com` başka bir addır, değişmemeli. **Tahmin:** Noktaların önündeki `\` olmazsa desen onu bulur mu?
+
+```powershell
+'eski-example.com' -match $desen; 'eski-example.com' -match 'eski.example.com'
+Set-Location ..; Remove-Item $d -Recurse
+```
+
+```bash
+for p in 'eski\.example\.com' 'eski.example.com'; do echo 'eski-example.com' | grep -c "$p"; done
+cd / && rm -r -- "$d"
+```
+
+<details><summary>Beklenen</summary>
+
+PowerShell `False`, `True`. Bash `0`, `1`. İkinci desendeki yalın nokta herhangi bir karakterle eşleşti. Önizleme bu hatayı dosyaya dokunmadan gösterir.
+
+</details>
+
+PowerShell 5.1'de `Get-Content` ile `Set-Content` BOM'suz UTF-8 dosyadaki Türkçe harfleri bozabilir, `ReadAllText` ve `WriteAllText` bu yüzden kullanıldı. Bu yöntem dosya başındaki BOM işaretini siler. BOM'lu dosyada `WriteAllText` çağrısına üçüncü değer olarak `(New-Object Text.UTF8Encoding $true)` ekle. Dosyan UTF-8 değilse önce kopyasında dene. Git deposunda başlamadan `git status` temiz olsun, sonunda `git diff` oku.
 
 ## Hız kazandıran kullanım
 
@@ -175,7 +218,7 @@ Bash önizlemesinde `<` eski, `>` yeni satırdır. Beklemediğin bir satır gör
 
 1. CSV'ye üçüncü bir ürün ekle ve en pahalı ürünü yazdır.
 2. Bir metinde `2026-01-05` biçimindeki bütün tarihleri bul.
-3. Uygulama 2'de noktaların önündeki `\` işaretini kaldır. Hangi yanlış metin eşleşebilir?
+3. `10.0.0.1` adresini arayan bir desen yaz. `10.0.0.12` satırını bulmasın.
 
 ## Betik görevin
 

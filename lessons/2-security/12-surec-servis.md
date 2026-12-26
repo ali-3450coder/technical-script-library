@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, security]
 ---
 
@@ -58,6 +58,51 @@ ps -eo pid,user,%cpu,%mem,comm --sort=-%mem | head -6
 3. **Birkaç saniye bekle, hâlâ duruyorsa zorla durdur.** Program son işini yapamaz, kaydedilmemiş veri kaybolur. Linux'ta bu SIGKILL sinyalidir.
 
 `Stop-Process` nazik değildir, süreci doğrudan sonlandırır. Tanımadığın ya da `csrss`, `lsass`, `systemd` gibi sisteme ait süreçleri durdurma.
+
+## Öncelik: durdurmadan geri plana çek
+
+Uzun bir iş bilgisayarı ağırlaştırıyorsa durdurman gerekmez. İşlemci yetmediğinde sistem, önceliği yüksek sürece önce sıra verir. Öncelik düşürmek işi ancak başkası işlemci isterken yavaşlatır.
+
+Windows'ta adı `PriorityClass` olur: `Idle`, `BelowNormal`, `Normal`, `AboveNormal`, `High`. Linux'ta **nice** değeri vardır, -20 ile 19 arasındadır ve büyük sayı daha **düşük** öncelik demektir.
+
+**PowerShell**
+
+```powershell
+$p = Start-Process ping '-n 5 127.0.0.1' -WindowStyle Hidden -PassThru
+$p.PriorityClass = 'BelowNormal'
+$p.Refresh()
+$p.PriorityClass
+$p.WaitForExit()
+```
+
+**Bash**
+
+```bash
+nice -n 10 sleep 30 &
+p=$!
+sleep 1
+renice -n 15 -p "$p"
+ps -o pid,ni,comm -p "$p"
+kill "$p"
+```
+
+Bash'te `NI` sütunu `15` olur. CMD'de `start /belownormal program.exe` düşük öncelikle başlatır. Linux'ta yetkisiz kullanıcı önceliği düşürebilir ama genelde geri yükseltemez. Önceliği yükseltmek yavaş programı hızlandırmaz, `RealTime` ise bütün sistemi dondurabilir. Yavaşlığın asıl nedenini 37. derste ölçeceksin.
+
+## Terminal kapanınca süren iş
+
+Bash'te `&` ile başlattığın iş terminale bağlı kalır. Pencere kapanınca SIGHUP sinyali alıp kapanabilir. `nohup` programa bu sinyali yok saydırır, `disown` ise başlamış bir işi kabuğun listesinden çıkarır, kabuk kapanırken ona sinyal göndermez.
+
+```bash
+kayit="$(mktemp)"
+nohup sleep 30 > "$kayit" 2>&1 &
+p=$!
+disown "$p"
+ps -o pid,stat,cmd -p "$p"
+kill "$p"
+rm -- "$kayit"
+```
+
+Çıktıyı dosyaya yönlendir, yoksa sonucu göremezsin. PID değerini not al, durdurmak için gerekir. PowerShell'de `Start-Process program -WindowStyle Hidden -PassThru` ayrı bir süreç başlatır ve pencere kapanınca sürer. `Start-Job` ise PowerShell ile birlikte biter. Hiçbiri oturumu kapatınca ya da yeniden başlatınca korunmaz, bunun için 22. dersteki zamanlanmış görev gerekir. Sonradan geri dönüp ekranını görmek istediğin iş için `tmux` kullan, 23. derste göreceksin.
 
 ## Uygulama
 

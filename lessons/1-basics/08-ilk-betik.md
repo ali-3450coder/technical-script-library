@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, basics]
 ---
 
@@ -119,6 +119,21 @@ Merhaba, terminal
 ```
 
 Bir de `exit 0` yerine `exit 3` yazıp dene. Selam aynı kalır, kod değişir.
+
+### Betiğini Git ile sakla
+
+Betiğin çalışıyor. Yarın bozarsan bugünkü hâline dönebilmek için onu kaydet. Bu dört satır üç kabukta aynıdır. Kendi betiklerini tuttuğun kalıcı klasörde çalıştır, `ders08` silindi:
+
+```bash
+git init -b main
+git add .
+git commit -m "ilk betik"
+git log --oneline
+```
+
+`git init` klasörde geçmiş tutmaya başlar, `git add .` klasördeki bütün dosyaları seçer, `git commit` o anki hâli kaydeder, `git log` kayıtları listeler. Klasörde parola yazan bir dosya varsa önce onu çıkar.
+
+`git` bulunamadıysa ya da `Author identity unknown` yazdıysa önce [24. dersteki](../4-workflow/24-git-temelleri.md#ilk-kurulum) kurulumu ve kimlik ayarını yap. Mantığını ve geri dönmeyi de orada öğreneceksin.
 
 ## Hız kazandıran kullanım
 

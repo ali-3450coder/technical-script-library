@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, sysadmin]
 ---
 
@@ -26,6 +26,26 @@ Disk dolunca güncelleme yarım kalır, programlar kayıt yapamaz. Panikle rastg
 - `-x` ve `-xdev` aramayı aynı disk bölümünde tutar. WSL'de `/mnt/c` altına dalmayı böyle önlersin.
 
 Üstten başla, en büyük klasöre gir, aynı ölçümü orada yinele. Birkaç adımda nedene ulaşırsın.
+
+## Dolan şey disk mi, bölüm mü?
+
+Doluluk aygıtın değil, dosya sisteminin ölçüsüdür. Bir **fiziksel disk** birkaç **bölüme** ayrılabilir. Her bölüm Windows'ta bir harfte, Linux'ta bir **bağlama noktasında** (klasörde) görünür. `C:` doluyken aynı diskteki `D:` boş olabilir.
+
+**PowerShell**
+
+```powershell
+Get-PhysicalDisk | Format-Table DeviceId, FriendlyName, MediaType, Size
+Get-Partition | Format-Table DiskNumber, PartitionNumber, DriveLetter, Size
+```
+
+**Bash**
+
+```bash
+lsblk
+df -h /
+```
+
+`DiskNumber`, bölümün hangi diskte olduğunu gösterir. `lsblk` bölümleri diskin altında ağaç gibi çizer, WSL'de yalnız sanal diskler görünür. Harfsiz küçük bölümler açılış ve kurtarma içindir, yer açmak için silinmez. Disk sağlığı ve bölümler [38. derste](../5-hardware/38-disk-sagligi-bolum.md).
 
 ## Neyi silebilirsin?
 

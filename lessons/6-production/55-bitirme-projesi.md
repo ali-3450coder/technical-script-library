@@ -4,7 +4,7 @@ guncelleme: 2026-12-25
 tags: [ders, production]
 ---
 
-# 40. Bitirme projesi: betiğini yayımla
+# 55. Bitirme projesi: betiğini yayımla
 
 Bu dersin sonunda kütüphanenin en kapsamlı betiğini kendin tasarlayacak, test edecek ve sürüm numarasıyla yayımlayacaksın.
 
@@ -72,7 +72,7 @@ Her bölüm için aynı döngüyü kur: sahte veriyi gerçeğiyle değiştir, ç
 
 - Uzun süren bölüme zaman aşımı koy. Güncelleme sorgusu ağa çıkar ve dakikalarca sürebilir.
 - Okunamayan klasörü say ve raporda yaz. Sessizce atlanan veri yanlış karar verdirir.
-- Ortak günlük kodunu [39. derste](39-modul-kutuphane.md) yazdığın kütüphaneden al.
+- Ortak günlük kodunu [53. derste](53-modul-kutuphane.md) yazdığın kütüphaneden al.
 - Bir commit'in açıklaması "ve" ile uzuyorsa onu ikiye böl.
 
 ## Aşama 5: Bozmaya çalış
@@ -86,7 +86,7 @@ Testleri üç grupta yaz. Hazır liste bir başlangıçtır:
 | Ortam | Ağ kapalı, yetki yok, güncelleme aracı kurulu değil | Diğer bölümler geliyor, kod 3 |
 | Kesinti | `Ctrl+C`, aynı rapor dosyasına aynı anda iki kopya | Eski rapor bozulmuyor, yarım rapor ve geçici dosya kalmıyor |
 
-Ağı gerçekten kapatmadan da deneyebilirsin: güncelleme komutunu çağıran fonksiyonu testte hata veren bir sahtesiyle değiştir. Sonra statik analiz: `shellcheck`, `Invoke-ScriptAnalyzer` ve [38. derste](38-guvenli-betik.md) yazdığın `script-audit`. Susturduğun her uyarının yanına nedenini yaz. Hepsini [CI'ya](../4-workflow/30-test-ci.md) ekle.
+Ağı gerçekten kapatmadan da deneyebilirsin: güncelleme komutunu çağıran fonksiyonu testte hata veren bir sahtesiyle değiştir. Sonra statik analiz: `shellcheck`, `Invoke-ScriptAnalyzer` ve [52. derste](52-guvenli-betik.md) yazdığın `script-audit`. Susturduğun her uyarının yanına nedenini yaz. Hepsini [CI'ya](../4-workflow/30-test-ci.md) ekle.
 
 ## Aşama 6: Kartını yaz ve denet
 
@@ -197,6 +197,6 @@ Buradan sonra iki yol var. Kendi işinde her hafta tekrarladığın bir şeyi se
 
 ---
 
-- **Önceki:** [Modül ve ortak kütüphane](39-modul-kutuphane.md)
+- **Önceki:** [Depo yönetimi ve güvenli CI](54-depo-yonetimi.md)
 - **Hızlı rehber:** [Betik yazma](../../reference/scripting.md) · [Terimler](../../reference/terms.md)
 - **Tüm konular:** [Harita](../../MAP.md)

@@ -1,12 +1,12 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, security]
 ---
 
 # 11. Kullanıcılar ve izinler
 
-Bu dersin sonunda bir dosyaya kimin erişebildiğini okuyacak, izni değiştirip geri alacak ve yönetici hesaplarını listeleyeceksin.
+Bu dersin sonunda bir dosyaya kimin erişebildiğini okuyacak, izni ve sahipliği değiştirip geri alacak, yönetici hesaplarını listeleyeceksin.
 
 ## Neden önemli?
 
@@ -67,6 +67,49 @@ not.txt NT AUTHORITY\SYSTEM:(I)(F)
 ```
 
 `F` tam denetim, `M` değiştirme, `RX` okuma ve çalıştırma, `R` okumadır. `(I)` iznin üst klasörden devralındığını söyler. `DENY` gördüğün satır erişimi engeller.
+
+## Sahiplik
+
+İznin yanında bir de **sahip** vardır. Sahip, dosyanın izinlerini değiştirebilen kişidir. Dosyayı kim oluşturursa sahibi odur. Yönetici terminalinde oluşturduğun dosyanın sahibi bu yüzden sen olmayabilirsin ve sonradan "erişim reddedildi" görürsün.
+
+`ls -l` çıktısındaki ilk ad sahip, ikincisi gruptur: `-rw-r----- 1 ali ali`.
+
+| İş | CMD | PowerShell | Bash |
+| :--- | :--- | :--- | :--- |
+| Sahibi gör | `dir /q not.txt` | `(Get-Acl not.txt).Owner` | `stat -c '%U:%G' not.txt` |
+| Sahibi değiştir | `icacls not.txt /setowner "ali"` | `icacls not.txt /setowner "ali"` | `sudo chown ali not.txt` |
+| Grubu değiştir | Yok | Yok | `chgrp proje not.txt` |
+| Sahipliği üstüne al | `takeown /f not.txt` | `takeown /f not.txt` | `sudo chown "$USER" not.txt` |
+
+Linux'ta dosyayı başkasına vermek root yetkisi ister. Grubu ise üyesi olduğun bir grupla kendin değiştirebilirsin. `takeown` ve `/setowner` yalnız sahibi değiştirir, izin satırlarına dokunmaz. Sahipliği başka hesaba vermek ya da sana ait olmayan dosyanın sahipliğini almak yönetici terminali gerektirir.
+
+Tek kullanıcıya ek izin vermek için sahibi değiştirmen gerekmez. Linux'ta `setfacl -m u:veli:r not.txt` bunu yapar, `setfacl -x u:veli not.txt` geri alır. Komut `acl` paketiyle gelir.
+
+Geri alabilmek için **önce eski sahibi yaz**. Kendi deneme dosyanda:
+
+```bash
+# Yönetici gerekir
+f=$(mktemp)
+eski=$(stat -c '%u:%g' "$f"); echo "$eski"
+sudo chown root:root "$f"; ls -l "$f"
+sudo chown "$eski" "$f"; ls -l "$f"
+rm "$f"
+```
+
+```powershell
+# Yönetici gerekir
+$f = New-Item "$env:TEMP\ders11-sahip.txt" -Force
+$eski = (Get-Acl $f).Owner; $eski
+icacls $f /setowner $env:USERNAME
+(Get-Acl $f).Owner
+icacls $f /setowner $eski
+Remove-Item $f
+```
+
+Yönetici terminalinde yeni dosya `BUILTIN\Administrators` sahibiyle oluşur; ortadaki satır sahibi kendi hesabına çevirir, son satır eskisine döndürür. Yönetici grubunu SID ile vermek gerekirse `*S-1-5-32-544` kullanılır.
+
+> [!CAUTION]
+> `sudo chown -R ali /` ya da `/usr` gibi bir satır, alttaki bütün dosyaların sahibini değiştirir. `sudo` ve SSH bozulur, eski sahiplerin toplu listesi olmadığı için geri dönüş çoğu zaman yedek ya da yeniden kurulumdur. `takeown /r` de `C:\Windows` üzerinde aynı zararı verir. Özyinelemeli komutu yalnız kendi klasöründe ve tam yolla çalıştır.
 
 ## Uygulama
 
@@ -157,6 +200,7 @@ Listedeki her hesabı tanıyor musun? Tanımadığını hemen silme. Önce ne za
 
 - **`Get-LocalGroupMember` hata veriyor:** Grupta silinmiş bir hesabın kaydı kalmış olabilir. `net localgroup` ile listele.
 - **"Erişim reddedildi" yazıyor:** Önce izni oku. Doğrudan yönetici olmaya ya da `sudo` yazmaya geçme.
+- **`sudo` ile açtığım dosyayı kaydedemiyorum:** Sahibi `root` olmuştur. `ls -l` ile bak, yalnız o dosyayı `sudo chown "$USER" dosya` ile geri al.
 - **`chmod 777` sorunu çözdü:** Dosyayı herkese açtın, eksik olan tek izni bulup yalnız onu ver.
 - **WSL'de `/mnt/c` altında `chmod` etkisiz:** Windows dosyalarında Linux izinleri varsayılan olarak saklanmaz. Denemeyi ev klasöründe yap.
 
@@ -165,6 +209,7 @@ Listedeki her hesabı tanıyor musun? Tanımadığını hemen silme. Önce ne za
 1. `rwxr-x---` iznini sayıya çevir, sonra bir deneme dosyasında `stat -c %a` ile doğrula.
 2. Belgeler klasöründe hangi grupların okuma izni olduğunu bul.
 3. Yönetici grubunda olup devre dışı duran bir hesap var mı, bul.
+4. Ev klasöründe sahibi sen olmayan dosyaları listele: `find ~ ! -user "$USER"`. Çıkan varsa nasıl oluşmuş olabilir?
 
 ## Betik görevin
 

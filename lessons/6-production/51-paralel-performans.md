@@ -4,7 +4,7 @@ guncelleme: 2026-12-25
 tags: [ders, production]
 ---
 
-# 37. Performans ve paralel çalışma
+# 51. Performans ve paralel çalışma
 
 Bu dersin sonunda betiğinin nerede zaman kaybettiğini ölçecek, gereksiz işi kaldıracak ve bekleyen işleri sınırlı sayıda yan yana yürüteceksin.
 
@@ -79,7 +79,7 @@ time printf '%s\0' web posta 'dosya sunucusu' yedek |
   xargs -0 -n1 -P4 bash -c 'denetle "$1"' _
 ```
 
-Dört saniyelik iş yaklaşık bir saniyede biter, satırların sırası her seferinde değişebilir. Değer, `bash -c` metninin içine değil sonuna argüman olarak verildi. Nedeni [sonraki derste](38-guvenli-betik.md). `export -f` fonksiyonu yeni Bash süreçlerine geçirir. Süreçlerden biri 1-125 arası bir kodla biterse `xargs` 123 koduyla çıkar, hangisinin bozulduğunu söylemez.
+Dört saniyelik iş yaklaşık bir saniyede biter, satırların sırası her seferinde değişebilir. Değer, `bash -c` metninin içine değil sonuna argüman olarak verildi. Nedeni [sonraki derste](52-guvenli-betik.md). `export -f` fonksiyonu yeni Bash süreçlerine geçirir. Süreçlerden biri 1-125 arası bir kodla biterse `xargs` 123 koduyla çıkar, hangisinin bozulduğunu söylemez.
 
 `&` komutu arka plana gönderir, `$!` onun süreç numarasını verir. Tek başına `wait` hepsini bekler ama hataları yutar ve 0 döndürür. Çıkış kodu için numarayla bekle:
 
@@ -148,7 +148,7 @@ echo "Ayrı dosyalar: $(cat sonuc.* | wc -l)"
 cd / && rm -r -- "$d"
 ```
 
-Ortak dosyada 20 yerine 1 ya da ona yakın bir sayı kalır, ayrı dosyalarda 20 sonuç vardır. **Her iş kendi sonucunu yazsın, birleştirmeyi en son tek süreç yapsın.** Ortak kaynak şartsa [35. dersteki](35-saglam-betik.md) kilidi kullan. Uzun çıktılar ekranda da birbirine karışabilir, aynı kural onu da çözer.
+Ortak dosyada 20 yerine 1 ya da ona yakın bir sayı kalır, ayrı dosyalarda 20 sonuç vardır. **Her iş kendi sonucunu yazsın, birleştirmeyi en son tek süreç yapsın.** Ortak kaynak şartsa [49. dersteki](49-saglam-betik.md) kilidi kullan. Uzun çıktılar ekranda da birbirine karışabilir, aynı kural onu da çözer.
 
 ## Ne zaman paralel yapılmaz?
 
@@ -197,7 +197,7 @@ Sınır için 4 ile başla, ölç, süre düşmeyince artırmayı bırak. İşle
 
 ---
 
-- **Önceki:** [Hata ayıklama ve günlük tutma](36-hata-ayiklama.md)
-- **Sonraki:** [Güvenli betik yazma](38-guvenli-betik.md)
+- **Önceki:** [Hata ayıklama ve günlük tutma](50-hata-ayiklama.md)
+- **Sonraki:** [Güvenli betik yazma](52-guvenli-betik.md)
 - **Hızlı rehber:** [Betik yazma](../../reference/scripting.md) · [Terimler](../../reference/terms.md)
 - **Tüm konular:** [Harita](../../MAP.md)

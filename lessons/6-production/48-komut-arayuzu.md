@@ -4,7 +4,7 @@ guncelleme: 2026-12-25
 tags: [ders, production]
 ---
 
-# 34. Profesyonel komut arayüzü
+# 48. Profesyonel komut arayüzü
 
 Bu dersin sonunda betiğin, onu hiç görmemiş birinin yalnız yardım metnini okuyarak kullanabileceği bir komuta dönüşecek.
 
@@ -127,7 +127,7 @@ function Remove-EskiRapor {
     }
   }
 }
-$k = (New-Item -ItemType Directory "$env:TEMP\ders34").FullName
+$k = (New-Item -ItemType Directory "$env:TEMP\ders48").FullName
 Set-Content "$k\bugun.log" 'x'
 (Get-Help Remove-EskiRapor).Synopsis
 Remove-EskiRapor -Klasor $k -Hepsi -WhatIf
@@ -201,7 +201,7 @@ Sonra `:oku` bölümüne `/yardim` ekle: kullanım satırını yazsın ve `0` il
 
 ---
 
-- **Önceki:** [Nesne ve metin akışıyla çalışma](33-nesne-akis.md)
-- **Sonraki:** [Sağlam betik: temizlik, kilit, yeniden deneme](35-saglam-betik.md)
+- **Önceki:** [Nesne ve metin akışıyla çalışma](47-nesne-akis.md)
+- **Sonraki:** [Sağlam betik: temizlik, kilit, yeniden deneme](49-saglam-betik.md)
 - **Hızlı rehber:** [Betik yazma](../../reference/scripting.md) · [Terimler](../../reference/terms.md)
 - **Tüm konular:** [Harita](../../MAP.md)

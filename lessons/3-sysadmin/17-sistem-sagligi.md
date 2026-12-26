@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-25
+guncelleme: 2026-12-26
 tags: [ders, sysadmin]
 ---
 
@@ -32,6 +32,30 @@ Bu dersin sonunda bir makinenin işlemci, bellek, disk ve çalışma süresini b
 - **Çalışma süresi:** Windows'ta Hızlı Başlatma açıksa "Kapat" süreyi sıfırlamayabilir, "Yeniden başlat" sıfırlar.
 
 Tek ölçüm yalnızca o anı gösterir. Karar vermeden önce birkaç dakika arayla yeniden bak.
+
+### Şu anki yük
+
+Yukarıdaki değerler makinenin ne kadar dolu olduğunu söyler. "Şu anda kim çalışıyor?" sorusu için anlık yüke bak:
+
+**PowerShell**
+
+```powershell
+$c = Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'"
+$b = Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory
+$d = Get-CimInstance Win32_PerfFormattedData_PerfDisk_PhysicalDisk -Filter "Name='_Total'"
+"İşlemci: %$($c.PercentProcessorTime), boş bellek: $($b.AvailableMBytes) MB, disk boş süresi: %$($d.PercentIdleTime)"
+```
+
+**Bash**
+
+```bash
+uptime
+vmstat 1 3
+```
+
+`vmstat` çıktısında `us` ve `sy` çalışan, `id` boş işlemci yüzdesidir. `wa`, disk beklenirken boş kalan işlemcidir. İlk satır açılıştan beri olan ortalamadır, sonraki satırları oku. Disk boş süresi 100'e yakınsa disk rahattır.
+
+CIM sınıfları her Windows dilinde aynı adı taşır. `Get-Counter` sayaç adları ise dile göre değişir. Yavaşlığın nedenini örneklerle bulmayı [37. derste](../5-hardware/37-performans-darbogaz.md) öğreneceksin.
 
 ## İnsan için ve makine için çıktı
 

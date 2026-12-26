@@ -12,9 +12,16 @@ Bu dersin sonunda ne yapabileceğini tek cümleyle yaz.
 
 Günlük hayattan tek bir durum. İki üç cümle yeter.
 
-## Konu
+## Konu: sıfırdan uzmanlığa
 
-Kavramı kısa ve günlük dille anlat. Yeni terimi ilk geçtiği yerde açıkla.
+Şu sırayla ilerle:
+
+1. **Mantık:** Bu nedir, içeride nasıl çalışır, kural neden var? Gerekirse küçük bir `text` çizimi.
+2. **Temel kullanım:** En sık yapılan iş, üç kabukta.
+3. **Uzman kısmı:** Sınırlar, tuzaklar, bilen birinin baktığı yer.
+4. **Gerçek görev:** Uygulama ve betik görevi.
+
+Yeni terimi ilk geçtiği yerde sözlükteki tanımla açıkla.
 
 | İş | CMD | PowerShell | Bash |
 | :--- | :--- | :--- | :--- |
@@ -22,9 +29,23 @@ Kavramı kısa ve günlük dille anlat. Yeni terimi ilk geçtiği yerde açıkla
 
 ## Uygulama
 
-Zararsız bir deneme alanında, adım adım. Her terminal için çalıştırılabilir ayrı blok. Her adımdan sonra ne görmen gerektiğini yaz.
+Zararsız bir deneme klasöründe, adım adım. Klasörü ilk adım açar, son adım siler. Komut üç kabukta aynıysa tek blok yeter. Her adım aynı kalıptadır: **tahmin et, çalıştır, karşılaştır.** Etkileşimli blok 15 satırı geçmez, geçiyorsa böl. Örnek betik dosyası uzun kalabilir, önüne bir okuma sorusu koy.
 
-Yönetici yetkisi isteyen veya sistemi değiştiren bloğun ilk satırı bunu söyler: `# Yönetici gerekir` ya da `# Sistemi değiştirir`. CMD'de `rem` kullanılır. Böyle bir bloğun geri alma adımı da yazılır.
+**1. Adımın amacı.** Tek cümle. **Tahmin:** Çalıştırmadan yanıtlanacak tek soru.
+
+```bash
+echo "en çok birkaç satır komut"
+```
+
+<details><summary>Beklenen</summary>
+
+Gerçek çalıştırmadan alınmış çıktı ve kısa nedeni. **Farklıysa:** En olası neden ve ne yapılacağı.
+
+</details>
+
+**Son adım: bilerek boz.** Çalışan şeyin tek parçasını değiştir, sonucu tahmin ettir. Okuyan, o parçanın neden orada olduğunu böyle görür.
+
+Birbirine bağlı blokları aynı terminalde art arda da dene. Yönetici yetkisi isteyen veya sistemi değiştiren bloğun ilk satırı bunu söyler: `# Yönetici gerekir` ya da `# Sistemi değiştirir`. CMD'de `rem` kullanılır. Böyle bir bloğun geri alma adımı da yazılır.
 
 ## Hız kazandıran kullanım
 
