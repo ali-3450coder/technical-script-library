@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-26
+guncelleme: 2026-12-27
 tags: [ders, hardware]
 ---
 
@@ -116,6 +116,7 @@ dumpe2fs -h disk.img 2> /dev/null | grep -E 'state|Block size|Inode count'
 <details><summary>Beklenen çıktı</summary>
 
 ```text
+Allocated inode: 12
 4.2M -rw-r--r-- 1 ali ali 64M Dec 26 02:59 disk.img
 Filesystem state:         clean
 Inode count:              16384

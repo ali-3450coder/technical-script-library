@@ -42,7 +42,7 @@ Tek ölçüme güvenme, `vmstat` ve `top` ilk raporunu sayma. `Get-Counter` saya
 | Bölümler | Yok | `Get-Partition` | `lsblk -f` |
 | Bağlama noktası | `mountvol` | `Get-Volume` | `findmnt` |
 | Aşınma ve sıcaklık | Yok | `Get-PhysicalDisk \| Get-StorageReliabilityCounter` (Y) | `sudo smartctl -a /dev/nvme0` |
-| Dosya sistemi denetimi, onarmadan | `chkdsk C:` (Y) | `Repair-Volume -DriveLetter C -Scan` (Y) | `sudo fsck -n /dev/sdb1` |
+| Dosya sistemi denetimi, onarmadan | `chkdsk C:` (Y) | `chkdsk C:` (Y) | `sudo fsck -n /dev/sdb1` |
 
 `fsck` yalnız bağlı olmayan bölümde güvenilir sonuç verir. `lsblk` ile kendi disk adını bul.
 
@@ -63,7 +63,7 @@ Tek ölçüme güvenme, `vmstat` ve `top` ilk raporunu sayma. `Get-Counter` saya
 | Sorunlu aygıtlar | `pnputil /enum-devices /problem` | `Get-CimInstance Win32_PnPEntity -Filter 'ConfigManagerErrorCode<>0'` | `sudo dmesg --level=err,warn` |
 | Aygıt ve kullandığı sürücü | `pnputil /enum-devices /connected /drivers` | `Get-CimInstance Win32_PnPSignedDriver \| Select-Object DeviceName, DriverVersion` | `lspci -nnk` |
 | USB aygıtları | `pnputil /enum-devices /connected /class USB` | `Get-PnpDevice -Class USB -PresentOnly` | `lsusb` |
-| Yüklü sürücü paketleri | `pnputil /enum-drivers` (Y) | `pnputil /enum-drivers` (Y) | `lsmod` |
+| Yüklü sürücü paketleri | `pnputil /enum-drivers` | `pnputil /enum-drivers` | `lsmod` |
 
 ### Sistem dosyaları ve açılış
 

@@ -204,7 +204,7 @@ if ($Mode -eq 'Create') {
     ConvertTo-AsciiJson -InputObject $summary
     return
   }
-  $summary
+  $summary | Select-Object Mode, Path, Manifest, FileCount, @{ Name = 'Status'; Expression = { 'created' } }
   return
 }
 
@@ -266,6 +266,7 @@ if ($DryRun -or $WhatIfPreference) {
 $modified = New-Object 'System.Collections.Generic.List[string]'
 $added = New-Object 'System.Collections.Generic.List[string]'
 $removed = New-Object 'System.Collections.Generic.List[string]'
+$actualHashes = @{}
 
 try {
   foreach ($rel in $scan.Keys) {
@@ -275,6 +276,7 @@ try {
       $actualHash = (Get-FileHash -LiteralPath $scan.Map[$rel] -Algorithm SHA256 -ErrorAction Stop).Hash.ToLowerInvariant()
       if ($actualHash -ne $manifestMap[$rel]) {
         $modified.Add($rel)
+        $actualHashes[$rel] = $actualHash
       }
     }
   }
@@ -312,15 +314,17 @@ if (-not $hasChanges) {
   exit 0
 }
 
+# Five properties force list view. PowerShell 5.1 buffers table view, and the
+# exit statement below would discard the buffered rows.
 $rows = New-Object 'System.Collections.Generic.List[object]'
 foreach ($item in $modified) {
-  $rows.Add([pscustomobject]@{ Status = 'Modified'; File = $item })
+  $rows.Add([pscustomobject]@{ Status = 'Modified'; File = $item; Folder = $rootFull; Expected = $manifestMap[$item]; Actual = $actualHashes[$item] })
 }
 foreach ($item in $added) {
-  $rows.Add([pscustomobject]@{ Status = 'Added'; File = $item })
+  $rows.Add([pscustomobject]@{ Status = 'Added'; File = $item; Folder = $rootFull; Expected = '-'; Actual = 'not in manifest' })
 }
 foreach ($item in $removed) {
-  $rows.Add([pscustomobject]@{ Status = 'Removed'; File = $item })
+  $rows.Add([pscustomobject]@{ Status = 'Removed'; File = $item; Folder = $rootFull; Expected = $manifestMap[$item]; Actual = 'missing' })
 }
 $rows.ToArray()
 exit 1

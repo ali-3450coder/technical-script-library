@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-26
+guncelleme: 2026-12-27
 tags: [ders, hardware]
 ---
 
@@ -187,8 +187,8 @@ try {
 
 ## Hız kazandıran kullanım
 
-- Pil raporunu almadan bugünkü kapasite ve döngü (yönetici): `Get-CimInstance -Namespace root\wmi BatteryFullChargedCapacity` ve `BatteryCycleCount`.
-- Prizde misin? (yönetici): `(Get-CimInstance -Namespace root\wmi BatteryStatus).PowerOnline`
+- Pil raporunu almadan bugünkü kapasite ve döngü (erişim reddedilirse yönetici terminalinde dene): `Get-CimInstance -Namespace root\wmi BatteryFullChargedCapacity` ve `BatteryCycleCount`.
+- Prizde misin? `(Get-CimInstance -Namespace root\wmi BatteryStatus).PowerOnline`
 - Ekran kartını iki saniyede bir izle: `nvidia-smi --query-gpu=temperature.gpu,power.draw --format=csv -l 2`. Çıkmak için `Ctrl + C`.
 
 ## Sık karşılaşılan sorunlar

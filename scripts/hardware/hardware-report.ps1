@@ -602,6 +602,25 @@ $report = [pscustomobject]@{
 if ($Json) {
   Write-Output (ConvertTo-AsciiJson -InputObject $report)
 } else {
+  # Nested sections stay objects for the pipeline, but print as readable text.
+  $sections = @($report.PSObject.Properties | ForEach-Object { $_.Value })
+  foreach ($item in @($sections | ForEach-Object { $_ })) {
+    if ($item -isnot [System.Management.Automation.PSCustomObject]) { continue }
+    $parts = foreach ($prop in $item.PSObject.Properties) {
+      if ($prop.Value -is [array]) {
+        $rows = foreach ($row in $prop.Value) {
+          if ($row -is [System.Management.Automation.PSCustomObject]) {
+            (@($row.PSObject.Properties | ForEach-Object { '{0} {1}' -f $_.Name, $_.Value }) -join ' ')
+          } else { [string]$row }
+        }
+        '{0}: [{1}]' -f $prop.Name, (@($rows) -join '; ')
+      } else {
+        '{0}: {1}' -f $prop.Name, $prop.Value
+      }
+    }
+    $text = @($parts) -join ' | '
+    $item | Add-Member -MemberType ScriptMethod -Name ToString -Value { $text }.GetNewClosure() -Force
+  }
   $report
 }
 exit 0

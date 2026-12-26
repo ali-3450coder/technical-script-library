@@ -135,9 +135,9 @@ function Read-SshdConfigFile {
       continue
     }
 
-    # OpenSSH uses first-match-wins semantics.
+    # OpenSSH uses first-match-wins semantics, so nothing after an unreadable Include can be trusted.
     if ($key -in @('passwordauthentication', 'permitrootlogin', 'pubkeyauthentication')) {
-      if (-not $Directives.ContainsKey($key)) {
+      if (-not $State.UnreadableInclude -and -not $Directives.ContainsKey($key)) {
         $cleanVal = $val.Trim('"', "'")
         $firstTok = ($cleanVal -split '\s+')[0].ToLowerInvariant()
         $Directives[$key] = $firstTok
@@ -386,7 +386,12 @@ if ($Json) {
   }
   Write-Output (ConvertTo-AsciiJson -InputObject $report)
 } else {
-  $findingArray
+  # Five properties force list view. PowerShell 5.1 buffers table view, and the
+  # exit statement below would discard the buffered rows.
+  $findingArray | Select-Object Scope, Check, Status, Detail, @{
+    Name       = 'Source'
+    Expression = { if ($_.Scope -eq 'Server') { $ConfigPath } else { $SshDir } }
+  }
 }
 
 if ($warnCount -gt 0) {

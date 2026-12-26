@@ -16,7 +16,7 @@ Sorununu bul, ilk komutu çalıştır, sonuca göre derse geç. Buradaki komutla
 | Her şey ağırlaştı | `Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'"` | `vmstat 1 5` | İşlemci yükü sürekli 90 üstündeyse suçlu süreci ara. Düşükse belleğe ve diske bak. | [37](../lessons/5-hardware/37-performans-darbogaz.md) |
 | Fan susmuyor | `Get-Process \| Sort-Object CPU -Descending \| Select-Object -First 5` | `ps aux --sort=-%cpu \| head` | En çok işlemci süresi harcayan süreç. Anlık yük için derse bak. | [37](../lessons/5-hardware/37-performans-darbogaz.md), [39](../lessons/5-hardware/39-guc-pil-sicaklik.md) |
 | Bellek doluyor | `Get-Process \| Sort-Object WS -Descending \| Select-Object -First 5` | `free -h` | Linux'ta `available` sütunu önemlidir, `free` değil. | [17](../lessons/3-sysadmin/17-sistem-sagligi.md) |
-| Program yanıt vermiyor | `Get-Process \| Where-Object { -not $_.Responding }` | `ps aux` | Süreç kimliğini not et, önce normal kapatmayı dene. | [12](../lessons/2-security/12-surec-servis.md) |
+| Program yanıt vermiyor | `Get-Process \| Where-Object { -not $_.Responding }` | `ps aux` | Süreç kimliğini not et, önce normal kapatmayı dene. Windows listesinde uyutulmuş uygulamalar da (örneğin `SystemSettings`) çıkar, bu arıza değildir. Linux'ta `STAT` sütununda uzun süre `D` kalan süreç disk ya da aygıt bekliyordur. | [12](../lessons/2-security/12-surec-servis.md) |
 | Açılış uzun sürüyor | `Get-CimInstance Win32_StartupCommand` | `systemd-analyze blame` | Tanımadığın ya da gerekmeyen başlangıç programı. | [12](../lessons/2-security/12-surec-servis.md), [41](../lessons/5-hardware/41-sistem-onarimi.md) |
 
 ## Disk ve dosya
@@ -43,7 +43,7 @@ Sorununu bul, ilk komutu çalıştır, sonuca göre derse geç. Buradaki komutla
 
 | Belirti | Windows (PowerShell) | Linux (Bash) | Neye bakacaksın? | Ders |
 | :--- | :--- | :--- | :--- | :--- |
-| Biri girmeye mi çalıştı? (yönetici) | `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 10` | `sudo lastb` | Aynı hesaba art arda deneme. Yetkisiz oturumda kayıt bulunamadı diyebilir, bu temiz demek değildir. | [15](../lessons/2-security/15-gunluk-kayitlari.md) |
+| Biri girmeye mi çalıştı? (yönetici) | `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 10` | `sudo journalctl -u ssh -g 'Failed password'` | Aynı hesaba art arda deneme. Yetkisiz oturumda kayıt bulunamadı diyebilir, bu temiz demek değildir. | [15](../lessons/2-security/15-gunluk-kayitlari.md) |
 | Bilmediğim bağlantı var mı? | `Get-NetTCPConnection -State Established` | `ss -tnp` | Önce sürecin adını ve dosya yolunu bul, hemen kapatma. | [13](../lessons/2-security/13-acik-portlar.md) |
 | İndirdiğim dosya güvenli mi? | `Get-FileHash .\dosya.zip` | `sha256sum dosya.zip` | Özet, yayıncının sitesindekiyle aynı olmalı. | [16](../lessons/2-security/16-dosya-dogrulama.md) |
 | Virüs koruması açık mı? | `Get-MpComputerStatus` | - | `RealTimeProtectionEnabled` değeri `True` olmalı. | [16](../lessons/2-security/16-dosya-dogrulama.md) |

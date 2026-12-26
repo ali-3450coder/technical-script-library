@@ -203,15 +203,16 @@ parse_sshd_config() {
     read -r tok _ <<<"$val"
     tok="${tok,,}"
 
+    # First match wins, so nothing after an unreadable Include can be trusted.
     case "$key" in
       passwordauthentication)
-        [[ -z "$SEEN_PASS" ]] && SEEN_PASS="$tok"
+        (( INCLUDE_UNREADABLE )) || [[ -n "$SEEN_PASS" ]] || SEEN_PASS="$tok"
         ;;
       permitrootlogin)
-        [[ -z "$SEEN_ROOT" ]] && SEEN_ROOT="$tok"
+        (( INCLUDE_UNREADABLE )) || [[ -n "$SEEN_ROOT" ]] || SEEN_ROOT="$tok"
         ;;
       pubkeyauthentication)
-        [[ -z "$SEEN_PUBKEY" ]] && SEEN_PUBKEY="$tok"
+        (( INCLUDE_UNREADABLE )) || [[ -n "$SEEN_PUBKEY" ]] || SEEN_PUBKEY="$tok"
         ;;
     esac
   done <"$cfg_file"

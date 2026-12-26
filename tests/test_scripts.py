@@ -114,7 +114,8 @@ def _run_ps_file(
         env=env,
         stdin=subprocess.DEVNULL,
         capture_output=True,
-        text=True,
+        encoding="oem",  # Windows PowerShell writes redirected output in the OEM code page.
+        errors="replace",
         timeout=30,
     )
 
@@ -132,7 +133,8 @@ def _run_ps_command(command: str) -> subprocess.CompletedProcess[str]:
         cwd=REPO_ROOT,
         stdin=subprocess.DEVNULL,
         capture_output=True,
-        text=True,
+        encoding="oem",  # Windows PowerShell writes redirected output in the OEM code page.
+        errors="replace",
         timeout=30,
     )
 
@@ -622,6 +624,14 @@ class TestWindowsScripts(unittest.TestCase):
             res_pipe = _run_ps_command(cmd_pipe)
             self.assertEqual(res_pipe.returncode, 0, res_pipe.stderr)
             self.assertEqual(json.loads(res_pipe.stdout), ["Modified", "Added", "Removed"])
+
+            # Differences must reach the screen; exit used to discard the buffered table.
+            res_view = _run_ps_file(
+                FOLDER_INTEGRITY_PS1, "-Path", str(root), "-Manifest", str(manifest), "-Mode", "Verify"
+            )
+            self.assertEqual(res_view.returncode, 1, res_view.stderr)
+            for label in ("Modified", "Added", "Removed", "silinecek.txt"):
+                self.assertIn(label, res_view.stdout)
 
             bad_manifest = Path(tmp) / "bad.sha256"
             bad_manifest.write_text("not-a-sha256  foo.txt\n", encoding="utf-8")
@@ -1244,6 +1254,11 @@ class TestWindowsScripts(unittest.TestCase):
             first_row = json.loads(res_pipe.stdout)
             self.assertEqual(set(first_row.keys()), {"Scope", "Check", "Status", "Detail"})
 
+            # Default view must reach the screen; exit used to discard the buffered table.
+            res_view = _run_ps_file(SSH_AUDIT_PS1, "-SshDir", str(ssh_dir), "-ConfigPath", str(hardened_cfg))
+            self.assertEqual(res_view.returncode, 0, res_view.stderr)
+            self.assertIn("PermitRootLogin", res_view.stdout)
+
             # Weak config + loose key ACL (grant BUILTIN\Users read via well-known SID).
             weak_cfg = Path(tmp) / "sshd_config_weak"
             weak_cfg.write_text(
@@ -1416,6 +1431,8 @@ class TestWindowsScripts(unittest.TestCase):
         res_text = _run_ps_file(HARDWARE_REPORT_PS1)
         self.assertEqual(res_text.returncode, 0, res_text.stderr)
         self.assertTrue(res_text.stdout.strip())
+        self.assertNotIn("@{", res_text.stdout)
+        self.assertNotIn("System.Object[]", res_text.stdout)
 
         cmd_pipe = (
             f"$r = & '{HARDWARE_REPORT_PS1}'; "
@@ -2167,6 +2184,79 @@ class TestPosixScripts(unittest.TestCase):
         self.assertEqual(dns_data["steps"][2]["status"], "fail")
         self.assertEqual(dns_data["steps"][3]["status"], "skip")
         self.assertEqual(dns_data["steps"][4]["status"], "skip")
+
+    @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0, "root can read every file")
+    def test_unreadable_input_is_never_reported_as_success(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            hidden = base / "hidden.conf"
+            hidden.write_text("PasswordAuthentication yes\n", encoding="utf-8")
+            hidden.chmod(0)
+            cfg = base / "sshd_config"
+            cfg.write_text(f"Include {hidden}\nPasswordAuthentication no\n", encoding="utf-8")
+            res = self._run_sh(SSH_AUDIT_SH, "--config", str(cfg), "--ssh-dir", str(base / "none"), "--json")
+            by_check = {f["check"]: f["status"] for f in json.loads(res.stdout)["findings"]}
+            self.assertEqual(by_check["PasswordAuthentication"], "unchecked", res.stdout)
+
+            # A repeated directive on the last line used to stop the script silently.
+            cfg.write_text("PasswordAuthentication no\nPasswordAuthentication yes\n", encoding="utf-8")
+            res = self._run_sh(SSH_AUDIT_SH, "--config", str(cfg), "--ssh-dir", str(base / "none"))
+            self.assertIn("PasswordAuthentication", res.stdout)
+
+            tree = base / "tree"
+            (tree / "secret").mkdir(parents=True)
+            (tree / "secret" / "b").write_text("b", encoding="utf-8")
+            (tree / "secret").chmod(0)
+            manifest = base / "m.sha256"
+            res = self._run_sh(FOLDER_INTEGRITY_SH, "--path", str(tree), "--manifest", str(manifest), "--create")
+            (tree / "secret").chmod(0o755)
+            self.assertEqual(res.returncode, 2, res.stdout)
+            self.assertFalse(manifest.exists())
+
+    def test_verified_backup_handles_readonly_folder_and_outside_symlink(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "src"
+            (src / "ro").mkdir(parents=True)
+            (src / "ro" / "f").write_text("x", encoding="utf-8")
+            (src / "link").symlink_to("../outside/missing.txt")
+            (src / "ro").chmod(0o555)
+            work = Path(tmp) / "work"
+            work.mkdir()
+            dest = Path(tmp) / "dest"
+            dest.mkdir()
+            res = self._run_sh(
+                VERIFIED_BACKUP_SH, "--source", str(src), "--dest", str(dest), "--json",
+                env={**os.environ, "TMPDIR": str(work)},
+            )
+            (src / "ro").chmod(0o755)
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            self.assertTrue(json.loads(res.stdout)["verified"])
+            self.assertEqual(list(work.iterdir()), [])
+
+    def test_net_diagnose_falls_back_when_first_address_is_unreachable(self) -> None:
+        proc, port = _start_ephemeral_server()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                mock = Path(tmp) / "getent"
+                # Nothing listens on ::1 or 127.0.0.2; only 127.0.0.1 answers.
+                mock.write_text(
+                    "#!/usr/bin/env bash\n"
+                    'printf "::1 STREAM localhost\\n127.0.0.2 STREAM\\n127.0.0.1 STREAM\\n"\n',
+                    encoding="utf-8",
+                    newline="\n",
+                )
+                mock.chmod(0o755)
+                env = dict(os.environ)
+                env["PATH"] = f"{tmp}:{env.get('PATH', '')}"
+                res = self._run_sh(
+                    NET_DIAGNOSE_SH, "--host", "localhost", "--port", str(port),
+                    "--scheme", "http", "--timeout", "3", "--json", env=env,
+                )
+                steps = json.loads(res.stdout)["steps"]
+                self.assertEqual(steps[3]["status"], "ok", res.stdout)
+                self.assertIn("127.0.0.1", steps[3]["detail"])
+        finally:
+            _stop_process(proc)
 
     def test_net_diagnose_mock_gateway_warn_and_no_interface(self) -> None:
         proc, port = _start_ephemeral_server()

@@ -290,7 +290,8 @@ tmp_dir=""
 staging_archive=""
 cleanup() {
   if [[ -n "${tmp_dir:-}" && -d "$tmp_dir" ]]; then
-    rm -rf -- "$tmp_dir"
+    chmod -R u+rwX -- "$tmp_dir" 2>/dev/null || true
+    rm -rf -- "$tmp_dir" || true
   fi
   if [[ -n "${staging_archive:-}" && -e "$staging_archive" ]]; then
     rm -f -- "$staging_archive"
@@ -340,7 +341,7 @@ if ! tar -xzf "$target_archive" -C "$restore_dir" 2>"${tmp_dir}/tar_extract.err"
   emit_failure "archive verification failed (extract error): ${err_detail:-tar returned non-zero}" "$size_bytes"
 fi
 
-if ! diff -rq -- "$source_abs" "$restore_dir" >"${tmp_dir}/diff.out" 2>&1; then
+if ! diff -rq --no-dereference -- "$source_abs" "$restore_dir" >"${tmp_dir}/diff.out" 2>&1; then
   diff_detail="$(tr '\r\n' ' ' < "${tmp_dir}/diff.out" 2>/dev/null || true)"
   emit_failure "archive verification failed (directory mismatch): ${diff_detail:-diff detected differences}" "$size_bytes"
 fi

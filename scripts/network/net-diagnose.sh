@@ -218,7 +218,7 @@ local_ip=""
 gw=""
 if command -v ip >/dev/null 2>&1; then
   gw="$(ip route show default 2>/dev/null | awk '{for (i=1; i<=NF; i++) if ($i == "via") {print $(i+1); exit}}' || true)"
-  local_ip="$(ip -o -4 addr show up scope global 2>/dev/null | awk '{sub(/\/.*/, "", $4); if ($4 !~ /^169\.254\./) {print $4; exit}}' || true)"
+  local_ip="$(ip -o -4 addr show up scope global 2>/dev/null | awk '$2 != "lo" {sub(/\/.*/, "", $4); if ($4 !~ /^169\.254\./) {print $4; exit}}' || true)"
   if [[ -z "$local_ip" ]]; then
     local_ip="$(ip -o -6 addr show up scope global 2>/dev/null | awk '{sub(/\/.*/, "", $4); print $4; exit}' || true)"
   fi
@@ -292,14 +292,27 @@ fi
 # Layer 3: DNS
 t0="$(now_ms)"
 resolved_ip=""
+candidates=()
 if is_ipv4 "$HOST" || is_ipv6 "$HOST"; then
   resolved_ip="$HOST"
+  candidates=("$HOST")
   t1="$(now_ms)"
   record_step 3 "dns" "ok" "$(elapsed_ms "$t0" "$t1")" "Literal IP address ${HOST}."
 else
   if command -v getent >/dev/null 2>&1; then
-    dns_out="$(run_with_timeout "$TIMEOUT" getent hosts "$HOST" 2>/dev/null || true)"
-    resolved_ip="$(awk '{print $1; exit}' <<<"$dns_out")"
+    dns_out="$(run_with_timeout "$TIMEOUT" getent ahosts "$HOST" 2>/dev/null || true)"
+    # A host may have IPv6 records while this machine has no IPv6 route, so keep
+    # up to two IPv4 addresses and one IPv6 address as TCP candidates.
+    while IFS= read -r addr; do
+      candidates+=("$addr")
+    done < <(awk '
+      NF && !seen[$1]++ {
+        if ($1 ~ /:/) { if (!six) six = $1 }
+        else if (n4 < 2) { n4++; print $1 }
+      }
+      END { if (six) print six }
+    ' <<<"$dns_out")
+    resolved_ip="${candidates[0]:-}"
   elif command -v nslookup >/dev/null 2>&1; then
     dns_out="$(run_with_timeout "$TIMEOUT" nslookup "$HOST" 2>/dev/null | tr -d '\r' || true)"
     resolved_ip="$(awk '
@@ -318,7 +331,11 @@ else
   t1="$(now_ms)"
   dur="$(elapsed_ms "$t0" "$t1")"
   if [[ -n "$resolved_ip" ]]; then
-    record_step 3 "dns" "ok" "$dur" "Resolved ${HOST} to ${resolved_ip}."
+    if (( ${#candidates[@]} == 0 )); then
+      candidates=("$resolved_ip")
+    fi
+    printf -v shown '%s, ' "${candidates[@]}"
+    record_step 3 "dns" "ok" "$dur" "Resolved ${HOST} to ${shown%, }."
   else
     record_step 3 "dns" "fail" "$dur" "DNS resolution failed."
   fi
@@ -331,13 +348,26 @@ if [[ -z "$resolved_ip" ]]; then
   t1="$(now_ms)"
   record_step 4 "tcp" "skip" "$(elapsed_ms "$t0" "$t1")" "Skipped because DNS resolution failed."
 else
-  if is_ipv6 "$resolved_ip"; then
-    tcp_display="[${resolved_ip}]"
-  else
-    tcp_display="$resolved_ip"
-  fi
-  tcp_rc=0
-  run_with_timeout "$TIMEOUT" bash -c 'exec 3<>"/dev/tcp/$1/$2"' _ "$resolved_ip" "$PORT" >/dev/null 2>&1 || tcp_rc=$?
+  tcp_rc=1
+  # Share the layer time limit between the candidate addresses.
+  tcp_left="$TIMEOUT"
+  tcp_tries="${#candidates[@]}"
+  for resolved_ip in "${candidates[@]}"; do
+    if is_ipv6 "$resolved_ip"; then
+      tcp_display="[${resolved_ip}]"
+    else
+      tcp_display="$resolved_ip"
+    fi
+    tcp_limit=$(( tcp_left / tcp_tries ))
+    (( tcp_limit >= 1 )) || tcp_limit=1
+    tcp_rc=0
+    run_with_timeout "$tcp_limit" bash -c 'exec 3<>"/dev/tcp/$1/$2"' _ "$resolved_ip" "$PORT" >/dev/null 2>&1 || tcp_rc=$?
+    if (( tcp_rc == 0 )); then
+      break
+    fi
+    tcp_left=$(( tcp_left - tcp_limit ))
+    tcp_tries=$(( tcp_tries - 1 ))
+  done
   t1="$(now_ms)"
   dur="$(elapsed_ms "$t0" "$t1")"
   if (( tcp_rc == 0 )); then
@@ -345,7 +375,7 @@ else
     record_step 4 "tcp" "ok" "$dur" "Connected to ${tcp_display}:${PORT}."
   elif (( tcp_rc == 124 )); then
     tcp_status="fail"
-    record_step 4 "tcp" "fail" "$dur" "TCP connection to ${tcp_display}:${PORT} timed out after ${TIMEOUT}s."
+    record_step 4 "tcp" "fail" "$dur" "TCP connection to ${tcp_display}:${PORT} timed out after ${tcp_limit}s."
   else
     tcp_status="fail"
     record_step 4 "tcp" "fail" "$dur" "TCP connection to ${tcp_display}:${PORT} failed."

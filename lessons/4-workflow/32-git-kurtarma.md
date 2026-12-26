@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-26
+guncelleme: 2026-12-27
 tags: [ders, workflow]
 ---
 
@@ -201,7 +201,7 @@ git bisect reset
 
 <details><summary>Beklenen çıktı</summary>
 
-`... is the first bad commit` satırı ve altında `feat: hizlandir`. `run` ardındaki komut 0 verirse commit sağlam, 1-127 arası verirse bozuk sayılır, 125 "sınanamıyor, atla" demektir. Kendi test betiğini buraya yazarsın. `bisect reset` başladığın dala döndürür.
+`... is the first bad commit` satırı (yeni Git'te `first 'bad' commit`) ve altında `feat: hizlandir`. `run` ardındaki komut 0 verirse commit sağlam, 1-127 arası verirse bozuk sayılır, 125 "sınanamıyor, atla" demektir. Kendi test betiğini buraya yazarsın. `bisect reset` başladığın dala döndürür.
 
 **Farklıysa:** `git bisect start` önce **bozuk**, sonra **sağlam** commit'i ister, sırayı denetle.
 

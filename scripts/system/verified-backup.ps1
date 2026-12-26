@@ -49,6 +49,8 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+# Write '/' separators inside the zip so Linux tools restore the folder structure.
+[AppContext]::SetSwitch('Switch.System.IO.Compression.ZipFile.UseBackslash', $false)
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $hasName = $PSBoundParameters.ContainsKey('Name')
@@ -195,7 +197,8 @@ function Get-RelativeFileMap {
   }
   $map = New-Object 'System.Collections.Generic.Dictionary[string, string]' ([System.StringComparer]::Ordinal)
   $keys = New-Object 'System.Collections.Generic.List[string]'
-  $files = @(Get-ChildItem -LiteralPath $RootDir -Recurse -File -Force -ErrorAction Stop)
+  # Follow junctions the same way ZipFile.CreateFromDirectory does.
+  $files = @([System.IO.Directory]::GetFiles($RootDir, '*', [System.IO.SearchOption]::AllDirectories) | ForEach-Object { [System.IO.FileInfo]$_ })
   foreach ($f in $files) {
     $full = $f.FullName
     if (-not $full.StartsWith($prefix, $pathCmp)) {

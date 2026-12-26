@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-26
+guncelleme: 2026-12-27
 tags: [ders, workflow]
 ---
 
@@ -104,7 +104,7 @@ say $v; say ${=v}; say "$v"
 
 </details>
 
-**Farklıysa:** İlk satır `bir[1]` ile başlıyorsa Bash'tesin.
+**Farklıysa:** `print` için `command not found` ya da `Command 'print' not found` görüyorsan Bash'tesin. `zsh -f` ile Zsh'e geç.
 
 Tırnaksız yazma alışkanlığı seni Bash'te yakar, iki kabukta da `"$v"` yaz. Eşleşmeyen joker kuralı web adreslerinde de geçerlidir: `curl https://example.com/ara?q=1` Zsh'te çalışmaz, çünkü `?` jokerdir. Adresi tek tırnağa al.
 

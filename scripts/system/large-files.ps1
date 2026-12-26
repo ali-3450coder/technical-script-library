@@ -135,4 +135,9 @@ if ($items.Count -eq 0) {
   return
 }
 
-$items.ToArray()
+# Five properties force list view, so long paths are not truncated.
+$rank = 0
+foreach ($item in $items) {
+  $rank++
+  $item | Select-Object @{ Name = 'Rank'; Expression = { $rank } }, SizeBytes, SizeMB, Path, @{ Name = 'Folder'; Expression = { $rootFull } }
+}
