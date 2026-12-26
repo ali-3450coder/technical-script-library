@@ -15,6 +15,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OPEN_PORTS_PS1 = REPO_ROOT / "scripts" / "network" / "open-ports.ps1"
 OPEN_PORTS_SH = REPO_ROOT / "scripts" / "network" / "open-ports.sh"
+ADMIN_REPORT_PS1 = REPO_ROOT / "scripts" / "security" / "admin-report.ps1"
+ADMIN_REPORT_SH = REPO_ROOT / "scripts" / "security" / "admin-report.sh"
 SYSTEM_HEALTH_PS1 = REPO_ROOT / "scripts" / "system" / "system-health.ps1"
 SYSTEM_HEALTH_SH = REPO_ROOT / "scripts" / "system" / "system-health.sh"
 TEMPLATE_PS1 = REPO_ROOT / "templates" / "script.ps1"
@@ -370,6 +372,55 @@ class TestWindowsScripts(unittest.TestCase):
         self.assertEqual(res_whatif.returncode, 0, res_whatif.stderr)
         self.assertNotIn("Template OK.", res_whatif.stdout)
 
+    def test_admin_report_pipeline_json_and_help(self) -> None:
+        cmd = (
+            f"$rows = @(& '{ADMIN_REPORT_PS1}'); "
+            "if ($rows.Count -lt 1) { throw 'Expected at least one administrator account' }; "
+            "if (-not ($rows[0] -is [pscustomobject])) { "
+            "  throw ('Unexpected output type: ' + $rows[0].GetType().FullName) "
+            "}; "
+            "$rows[0] | Select-Object Name, Type, Source, Enabled | ConvertTo-Json -Compress"
+        )
+        res_pipe = _run_ps_command(cmd)
+        self.assertEqual(res_pipe.returncode, 0, res_pipe.stderr)
+        first = json.loads(res_pipe.stdout)
+        self.assertEqual(set(first.keys()), {"Name", "Type", "Source", "Enabled"})
+        self.assertTrue(first["Name"])
+        self.assertIsInstance(first["Enabled"], (bool, type(None)))
+
+        res_json = _run_ps_file(ADMIN_REPORT_PS1, "-Json")
+        self.assertEqual(res_json.returncode, 0, res_json.stderr)
+        items = json.loads(res_json.stdout)
+        self.assertIsInstance(items, list)
+        self.assertGreaterEqual(len(items), 1)
+        for item in items:
+            self.assertEqual(set(item.keys()), {"Name", "Type", "Source", "Enabled"})
+            self.assertTrue(item["Name"])
+            self.assertIsInstance(item["Enabled"], (bool, type(None)))
+
+        res_help = _run_ps_command(
+            f"(Get-Help '{ADMIN_REPORT_PS1}' -Full | Out-String)"
+        )
+        self.assertEqual(res_help.returncode, 0, res_help.stderr)
+        self.assertIn("admin-report.md", res_help.stdout)
+        self.assertIn("Exit codes:", res_help.stdout)
+
+    def test_admin_report_dry_run_whatif_and_conflicts(self) -> None:
+        res_dry = _run_ps_file(ADMIN_REPORT_PS1, "-DryRun")
+        self.assertEqual(res_dry.returncode, 0, res_dry.stderr)
+        self.assertIn("Dry-Run: No system changes performed.", res_dry.stdout)
+
+        res_whatif = _run_ps_file(ADMIN_REPORT_PS1, "-WhatIf")
+        self.assertEqual(res_whatif.returncode, 0, res_whatif.stderr)
+        self.assertIn("Dry-Run: No system changes performed.", res_whatif.stdout)
+
+        for flags in (("-Json", "-DryRun"), ("-Json", "-WhatIf")):
+            with self.subTest(flags=flags):
+                res = _run_ps_file(ADMIN_REPORT_PS1, *flags)
+                self.assertEqual(res.returncode, 2, res.stderr)
+                self.assertIn("Use either -Json or -DryRun.", res.stderr)
+                self.assertEqual(res.stdout.strip(), "")
+
 
 @unittest.skipIf(sys.platform == "win32", "POSIX/Linux Bash tests")
 class TestPosixScripts(unittest.TestCase):
@@ -546,6 +597,112 @@ class TestPosixScripts(unittest.TestCase):
             self.assertEqual(res.returncode, 0, res.stderr)
             data = json.loads(res.stdout)
             self.assertEqual(data["root_free"], "72G")
+
+    def test_admin_report_help_dryrun_live_and_conflicts(self) -> None:
+        res_help = self._run_sh(ADMIN_REPORT_SH, "--help")
+        self.assertEqual(res_help.returncode, 0, res_help.stderr)
+        self.assertIn("Exit codes:", res_help.stdout)
+
+        res_dry = self._run_sh(ADMIN_REPORT_SH, "--dry-run")
+        self.assertEqual(res_dry.returncode, 0, res_dry.stderr)
+        self.assertIn("Dry-Run: No system changes performed.", res_dry.stdout)
+
+        bad_cases = [
+            (("--json", "--dry-run"), "use either --json or --dry-run"),
+            (("--bogus",), "unknown argument"),
+            (("--", "extra"), "unexpected positional argument"),
+        ]
+        for args, expected in bad_cases:
+            with self.subTest(args=args):
+                res = self._run_sh(ADMIN_REPORT_SH, *args)
+                self.assertEqual(res.returncode, 2, f"stdout={res.stdout!r} stderr={res.stderr!r}")
+                self.assertIn(expected, res.stderr)
+
+        res_json = self._run_sh(ADMIN_REPORT_SH, "--json")
+        self.assertEqual(res_json.returncode, 0, res_json.stderr)
+        items = json.loads(res_json.stdout)
+        self.assertIsInstance(items, list)
+        names = {item["name"] for item in items}
+        self.assertIn("root", names)
+        for item in items:
+            self.assertEqual(set(item.keys()), {"name", "type", "groups", "enabled"})
+            self.assertIsInstance(item["enabled"], (bool, type(None)))
+
+    def test_admin_report_mock_getent_and_passwd(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            mock_getent = Path(tmp) / "getent"
+            mock_getent.write_text(
+                "#!/usr/bin/env bash\n"
+                'if [[ "${1:-}" == "passwd" ]]; then\n'
+                '  printf "root:x:0:0:root:/root:/bin/bash\\n"\n'
+                '  printf "ali:x:1000:1000:Ali:/home/ali:/bin/bash\\n"\n'
+                '  printf "veli:x:1001:1001:Veli:/home/veli:/bin/bash\\n"\n'
+                '  exit 0\n'
+                "fi\n"
+                'if [[ "${1:-}" == "group" ]]; then\n'
+                '  case "${2:-}" in\n'
+                '    sudo)  printf \'sudo:x:27:ali,quo"te\\\\t\\tuser\\n\' ;;\n'
+                '    wheel) printf "wheel:x:10:ali\\n" ;;\n'
+                '    admin) printf "admin:x:110:veli\\n" ;;\n'
+                '    *) exit 2 ;;\n'
+                "  esac\n"
+                "  exit 0\n"
+                "fi\n"
+                "exit 2\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            mock_getent.chmod(mock_getent.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+            mock_passwd = Path(tmp) / "passwd"
+            mock_passwd.write_text(
+                "#!/usr/bin/env bash\n"
+                'if [[ "${1:-}" == "-S" ]]; then\n'
+                '  case "${2:-}" in\n'
+                '    ali)  printf "ali P 2026-01-01 0 99999 7 -1\\n"; exit 0 ;;\n'
+                '    veli) printf "veli L 2026-01-01 0 99999 7 -1\\n"; exit 0 ;;\n'
+                '    root) exit 1 ;;\n'
+                '    *)    printf "%s NP 2026-01-01 0 99999 7 -1\\n" "$2"; exit 0 ;;\n'
+                "  esac\n"
+                "fi\n"
+                "exit 1\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            mock_passwd.chmod(mock_passwd.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+            env = dict(os.environ)
+            env["PATH"] = f"{tmp}:{env.get('PATH', '')}"
+
+            res_json = self._run_sh(ADMIN_REPORT_SH, "--json", env=env)
+            self.assertEqual(res_json.returncode, 0, res_json.stderr)
+            items = json.loads(res_json.stdout)
+            self.assertEqual([row["name"] for row in items], sorted(row["name"] for row in items))
+            by_name = {row["name"]: row for row in items}
+
+            self.assertEqual(
+                by_name["root"],
+                {"name": "root", "type": "user", "groups": "uid0", "enabled": None},
+            )
+            self.assertEqual(
+                by_name["ali"],
+                {"name": "ali", "type": "user", "groups": "sudo,wheel", "enabled": True},
+            )
+            self.assertEqual(
+                by_name["veli"],
+                {"name": "veli", "type": "user", "groups": "admin", "enabled": False},
+            )
+            special_name = 'quo"te\\t\tuser'
+            self.assertEqual(
+                by_name[special_name],
+                {"name": special_name, "type": "user", "groups": "sudo", "enabled": True},
+            )
+
+            res_table = self._run_sh(ADMIN_REPORT_SH, env=env)
+            self.assertEqual(res_table.returncode, 0, res_table.stderr)
+            self.assertIn("NAME", res_table.stdout)
+            self.assertIn("sudo,wheel", res_table.stdout)
+            self.assertIn("unknown", res_table.stdout)
 
 
 if __name__ == "__main__":
