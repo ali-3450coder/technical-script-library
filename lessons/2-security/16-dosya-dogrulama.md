@@ -206,6 +206,8 @@ Sırrı komut satırına argüman olarak da yazma. Komut geçmişinde ve süreç
 
 </details>
 
+Kendi denemeni tamamladıktan sonra depodaki hazır sürümle karşılaştırabilirsin: [folder-integrity](../../scripts/security/folder-integrity.md).
+
 ---
 
 - **Önceki:** [Günlük kayıtlarını okuma](15-gunluk-kayitlari.md)

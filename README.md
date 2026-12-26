@@ -165,6 +165,7 @@ Ne yapmak istediğini bul, üç terminaldeki karşılığını gör. Bir sorunun
 | Betik | Görev | Platform |
 | :--- | :--- | :--- |
 | [admin-report](./scripts/security/admin-report.md) | Yönetici yetkili hesapları listeler | Windows, Linux |
+| [folder-integrity](./scripts/security/folder-integrity.md) | Klasör için SHA-256 özet listesi çıkarır ve doğrular | Windows, Linux |
 | [open-ports](./scripts/network/open-ports.md) | Açık portları bulur, onayla kapatır | Windows, Linux |
 | [system-health](./scripts/system/system-health.md) | Sistem ve boş disk alanını raporlar | Windows, Linux |
 
