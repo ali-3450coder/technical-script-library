@@ -190,7 +190,7 @@ powershell -ep Bypass -File .\scripts\network\open-ports.ps1 -Port 8080 -Close -
 
 `Bypass` yalnızca o komut için geçerlidir, sistem ayarını değiştirmez.
 
-Yedekleme, ağ teşhisi, disk raporu ve güvenlik denetimi betikleri geliştirilme sürecinde, her birinin görevi ilgili dersin sonunda. Tam liste [Harita](./MAP.md#betikler) sayfasında.
+Yazılmayı bekleyen betiklerin görevi ilgili dersin sonunda durur. Hazır betiğe bakmadan önce kendin yaz, sonra karşılaştır. Tam liste [Harita](./MAP.md#betikler) sayfasında.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/divider-dark.svg">

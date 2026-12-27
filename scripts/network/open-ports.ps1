@@ -39,6 +39,16 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+function ConvertTo-AsciiJson {
+  param([object]$InputObject)
+  $rawJson = ConvertTo-Json -InputObject $InputObject -Compress -Depth 4
+  return [System.Text.RegularExpressions.Regex]::Replace(
+    $rawJson,
+    '[^\x00-\x7F]',
+    { param($m) '\u{0:x4}' -f [int][char]$m.Value[0] }
+  )
+}
+
 # Stopping these can crash or lock Windows.
 $protected = @(
   'Idle', 'System', 'Registry', 'smss', 'csrss', 'wininit', 'winlogon',
@@ -110,7 +120,7 @@ $items = @($conns |
     }
   })
 
-if ($Json) { ConvertTo-Json -InputObject $items -Compress; return }
+if ($Json) { ConvertTo-AsciiJson -InputObject $items; return }
 if ($items.Count -eq 0) { Write-Output 'No listening TCP port found.'; return }
 if (-not $Close) { $items; return }
 

@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-26
+guncelleme: 2026-12-27
 tags: [ders, workflow]
 ---
 
@@ -53,7 +53,7 @@ Belgeye göre Windows 10 ve 11'de önerilen yol winget'tir:
 winget install --id Microsoft.PowerShell --source winget
 ```
 
-Geri alma: `winget uninstall --id Microsoft.PowerShell`. Kurulumdan sonra yeni pencere aç ve `pwsh` yaz. Geri dönmek için `exit` yeter.
+Geri alma: `winget uninstall --id Microsoft.PowerShell`. Kurulumdan sonra yeni pencere aç ve `pwsh` yaz. Geri dönmek için `exit` yeter. Belgeye göre bu komut 7.6'dan beri MSIX paketini kurar: yalnız senin hesabına kurulur, PowerShell uzak bağlantısı kabul etmez.
 
 **Linux'ta** da çalışır. Ubuntu'da Microsoft'un paket deposu eklenir, sonra `sudo apt install powershell` ile kurulur. Depoyu ekleme adımları sürüme göre değişir, [resmi sayfadan](https://learn.microsoft.com/powershell/scripting/install/install-ubuntu) izle. Linux'ta `Get-Service` ve `Get-CimInstance` gibi Windows'a bağlı komutlar yoktur.
 
@@ -77,7 +77,7 @@ Windows PowerShell 5.1'in desteği Windows'unkine bağlıdır. Bu tarihler deği
 | Koşula göre değer | `$x -gt 5 ? 'çok' : 'az'` | `if ($x -gt 5) { 'çok' } else { 'az' }` |
 | Paralel döngü | `1..5 \| ForEach-Object -Parallel { $_ }` | `Start-Job`, ayrıntısı 51. derste |
 
-`??` yalnız `$null` değerine bakar, boş metin (`''`) dolu sayılır. `git`, `npm` gibi dış programlarda 5.1 karşılığında `$LASTEXITCODE -eq 0` denetimi `$?` değerinden daha güvenilirdir; çünkü bazı hatalarda ya da yönlendirmelerde `$?` yanlışlıkla `True` kalabilir.
+`??` yalnız `$null` değerine bakar, boş metin (`''`) dolu sayılır. `git`, `npm` gibi dış programlarda 5.1 karşılığında `$LASTEXITCODE -eq 0` denetimi `$?` değerinden daha güvenilirdir. 5.1'de hata akışı yönlendirilirse (`2>&1`, `2>$null`) program başarılıyken bile `$?` `False` olabilir, parantez içindeki komut başarısızken de `True` kalır.
 
 ### Tahmin et: sürüm koşulu betiği korur mu?
 

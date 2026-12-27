@@ -344,7 +344,7 @@ collect_memory() {
   fi
 }
 
-collect_memory
+collect_memory || true
 
 # --- 4. Disks ---
 disks_checked=0
@@ -412,7 +412,7 @@ collect_gpus() {
   local idx=0 nv_low="" g_low=""
 
   if command -v nvidia-smi >/dev/null 2>&1; then
-    nv_out="$(LC_ALL=C nvidia-smi --query-gpu=name,memory.total --format=csv,noheader,nounits 2>/dev/null || true)"
+    nv_out="$(LC_ALL=C nvidia-smi --query-gpu=name,memory.total --format=csv,noheader,nounits 2>/dev/null)" || nv_out=""
     if [[ -n "$nv_out" ]]; then
       while IFS= read -r line; do
         line="$(trim "$line")"
@@ -434,7 +434,7 @@ collect_gpus() {
   fi
 
   if command -v lspci >/dev/null 2>&1; then
-    lspci_out="$(LC_ALL=C lspci 2>/dev/null | grep -iE 'vga|3d|display' || true)"
+    lspci_out="$(LC_ALL=C lspci 2>/dev/null | grep -iE '^[0-9a-f:.]+ (vga compatible|3d|display) controller' || true)"
     gpus_checked=1
     if [[ -n "$lspci_out" ]]; then
       while IFS= read -r line; do

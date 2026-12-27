@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-26
+guncelleme: 2026-12-27
 tags: [ders, hardware]
 ---
 
@@ -44,7 +44,7 @@ PCI\VEN_10DE&DEV_28E0&SUBSYS_...    USB\VID_0C45&PID_6D1A&...
 | Bağlı aygıtlar | `pnputil /enum-devices /connected` | `Get-PnpDevice -PresentOnly` | `lspci -nn`, `lsusb` |
 | Bir sınıf | `pnputil /enum-devices /class Display` | `Get-PnpDevice -Class Display` | `lspci -nn -d ::0300` |
 | Aygıtın sürücüsü | `pnputil /enum-devices /class Display /drivers` | `Get-PnpDeviceProperty` | `lspci -k` |
-| Kurulu üçüncü taraf sürücüler | `pnputil /enum-drivers` (yönetici) | aynı komut | `lsmod` |
+| Kurulu üçüncü taraf sürücüler | `pnputil /enum-drivers` | aynı komut | `lsmod` |
 | Sürücü ayrıntısı | `driverquery /v` | `Get-CimInstance Win32_PnPSignedDriver` | `modinfo ad` |
 | Yeniden tara | `pnputil /scan-devices` (yönetici) | aynı komut | `sudo udevadm trigger` |
 

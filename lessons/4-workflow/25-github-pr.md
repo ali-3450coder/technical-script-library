@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-26
+guncelleme: 2026-12-27
 tags: [ders, workflow]
 ---
 
@@ -144,7 +144,7 @@ git push origin --delete ders/selam
 
 `git pull` olmadan eskidir, sonra üç satır gelir. Dal hem yerelde hem uzakta silinir, commit'leri `main` içinde kalır. Üç noktalı `main...dal`, dalın ayrıldığı yerden beri eklediğini gösterir. PR sayfasındaki fark budur.
 
-**Farklıysa:** `not fully merged` diyorsa `git pull` atlanmıştır.
+**Farklıysa:** `not yet merged to HEAD` uyarısı çıktıysa `git pull` atlanmıştır. Dal yine silinir, çünkü commit'leri uzaktaki eşinde vardır. `git pull` çalıştır, satırlar gelir.
 
 </details>
 

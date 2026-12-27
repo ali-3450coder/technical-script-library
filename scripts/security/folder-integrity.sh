@@ -4,6 +4,8 @@
 # Rehber : reference/files.md
 # Kart   : scripts/security/folder-integrity.md
 set -euo pipefail
+# Compare paths byte by byte so names that are not valid UTF-8 still round-trip.
+export LC_ALL=C
 
 usage() {
   cat <<'USAGE'
@@ -210,7 +212,9 @@ collect_files() {
       fail "unsupported newline character in file path: $rel"
     fi
     current_files+=("$rel")
-  done < <(find "$root_abs" -type f -print0 | LC_ALL=C sort -z)
+  done < <(find "$root_abs" -type f -print0 | sort -z)
+  # An unreadable subfolder must not produce an incomplete but successful result.
+  wait "$!" || fail "failed to scan target directory: $root_abs"
 }
 
 current_files=()
@@ -279,7 +283,7 @@ while IFS= read -r line || [[ -n "$line" ]]; do
   fi
   m_hash="${BASH_REMATCH[1],,}"
   m_path="${BASH_REMATCH[2]}"
-  if [[ "$m_path" == /* || "$m_path" == *\\* || "$m_path" == ".." || "$m_path" == ../* || "$m_path" == */.. || "$m_path" == */../* ]]; then
+  if [[ "$m_path" == /* || "$m_path" == ".." || "$m_path" == ../* || "$m_path" == */.. || "$m_path" == */../* ]]; then
     fail "invalid relative path in manifest at line ${line_no}: $m_path"
   fi
   if [[ -n "${manifest_hashes[$m_path]+x}" ]]; then

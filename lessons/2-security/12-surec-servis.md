@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-26
+guncelleme: 2026-12-27
 tags: [ders, security]
 ---
 
@@ -86,7 +86,7 @@ ps -o pid,ni,comm -p "$p"
 kill "$p"
 ```
 
-Bash'te `NI` sütunu `15` olur. Modern `util-linux` sürümlerinde `renice -n` önceliği mutlak değer yerine göreli olarak (ekleyerek) değiştirir; kesin değer atamak için `-n` olmadan yaz. CMD'de `start /belownormal program.exe` düşük öncelikle başlatır. Linux'ta yetkisiz kullanıcı önceliği düşürebilir ama genelde geri yükseltemez. Önceliği yükseltmek yavaş programı hızlandırmaz, `RealTime` ise bütün sistemi dondurabilir. Yavaşlığın asıl nedenini 37. derste ölçeceksin.
+Bash'te `NI` sütunu `15` olur. Linux'taki `renice` verdiğin sayıyı doğrudan yeni değer yapar, `-n` yazman bunu değiştirmez. Var olan değere eklemek için `--relative` kullan. CMD'de `start /belownormal program.exe` düşük öncelikle başlatır. Linux'ta yetkisiz kullanıcı önceliği düşürebilir ama genelde geri yükseltemez. Önceliği yükseltmek yavaş programı hızlandırmaz, `RealTime` ise bütün sistemi dondurabilir. Yavaşlığın asıl nedenini 37. derste ölçeceksin.
 
 ## Terminal kapanınca süren iş
 

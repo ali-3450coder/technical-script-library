@@ -4,6 +4,19 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 ## [Unreleased]
 
+### Düzeltildi
+- `folder-integrity.ps1` ve `ssh-audit.ps1`: Bulgular ekranda hiç görünmüyordu, çünkü PowerShell 5.1 `exit` komutunda bekleyen tabloyu atıyor. Artık liste biçiminde yazılıyor.
+- `net-diagnose.sh`: IPv6 yolu olmayan makinede yanlış alarm vermiyor, adın bütün aday adreslerini deniyor. Geri döngü adresini yerel IP sanmıyor.
+- `hardware-report.ps1`: Metin çıktısındaki `@{...}` ve `System.Object[]` yerine okunur satırlar yazıyor.
+- `ssh-audit`: Okunamayan `Include` dosyasından sonra gelen ayarı "güvenli" saymıyor, `unchecked` yazıyor. Bash sürümü yinelenen ayarda sessizce durmuyor.
+- `folder-integrity.sh`: Okunamayan alt klasörde eksik liste yazmak yerine kod 2 ile duruyor. `\` içeren ya da UTF-8 olmayan adları doğruluyor.
+- `verified-backup`: Salt okunur klasör, dışarıyı gösteren sembolik bağ ve junction içeren kaynaklar yedekleniyor. Windows arşivleri Linux'ta klasör yapısıyla açılıyor.
+- `hardware-report.sh`: Root ile sessizce durmuyor, NVIDIA hata iletisini ve NVMe diski ekran kartı sanmıyor.
+- `net-diagnose.ps1`: Yönlendirmeyi izlemiyor, Bash sürümüyle aynı sonucu veriyor.
+- `open-ports.ps1` ve `admin-report.ps1`: `-Json` Türkçe adları bozmuyor. `large-files.ps1` uzun yolu kesmiyor.
+- Bağımsız denetim: 12, 25, 32, 33, 34, 38, 39, 40 ve 43. dersler ile `reference/needs.md` ve `reference/hardware.md` içinde 13 düzeltme.
+- `tests/test_scripts.py`: Türkçe Windows'ta kod sayfası yüzünden çöken testler düzeltildi, yukarıdaki hatalara kalıcı test eklendi.
+
 ## [1.0.0] - 2026-12-26
 
 ### Eklendi

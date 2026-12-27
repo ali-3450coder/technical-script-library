@@ -370,7 +370,7 @@ function Test-HttpLayer {
   $prevProgress = $ProgressPreference
   try {
     $ProgressPreference = 'SilentlyContinue'
-    $resp = Invoke-WebRequest -Uri $uri -Method Head -TimeoutSec $TimeoutSec -UseBasicParsing -ErrorAction Stop
+    $resp = Invoke-WebRequest -Uri $uri -Method Head -TimeoutSec $TimeoutSec -UseBasicParsing -MaximumRedirection 0 -ErrorAction SilentlyContinue
     $sw.Stop()
     $code = [int]$resp.StatusCode
     return (New-DiagStep -Layer 5 -Name 'HTTP' -Status 'ok' -DurationMs $sw.ElapsedMilliseconds -Detail "HTTP $code from $uri.")

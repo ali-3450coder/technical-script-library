@@ -41,7 +41,7 @@ Ağ bağlantısını yakından uzağa beş katmanda (arayüz, ağ geçidi, DNS, 
 1. **Interface / interface (1. katman):** Etkin ağ arayüzünde geçerli IPv4/IPv6 adresi ve varsayılan ağ geçidini arar (`169.254.x.x` APIPA adreslerini geçersiz sayar).
 2. **Gateway / gateway (2. katman):** Varsayılan ağ geçidine zaman sınırlı ICMP `ping` gönderir. Yanıt gelmezse bunu hata yerine **`warn`** (uyarı) olarak işaretler ve sonraki katmanlara devam eder; ağ geçidi bulunamazsa **`skip`** olarak geçer.
 3. **DNS / dns (3. katman):** Hedef adı IP adresine çözer; hedef zaten sayısal IP ise doğrudan **`ok`** sayar.
-4. **TCP / tcp (4. katman):** Çözülen IP adresindeki hedef porta zaman sınırlı TCP bağlantısı dener. DNS başarısızsa **`skip`** olur.
+4. **TCP / tcp (4. katman):** Hedef porta zaman sınırlı TCP bağlantısı dener. Ad birden çok adrese çözülürse sırayla dener, biri yanıt verirse **`ok`** olur. Böylece IPv6 yolu olmayan makine yanlış alarm vermez. DNS başarısızsa **`skip`** olur.
 5. **HTTP / http (5. katman):** Hedef adrese zaman sınırlı HTTP/HTTPS `HEAD` isteği gönderir. `1xx–5xx` durum kodu dönmesi web katmanına erişildiğini gösterir (**`ok`**); TLS/bağlantı/zaman aşımı hataları **`fail`** sayılır.
 
 Varsayılan metin çıktısı beş katman satırının ardından tek cümlelik özet ve öneri satırını (`Summary: ...`) yazar.

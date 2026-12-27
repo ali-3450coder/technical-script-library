@@ -1,6 +1,6 @@
 ---
 durum: hazır
-guncelleme: 2026-12-26
+guncelleme: 2026-12-27
 tags: [ders, hardware]
 ---
 
@@ -194,7 +194,7 @@ ss -tln 'sport = :11434'
 ## Hız kazandıran kullanım
 
 - `keep_alive` değeri `0` olan istek, yanıttan sonra modeli hemen bellekten çıkarır.
-- `OLLAMA_NO_CLOUD=1` ortam değişkeni bulut modellerini kapatır. Gizli metinle çalışıyorsan ayarla ve Ollama'yı yeniden başlat.
+- `OLLAMA_NO_CLOUD=1` ortam değişkeni bulut modellerini kapatır. Gizli metinle çalışıyorsan ayarla ve Ollama'yı yeniden başlat. Linux'ta servis, kabukta `export` ile verdiğin değeri görmez: `sudo systemctl edit ollama.service` ile `[Service]` altına `Environment="OLLAMA_NO_CLOUD=1"` yaz, sonra `sudo systemctl daemon-reload` ve `sudo systemctl restart ollama` çalıştır (sistemi değiştirir). Belgeye göre günlükte `Ollama cloud disabled: true` görünmelidir.
 
 ## Sık karşılaşılan sorunlar
 

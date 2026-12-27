@@ -29,6 +29,16 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+function ConvertTo-AsciiJson {
+  param([object]$InputObject)
+  $rawJson = ConvertTo-Json -InputObject $InputObject -Compress -Depth 4
+  return [System.Text.RegularExpressions.Regex]::Replace(
+    $rawJson,
+    '[^\x00-\x7F]',
+    { param($m) '\u{0:x4}' -f [int][char]$m.Value[0] }
+  )
+}
+
 if ($Json -and ($DryRun -or $WhatIfPreference)) {
   [Console]::Error.WriteLine('Error: Use either -Json or -DryRun.')
   exit 2
@@ -238,7 +248,7 @@ if (-not $queried) {
 
 $items = @($items | Sort-Object Name)
 if ($Json) {
-  ConvertTo-Json -InputObject $items -Compress
+  ConvertTo-AsciiJson -InputObject $items
   return
 }
 if ($items.Count -eq 0) {
