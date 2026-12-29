@@ -203,6 +203,8 @@ Sonda yalnızca `yeni.tmp` kalır. CMD'de eski dosyaları `forfiles /p "%TEMP%" 
 
 Kendi denemeni tamamladıktan sonra Görev 1'in depodaki hazır sürümüyle karşılaştırabilirsin: [large-files](../../scripts/system/large-files.md).
 
+Görev 2'nin hazır sürümü: [temp-cleanup](../../scripts/system/temp-cleanup.md).
+
 ---
 
 - **Önceki:** [Sistem bilgisi ve sağlık](17-sistem-sagligi.md)

@@ -76,6 +76,11 @@ jobs:
       - name: Check shell syntax
         run: find scripts templates -type f -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
 
+      - name: Check shell scripts with ShellCheck
+        run: |
+          shellcheck --version
+          find scripts templates -type f -name '*.sh' -print0 | xargs -0 -r shellcheck --severity=warning
+
       - name: Run automated test suite
         run: python3 -m unittest discover -s tests -v
 

@@ -36,7 +36,7 @@ Bu komutlar yalnızca bilgi verir.
 
 PowerShell 5.1'de `sc`, `Set-Content` komutunun kısa adıdır. Servis komutu için `sc.exe` yaz.
 
-Hazır yönetici raporu: [admin-report](../scripts/security/admin-report.md).
+Hazır betikler: [admin-report](../scripts/security/admin-report.md) · [startup-report](../scripts/security/startup-report.md).
 
 ## Bu konunun dersleri
 

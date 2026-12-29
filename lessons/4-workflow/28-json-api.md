@@ -195,6 +195,8 @@ Ortam değişkeni de kasa değildir: o pencereden başlattığın her program ok
 
 </details>
 
+Kendi denemeni tamamladıktan sonra depodaki hazır sürümle karşılaştırabilirsin: [service-status](../../scripts/network/service-status.md).
+
 ---
 
 - **Önceki:** [İleri metin işleme](27-metin-isleme.md)

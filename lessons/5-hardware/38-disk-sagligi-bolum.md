@@ -258,6 +258,8 @@ Zincir katmanların sırasıdır: tabloyu kur, bölümü aç, biçimlendir. `fin
 
 </details>
 
+Kendi denemeni tamamladıktan sonra depodaki hazır sürümle karşılaştırabilirsin: [disk-health](../../scripts/hardware/disk-health.md).
+
 ---
 
 - **Önceki:** [Yavaşlığın nedenini bulma](37-performans-darbogaz.md)

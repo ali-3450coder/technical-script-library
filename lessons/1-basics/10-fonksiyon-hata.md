@@ -231,6 +231,8 @@ Betiği sen yazacaksın.
 
 </details>
 
+Kendi denemeni tamamladıktan sonra depodaki hazır sürümle karşılaştırabilirsin: [Bash şablonu](../../templates/script.sh).
+
 ---
 
 - **Önceki:** [Koşullar ve döngüler](09-kosul-dongu.md)

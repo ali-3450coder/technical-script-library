@@ -218,6 +218,8 @@ Bozulan paketi yedekten kurmak sistemi değiştirir ve yönetici ister: `pnputil
 
 </details>
 
+Kendi denemeni tamamladıktan sonra depodaki hazır sürümle karşılaştırabilirsin: [device-problems](../../scripts/hardware/device-problems.md).
+
 ---
 
 - **Önceki:** [Güç, pil ve sıcaklık](39-guc-pil-sicaklik.md)

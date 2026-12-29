@@ -113,6 +113,8 @@ Tek ölçüme güvenme, `vmstat` ve `top` ilk raporunu sayma. `Get-Counter` saya
 
 Paylaşılabilir, seri numarası ve makine adı içermeyen donanım envanteri raporu için hazır betik: [hardware-report](../scripts/hardware/hardware-report.md).
 
+Hazır betikler: [hardware-report](../scripts/hardware/hardware-report.md) · [disk-health](../scripts/hardware/disk-health.md) · [battery-report](../scripts/hardware/battery-report.md) · [device-problems](../scripts/hardware/device-problems.md).
+
 ## Bu konunun dersleri
 
 - [36. Donanım envanteri](../lessons/5-hardware/36-donanim-envanteri.md)

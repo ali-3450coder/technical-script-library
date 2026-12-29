@@ -4,6 +4,19 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-30
+
+### Eklendi
+- Hemen kullanılabilecek 11 yeni çift platformlu betik:
+  - Dosya: `organize-files` (türüne göre klasörleme, geri alma), `duplicate-files` (kopya bulma), `bulk-rename` (toplu ad değiştirme).
+  - Sistem: `temp-cleanup` (onaylı geçici dosya temizliği).
+  - Ağ: `service-status` (site durumu ve yanıt süresi).
+  - Güvenlik: `startup-report` (açılış programları), `firewall-report` (gelen izin kuralları), `failed-logons` (başarısız girişler).
+  - Donanım: `disk-health` (disk sağlığı ve doluluk), `battery-report` (pil yıpranması), `device-problems` (sorunlu aygıtlar).
+- README'ye "Hemen dene" bölümü.
+- Bash betik şablonu: `templates/script.sh`.
+- CI: Bash betikleri için ShellCheck adımı, yeni betikler için `tests/test_ready_scripts.py`.
+
 ## [1.0.1] - 2026-12-30
 
 ### Düzeltildi

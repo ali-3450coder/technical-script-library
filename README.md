@@ -21,7 +21,7 @@
 | :--- | :--- |
 | Terminali ilk kez açıyorum | [İlk ders: Terminal nedir?](./lessons/1-basics/01-terminal-nedir.md) |
 | Komutu biliyordum, unuttum | [Hızlı rehber](#hızlı-rehber) |
-| Bir işi hemen yapmam gerek | [Hazır betikler](#betikler) |
+| Bir işi hemen yapmam gerek | [Hemen dene](#hemen-dene) |
 | Projenin neyi savunduğunu merak ediyorum | [Manifesto](./MANIFESTO.md) |
 
 <picture>
@@ -34,6 +34,29 @@
 git clone https://github.com/ali-3450coder/technical-script-library.git
 cd technical-script-library
 ```
+
+## Hemen dene
+
+Ders okumadan, program kurmadan işine yarayacak altı betik. Önce betiklere izin ver, bu ayar yalnız açık pencerede geçerlidir:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+```
+
+| Derdin | Windows | Linux |
+| :--- | :--- | :--- |
+| İndirilenler klasörü karman çorman | `.\scripts\files\organize-files.ps1` | `./scripts/files/organize-files.sh` |
+| Disk doldu, kopya dosyalar nerede? | `.\scripts\files\duplicate-files.ps1 -Path $HOME` | `./scripts/files/duplicate-files.sh --path ~` |
+| Geçici dosyalar ne kadar yer tutuyor? | `.\scripts\system\temp-cleanup.ps1 -DryRun` | `./scripts/system/temp-cleanup.sh --dry-run` |
+| Pilim ne kadar yıprandı? | `.\scripts\hardware\battery-report.ps1` | `./scripts/hardware/battery-report.sh` |
+| Açılışta neler başlıyor? | `.\scripts\security\startup-report.ps1 -Source session` | `./scripts/security/startup-report.sh --source session` |
+| Sitem ayakta mı? | `.\scripts\network\service-status.ps1 example.com` | `./scripts/network/service-status.sh example.com` |
+
+```text
+Battery 1: wear 17%, full 69985 / design 84292 mWh, cycles 141, status ok
+```
+
+Tablodaki komutların hiçbiri dosyana dokunmaz: ilki önizleme, üçüncüsü prova yapar, kalanı yalnız okur. Gerçekten uygulamak için ne yazacağın her betiğin kartında anlatılır. Hepsi: [Betikler](#betikler)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/divider-dark.svg">
@@ -165,13 +188,24 @@ Ne yapmak istediğini bul, üç terminaldeki karşılığını gör. Bir sorunun
 | Betik | Görev | Platform |
 | :--- | :--- | :--- |
 | [admin-report](./scripts/security/admin-report.md) | Yönetici yetkili hesapları listeler | Windows, Linux |
+| [battery-report](./scripts/hardware/battery-report.md) | Pilin ne kadar yıprandığını tek satırda söyler | Windows, Linux |
+| [bulk-rename](./scripts/files/bulk-rename.md) | Klasördeki dosyaları önizleyerek topluca yeniden adlandırır | Windows, Linux |
+| [device-problems](./scripts/hardware/device-problems.md) | Sürücüsü eksik ya da sorunlu aygıtları ilk adım önerisiyle listeler | Windows, Linux |
+| [disk-health](./scripts/hardware/disk-health.md) | Disk sağlığını, aşınmayı ve doluluğu özetler | Windows, Linux |
+| [duplicate-files](./scripts/files/duplicate-files.md) | Aynı içerikli dosyaları ve boşa giden yeri bulur | Windows, Linux |
+| [failed-logons](./scripts/security/failed-logons.md) | Başarısız oturum açma denemelerini hesaba göre toplar | Windows, Linux |
+| [firewall-report](./scripts/security/firewall-report.md) | Gelen bağlantıya izin veren güvenlik duvarı kurallarını raporlar | Windows, Linux |
 | [folder-integrity](./scripts/security/folder-integrity.md) | Klasör için SHA-256 özet listesi çıkarır ve doğrular | Windows, Linux |
 | [hardware-report](./scripts/hardware/hardware-report.md) | Paylaşılabilir, kimlik bilgisiz donanım envanteri raporu çıkarır | Windows, Linux |
 | [large-files](./scripts/system/large-files.md) | Verilen klasördeki en büyük dosyaları raporlar | Windows, Linux |
 | [net-diagnose](./scripts/network/net-diagnose.md) | Ağ bağlantısını beş katmanda sırayla sınar, ilk bozulan katmanı bildirir | Windows, Linux |
 | [open-ports](./scripts/network/open-ports.md) | Açık portları bulur, onayla kapatır | Windows, Linux |
+| [organize-files](./scripts/files/organize-files.md) | Dağınık İndirilenler klasörünü türlerine göre toplar, geri alabilir | Windows, Linux |
+| [service-status](./scripts/network/service-status.md) | Sitelerin ayakta olup olmadığını ve yanıt süresini raporlar | Windows, Linux |
 | [ssh-audit](./scripts/network/ssh-audit.md) | SSH sunucu ayarlarını ve özel anahtar izinlerini salt okunur denetler | Windows, Linux |
+| [startup-report](./scripts/security/startup-report.md) | Bilgisayar açılınca kendiliğinden başlayan programları listeler | Windows, Linux |
 | [system-health](./scripts/system/system-health.md) | Sistem ve boş disk alanını raporlar | Windows, Linux |
+| [temp-cleanup](./scripts/system/temp-cleanup.md) | Eski geçici dosyaları önce gösterir, onayla siler | Windows, Linux |
 | [verified-backup](./scripts/system/verified-backup.md) | Klasörü tarihli arşive alır, açıp SHA-256 ile doğrular | Windows, Linux |
 
 **Windows:** 8080 portunu kimin açtığını bul, kapatmayı önce prova et.
@@ -214,7 +248,7 @@ technical-script-library/
 ├── reference/    hızlı komut rehberi
 ├── scripts/      hazır betikler, konuya göre
 ├── tests/        çapraz platform otomatik testler
-├── templates/    yeni ders ve betik şablonları
+├── templates/    yeni ders ve betik şablonları (PowerShell, Bash)
 ├── docs/         öğrenme yolu, kurulum ve katkı
 ├── assets/       README görselleri
 ├── MAP.md        tüm sayfaların haritası
