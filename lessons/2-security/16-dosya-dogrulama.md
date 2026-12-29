@@ -208,6 +208,8 @@ Sırrı komut satırına argüman olarak da yazma. Komut geçmişinde ve süreç
 
 Kendi denemeni tamamladıktan sonra depodaki hazır sürümle karşılaştırabilirsin: [folder-integrity](../../scripts/security/folder-integrity.md).
 
+Aynı SHA-256 özetiyle kopya dosyaları bulan hazır betik: [duplicate-files](../../scripts/files/duplicate-files.md).
+
 ---
 
 - **Önceki:** [Günlük kayıtlarını okuma](15-gunluk-kayitlari.md)

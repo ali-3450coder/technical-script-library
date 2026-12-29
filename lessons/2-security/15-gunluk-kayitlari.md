@@ -226,6 +226,8 @@ Sıra önemlidir, çünkü aceleyle silmek nedeni de siler. Dosyaların o an şi
 
 </details>
 
+Kendi denemeni tamamladıktan sonra depodaki hazır sürümle karşılaştırabilirsin: [failed-logons](../../scripts/security/failed-logons.md).
+
 ---
 
 - **Önceki:** [Güvenlik duvarı](14-guvenlik-duvari.md)

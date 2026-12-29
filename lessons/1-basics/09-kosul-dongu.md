@@ -205,6 +205,8 @@ Betiği sen yazacaksın. Bu bir alıştırmadır, dosyaları kendi çalışma kl
 
 </details>
 
+Döngü ve koşulun gerçek bir işte nasıl birleştiğini görmek için dosyaları türüne göre klasörlere ayıran hazır betiği oku: [organize-files](../../scripts/files/organize-files.md).
+
 ---
 
 - **Önceki:** [İlk betiğin](08-ilk-betik.md)

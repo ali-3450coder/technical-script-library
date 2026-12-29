@@ -240,6 +240,8 @@ PowerShell 5.1'de `Get-Content` ile `Set-Content` BOM'suz UTF-8 dosyadaki Türk�
 
 </details>
 
+Kendi denemeni tamamladıktan sonra depodaki hazır sürümle karşılaştırabilirsin: [bulk-rename](../../scripts/files/bulk-rename.md).
+
 ---
 
 - **Önceki:** [Terminalini hızlandırma](26-terminal-ayarlari.md)

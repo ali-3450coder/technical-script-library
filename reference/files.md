@@ -40,7 +40,7 @@ Bu komutlar yalnızca bilgi verir.
 
 `robocopy` 0-7 arası çıkış kodlarını başarı sayar. Örneğin 1, dosyaların kopyalandığını söyler.
 
-Hazır betikler: [folder-integrity](../scripts/security/folder-integrity.md) (klasör bütünlük denetimi) · [verified-backup](../scripts/system/verified-backup.md) (doğrulamalı klasör yedeği).
+Hazır betikler: [folder-integrity](../scripts/security/folder-integrity.md) (klasör bütünlük denetimi) · [verified-backup](../scripts/system/verified-backup.md) (doğrulamalı klasör yedeği) · [organize-files](../scripts/files/organize-files.md) (türüne göre klasörleme) · [duplicate-files](../scripts/files/duplicate-files.md) (kopya bulma) · [bulk-rename](../scripts/files/bulk-rename.md) (toplu ad değiştirme).
 
 ## Bu konunun dersleri
 

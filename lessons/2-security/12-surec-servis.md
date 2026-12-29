@@ -230,6 +230,8 @@ Tanımadığın bir kayıt görürsen önce dosyanın yerine ve imzasına bak. �
 
 </details>
 
+Kendi denemeni tamamladıktan sonra depodaki hazır sürümle karşılaştırabilirsin: [startup-report](../../scripts/security/startup-report.md).
+
 ---
 
 - **Önceki:** [Kullanıcılar ve izinler](11-kullanici-izin.md)

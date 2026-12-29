@@ -36,6 +36,8 @@ Portu programıyla listeleyip onayla kapatmak için hazır betik: [open-ports](.
 
 Bash'te `tracepath` kurulu değilse: `sudo apt install iputils-tracepath`.
 
+Hazır betikler: [service-status](../scripts/network/service-status.md) · [firewall-report](../scripts/security/firewall-report.md) · [open-ports](../scripts/network/open-ports.md) · [net-diagnose](../scripts/network/net-diagnose.md).
+
 ## Bu konunun dersleri
 
 - [13. Açık portları bulma ve kapatma](../lessons/2-security/13-acik-portlar.md)

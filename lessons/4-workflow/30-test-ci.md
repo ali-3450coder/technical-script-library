@@ -225,6 +225,8 @@ jobs:
 
 </details>
 
+Bu adımın bitmiş hâli deponun kendi iş akışındadır: `.github/workflows/lint.yml` içindeki `Check shell scripts with ShellCheck`. Kendi denemeni kendi deponda ya da kopyanda yap.
+
 ---
 
 - **Önceki:** [WSL ile iki dünyayı birleştirme](29-wsl.md)

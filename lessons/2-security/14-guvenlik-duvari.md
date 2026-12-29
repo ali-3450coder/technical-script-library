@@ -224,6 +224,8 @@ Uzaktaki bir sunucuda çalışman gerekirse:
 
 </details>
 
+Kendi denemeni tamamladıktan sonra depodaki hazır sürümle karşılaştırabilirsin: [firewall-report](../../scripts/security/firewall-report.md).
+
 ---
 
 - **Önceki:** [Açık portları bulma ve kapatma](13-acik-portlar.md)

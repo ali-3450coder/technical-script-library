@@ -34,7 +34,7 @@ Bu komutlar yalnızca bilgi verir.
 | Program kur | `winget install Git.Git` | `winget install Git.Git` | `sudo apt install git` |
 | Programları güncelle | `winget upgrade --all` | `winget upgrade --all` | `sudo apt update && sudo apt upgrade` |
 
-Hazır betikler: [system-health](../scripts/system/system-health.md) · [large-files](../scripts/system/large-files.md).
+Hazır betikler: [system-health](../scripts/system/system-health.md) · [large-files](../scripts/system/large-files.md) · [temp-cleanup](../scripts/system/temp-cleanup.md) · [failed-logons](../scripts/security/failed-logons.md).
 
 ## Bu konunun dersleri
 

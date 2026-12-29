@@ -110,38 +110,38 @@ Başkasının güvenle çalıştıracağı profesyonel betikler yazıp yayımlar
 | Betik | Görev | Platform |
 | :--- | :--- | :--- |
 | [admin-report](scripts/security/admin-report.md) | Yönetici yetkili hesapları listeler | Windows, Linux |
+| [battery-report](scripts/hardware/battery-report.md) | Pilin ne kadar yıprandığını tek satırda söyler | Windows, Linux |
+| [bulk-rename](scripts/files/bulk-rename.md) | Klasördeki dosyaları önizleyerek topluca yeniden adlandırır | Windows, Linux |
+| [device-problems](scripts/hardware/device-problems.md) | Sürücüsü eksik ya da sorunlu aygıtları ilk adım önerisiyle listeler | Windows, Linux |
+| [disk-health](scripts/hardware/disk-health.md) | Disk sağlığını, aşınmayı ve doluluğu özetler | Windows, Linux |
+| [duplicate-files](scripts/files/duplicate-files.md) | Aynı içerikli dosyaları ve boşa giden yeri bulur | Windows, Linux |
+| [failed-logons](scripts/security/failed-logons.md) | Başarısız oturum açma denemelerini hesaba göre toplar | Windows, Linux |
+| [firewall-report](scripts/security/firewall-report.md) | Gelen bağlantıya izin veren güvenlik duvarı kurallarını raporlar | Windows, Linux |
 | [folder-integrity](scripts/security/folder-integrity.md) | Klasör için SHA-256 özet listesi çıkarır ve doğrular | Windows, Linux |
 | [hardware-report](scripts/hardware/hardware-report.md) | Paylaşılabilir, kimlik bilgisiz donanım envanteri raporu çıkarır | Windows, Linux |
 | [large-files](scripts/system/large-files.md) | Verilen klasördeki en büyük dosyaları raporlar | Windows, Linux |
 | [net-diagnose](scripts/network/net-diagnose.md) | Ağ bağlantısını beş katmanda sırayla sınar, ilk bozulan katmanı bildirir | Windows, Linux |
 | [open-ports](scripts/network/open-ports.md) | Açık portları bulur, onayla kapatır | Windows, Linux |
+| [organize-files](scripts/files/organize-files.md) | Dağınık İndirilenler klasörünü türlerine göre toplar, geri alabilir | Windows, Linux |
+| [service-status](scripts/network/service-status.md) | Sitelerin ayakta olup olmadığını ve yanıt süresini raporlar | Windows, Linux |
 | [ssh-audit](scripts/network/ssh-audit.md) | SSH sunucu ayarlarını ve özel anahtar izinlerini salt okunur denetler | Windows, Linux |
+| [startup-report](scripts/security/startup-report.md) | Bilgisayar açılınca kendiliğinden başlayan programları listeler | Windows, Linux |
 | [system-health](scripts/system/system-health.md) | Sistem ve boş disk alanını raporlar | Windows, Linux |
+| [temp-cleanup](scripts/system/temp-cleanup.md) | Eski geçici dosyaları önce gösterir, onayla siler | Windows, Linux |
 | [verified-backup](scripts/system/verified-backup.md) | Klasörü tarihli arşive alır, açıp SHA-256 ile doğrular | Windows, Linux |
 
 **Sıradaki betikler**
 
 42 dersin sonunda bir **Betik görevin** bölümü vardır. Aşağıda depoya eklenecek betik, şablon, kütüphane ve iyileştirme görevleri yer alır; ilk iki başlangıç alıştırması ([08](lessons/1-basics/08-ilk-betik.md), [09](lessons/1-basics/09-kosul-dongu.md)) kendi çalışma klasöründe, arayüz ve sağlamlaştırma görevleri ([48](lessons/6-production/48-komut-arayuzu.md), [49](lessons/6-production/49-saglam-betik.md)) ise daha önce yazdığın betikler üzerinde yapılır. Yazıldıkça tabloya eklenir.
 
-- Bash betik şablonu (`templates/script.sh`) ([Fonksiyon, parametre ve hata yönetimi](lessons/1-basics/10-fonksiyon-hata.md))
-- Açılışta çalışan programlar raporu ([Süreçler ve servisler](lessons/2-security/12-surec-servis.md))
-- Etkin kurallar raporu ([Güvenlik duvarı](lessons/2-security/14-guvenlik-duvari.md))
-- Başarısız oturum açma raporu ([Günlük kayıtlarını okuma](lessons/2-security/15-gunluk-kayitlari.md))
 - Sistem sağlığına bellek alanları ekleme (`system-health`) ([Sistem bilgisi ve sağlık](lessons/3-sysadmin/17-sistem-sagligi.md))
-- Geçici dosya temizliği ([Disk ve depolama](lessons/3-sysadmin/18-disk-depolama.md))
 - Güncelleme denetimi ([Program kurma ve güncelleme](lessons/3-sysadmin/19-paket-yonetimi.md))
 - Görev kurma ve kaldırma yardımcısı ([Zamanlanmış görevler](lessons/3-sysadmin/22-zamanlanmis-gorev.md))
 - Taşınabilir profil örnekleri ([Terminalini hızlandırma](lessons/4-workflow/26-terminal-ayarlari.md))
-- Toplu yeniden adlandırma ([İleri metin işleme](lessons/4-workflow/27-metin-isleme.md))
-- Servis durum denetimi ([JSON ve web servisleri](lessons/4-workflow/28-json-api.md))
-- CI iş akışına ShellCheck adımı (`lint.yml`) ([Betikleri test etme ve CI](lessons/4-workflow/30-test-ci.md))
 - Birleşmiş dal raporu ([Dallar, çakışma ve geçmişi düzenleme](lessons/4-workflow/31-git-dal-cakisma.md))
 - PowerShell sürüm uyumluluk denetimi ([PowerShell 7 ile 5.1 yan yana](lessons/4-workflow/33-powershell-7.md))
 - Taşınabilir `dash` sistem sağlığı sürümü ([Her yerde çalışan sh betiği](lessons/4-workflow/35-tasinabilir-sh.md))
 - Darboğaz örnekleyici ([Yavaşlığın nedenini bulma](lessons/5-hardware/37-performans-darbogaz.md))
-- Disk sağlığı raporu ([Disk sağlığı, bölüm ve bağlama](lessons/5-hardware/38-disk-sagligi-bolum.md))
-- Pil raporu ([Güç, pil ve sıcaklık](lessons/5-hardware/39-guc-pil-sicaklik.md))
-- Sorunlu aygıt raporu ([Aygıtlar ve sürücüler](lessons/5-hardware/40-aygit-surucu.md))
 - Onarım öncesi durum raporu ([Sistem onarımı](lessons/5-hardware/41-sistem-onarimi.md))
 - Toplu medya dönüştürücü ([Ekran kartını çalıştırma](lessons/5-hardware/42-gpu-medya.md))
 - Yerel özetleyici ([Yerel yapay zekâ](lessons/5-hardware/43-yerel-yapay-zeka.md))

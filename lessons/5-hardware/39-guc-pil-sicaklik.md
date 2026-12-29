@@ -224,6 +224,8 @@ try {
 
 </details>
 
+Kendi denemeni tamamladıktan sonra depodaki hazır sürümle karşılaştırabilirsin: [battery-report](../../scripts/hardware/battery-report.md).
+
 ---
 
 - **Önceki:** [Disk sağlığı, bölüm ve bağlama](38-disk-sagligi-bolum.md)

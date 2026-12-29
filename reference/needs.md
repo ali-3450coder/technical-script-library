@@ -85,6 +85,17 @@ Sorununu bul, ilk komutu çalıştır, sonuca göre derse geç. Buradaki komutla
 - [Ağ teşhisi](../scripts/network/net-diagnose.md): Bağlantıyı beş katmanda sırayla sınar, ilk bozulan katmanı ve süresini bildirir.
 - [Açık portlar](../scripts/network/open-ports.md): Dinleyen portları süreçleriyle listeler.
 - [SSH denetimi](../scripts/network/ssh-audit.md): SSH sunucu ayarlarını ve `.ssh` özel anahtar izinlerini salt okunur denetler.
+- [Açılış programları](../scripts/security/startup-report.md): Bilgisayar açılınca kendiliğinden başlayan programları listeler.
+- [Güvenlik duvarı raporu](../scripts/security/firewall-report.md): Gelen bağlantıya izin veren güvenlik duvarı kurallarını raporlar.
+- [Başarısız girişler](../scripts/security/failed-logons.md): Başarısız oturum açma denemelerini hesaba göre toplar.
+- [Disk sağlığı](../scripts/hardware/disk-health.md): Disk sağlığını, aşınmayı ve doluluğu özetler.
+- [Pil yıpranması](../scripts/hardware/battery-report.md): Pilin ne kadar yıprandığını tek satırda söyler.
+- [Sorunlu aygıtlar](../scripts/hardware/device-problems.md): Sürücüsü eksik ya da sorunlu aygıtları ilk adım önerisiyle listeler.
+- [Geçici dosya temizliği](../scripts/system/temp-cleanup.md): Eski geçici dosyaları önce gösterir, onayla siler.
+- [Kopya dosyalar](../scripts/files/duplicate-files.md): Aynı içerikli dosyaları ve boşa giden yeri bulur.
+- [Klasör düzenleme](../scripts/files/organize-files.md): Dağınık İndirilenler klasörünü türlerine göre toplar, geri alabilir.
+- [Toplu yeniden adlandırma](../scripts/files/bulk-rename.md): Klasördeki dosyaları önizleyerek topluca yeniden adlandırır.
+- [Site durumu](../scripts/network/service-status.md): Sitelerin ayakta olup olmadığını ve yanıt süresini raporlar.
 
 Betik yazdıkça bu sayfaya kendi satırını ekle.
 
