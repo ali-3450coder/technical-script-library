@@ -4,6 +4,8 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-30
+
 ### Düzeltildi
 - `folder-integrity.ps1` ve `ssh-audit.ps1`: Bulgular ekranda hiç görünmüyordu, çünkü PowerShell 5.1 `exit` komutunda bekleyen tabloyu atıyor. Artık liste biçiminde yazılıyor.
 - `net-diagnose.sh`: IPv6 yolu olmayan makinede yanlış alarm vermiyor, adın bütün aday adreslerini deniyor. Geri döngü adresini yerel IP sanmıyor.
