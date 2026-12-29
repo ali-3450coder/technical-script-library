@@ -456,7 +456,7 @@ class TestWindowsReports(unittest.TestCase):
         mocks = (
             "function New-Rec($u,$ip,$h) { $r = [pscustomobject]@{TimeCreated=(Get-Date '2026-01-02').AddHours($h);U=$u;I=$ip};"
             "  $r | Add-Member ScriptMethod ToXml { '<Event><EventData><Data Name=\"TargetUserName\">' + $this.U + "
-            "    '</Data><Data Name=\"IpAddress\">' + $this.I + '</Data><Data Name=\"LogonType\">3</Data></EventData></Event>' };"
+            "    '</Data><Data Name=\"IpAddress\">' + $this.I + '</Data><Data Name=\"LogonType\">3</Data><Data Name=\"ProcessName\">C:\\x\\chrome.exe</Data></EventData></Event>' };"
             "  $r };"
             "function Get-WinEvent { param($ListLog,$FilterHashtable) if ($ListLog) { return 1 };"
             "  New-Rec 'ali' '10.0.0.5' 1; New-Rec 'root' '-' 2; New-Rec 'ali' '10.0.0.6' 3 }"
@@ -467,6 +467,7 @@ class TestWindowsReports(unittest.TestCase):
         self.assertEqual(data["Total"], 3)
         self.assertEqual(data["Accounts"], [{"Count": 2, "Account": "ali"}, {"Count": 1, "Account": "root"}])
         self.assertEqual([a["Source"] for a in data["Attempts"]], ["10.0.0.6", "local", "10.0.0.5"])
+        self.assertEqual({a["Program"] for a in data["Attempts"]}, {"chrome.exe"})
 
     def test_failed_logons_separates_empty_from_denied(self) -> None:
         empty = (

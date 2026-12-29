@@ -79,11 +79,15 @@ $attempts = @(foreach ($record in $records) {
     if ([string]::IsNullOrEmpty($user) -or $user -eq '-') { $user = 'unknown' }
     $address = $data['IpAddress']
     if ([string]::IsNullOrEmpty($address) -or $address -eq '-') { $address = 'local' }
+    # Windows often leaves the account empty for local checks; the program explains them.
+    $program = [string]$data['ProcessName']
+    $program = if ($program -in @('', '-')) { 'unknown' } else { $program.Substring($program.LastIndexOf('\') + 1) }
     [pscustomobject]@{
       Time      = $record.TimeCreated.ToString('yyyy-MM-dd HH:mm:ss', [Globalization.CultureInfo]::InvariantCulture)
       Account   = $user
       Source    = $address
       LogonType = $data['LogonType']
+      Program   = $program
     }
   })
 $attempts = @($attempts | Sort-Object Time -Descending)

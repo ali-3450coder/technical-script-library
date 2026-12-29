@@ -34,11 +34,11 @@ Count Account
     2 ali
     1 root
 
-Time                Account Source   LogonType
-----                ------- ------   ---------
-2026-01-02 03:00:00 ali     10.0.0.6 3
-2026-01-02 02:00:00 root    local    3
-2026-01-02 01:00:00 ali     10.0.0.5 3
+Time                Account Source   LogonType Program
+----                ------- ------   --------- -------
+2026-01-02 03:00:00 ali     10.0.0.6 3         unknown
+2026-01-02 02:00:00 root    local    3         svchost.exe
+2026-01-02 01:00:00 ali     10.0.0.5 3         unknown
 ```
 
 | PowerShell | Bash | Görev |
@@ -50,7 +50,7 @@ Time                Account Source   LogonType
 
 ## JSON çıktısı
 
-- **Windows:** `{"Hours":24,"Total":1,"Accounts":[{"Count":1,"Account":"ali"}],"Attempts":[{"Time":"...","Account":"ali","Source":"10.0.0.5","LogonType":"3"}]}`
+- **Windows:** `{"Hours":24,"Total":1,"Accounts":[{"Count":1,"Account":"ali"}],"Attempts":[{"Time":"...","Account":"ali","Source":"10.0.0.5","LogonType":"3","Program":"unknown"}]}`
 - **Linux:** `{"hours":24,"total":1,"accounts":[{"count":1,"account":"ali"}],"attempts":[{"time":"...","account":"ali","source":"10.0.0.5"}]}`
 
 ## Çıkış kodları
@@ -67,6 +67,7 @@ Time                Account Source   LogonType
 ## Bilmen gerekenler
 
 - Windows'ta oturum denetimi kapalıysa hiçbir deneme kaydedilmez. Denetimi `auditpol /get /category:*` ile gör.
+- `Account` sütununda `unknown` yazıyorsa Windows hesap adını kaydetmemiştir. `Program` sütununa bak: `chrome.exe` gibi yerel bir program, dışarıdan saldırı değil, büyük olasılıkla kendi bilgisayarında yanlış girilen bir paroladır.
 - Linux'ta SSH, `sudo`, `su` ve konsol girişleri okunur.
 
 ---
